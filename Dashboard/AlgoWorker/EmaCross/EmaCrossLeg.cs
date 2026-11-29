@@ -23,6 +23,12 @@ public sealed class EmaCrossLeg
     /// <summary>Premium safety cap level (entry less the configured %).</summary>
     public decimal PremiumStop { get; init; }
 
+    // ---- EMA-trail rules ----
+    /// <summary>The trailing stop-loss on the option premium chart (EMA 21 for EMA 9/21); null on a Legacy leg.</summary>
+    public AlgoWorker.Services.EmaTrail.EmaTrailState? Trail { get; set; }
+    public AlgoWorker.Services.EmaTrail.OptionPremiumSeries? Series { get; set; }
+    public decimal TrailLevel => Trail?.Level ?? 0m;
+
     public decimal PnlRupees => (LastPremium - EntryPremium) * LotSize;
     public double PnlPercent => EntryPremium == 0 ? 0 : (double)((LastPremium - EntryPremium) / EntryPremium) * 100.0;
     public bool StopMoved => IndexStop != InitialIndexStop;

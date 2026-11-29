@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using AlgoWorker.Configuration;
 using AlgoWorker.Models;
+using AlgoWorker.Services.EmaTrail;
 using AlgoWorker.Services.Indicators;
 
 namespace AlgoWorker.Services;
@@ -23,6 +24,10 @@ public sealed class SignalEngine
     private SignalDirection? _pendingDirection;
     private int _pendingCandleCount;
     private IndicatorSnapshot? _pendingCrossSnapshot;
+
+    // EmaTrail rules: the crossover candle + the immediate next candle decides.
+    private readonly CrossoverConfirmer _confirmer = new();
+    private IndicatorSnapshot? _signalSnapshot;
 
     /// <summary>
     /// >>> NEW: set to true while HistoricalSeederService replays past candles.
@@ -49,6 +54,12 @@ public sealed class SignalEngine
         var previous = engine.NCandlesAgo(1);
         if (previous is null)
             return; // not enough history yet
+
+        if (SlMode.IsEmaTrail(_options.EmaSlMode))
+        {
+            OnSnapshotEmaTrail(engine, previous, current);
+            return;
+        }
 
         var crossedUp = !previous.Ema21AboveEma50 && current.Ema21AboveEma50;
         var crossedDown = previous.Ema21AboveEma50 && !current.Ema21AboveEma50;
@@ -81,6 +92,78 @@ public sealed class SignalEngine
             return;
 
         Confirm(engine, current);
+    }
+
+    /// <summary>
+    /// EmaTrail entry rule: a crossover candle becomes the SIGNAL candle; only the immediate next candle is looked at -- it must
+    /// close above (bullish) / below (bearish) the signal candle's close, otherwise the signal is skipped. No waiting for more candles.
+    /// </summary>
+    private void OnSnapshotEmaTrail(IndicatorEngine engine, IndicatorSnapshot previous, IndicatorSnapshot current)
+    {
+        bool? crossedUp = null;
+        if (!previous.Ema21AboveEma50 && current.Ema21AboveEma50) crossedUp = true;
+        else if (previous.Ema21AboveEma50 && !current.Ema21AboveEma50) crossedUp = false;
+
+        var signalSnapshot = _signalSnapshot;
+        var (confirmed, rejected) = _confirmer.OnCandleClosed(current.CandleTime, current.High, current.Low, current.Close, crossedUp);
+
+        if (rejected is not null)
+            _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle close {SigClose}) -- skipped.",
+                rejected.Bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross, rejected.Time, current.Close, rejected.Close);
+
+        _signalSnapshot = crossedUp is null ? null : current;
+        if (crossedUp is not null)
+            _logger.LogInformation("New {Direction} crossover at {Time}: signal candle H {High} L {Low} C {Close}; the next candle must close {Side} {Close}.",
+                crossedUp == true ? SignalDirection.GoldenCross : SignalDirection.DeathCross, current.CandleTime, current.High, current.Low, current.Close,
+                crossedUp == true ? "above" : "below", current.Close);
+
+        if (confirmed is not null)
+            ConfirmEmaTrail(confirmed, signalSnapshot ?? current, current);
+    }
+
+    private void ConfirmEmaTrail(SignalCandle signalCandle, IndicatorSnapshot atSignal, IndicatorSnapshot current)
+    {
+        var direction = signalCandle.Bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross;
+        var adxRising = current.Adx > atSignal.Adx;
+        var confidence = direction switch
+        {
+            SignalDirection.GoldenCross when adxRising => ConfidenceLevel.High,
+            SignalDirection.GoldenCross => ConfidenceLevel.Medium,
+            _ => ConfidenceLevel.Low
+        };
+
+        if (confidence == ConfidenceLevel.Low && !_options.AlertBothSides)
+        {
+            _logger.LogInformation("Death Cross confirmed at {Time} but AlertBothSides=false -- suppressing alert.", current.CandleTime);
+            return;
+        }
+        if (!IsSeeding && !_options.EmaStrategyEnabled)
+        {
+            _logger.LogInformation("{Direction} confirmed at {Time} but EmaStrategyEnabled=false -- no trade.", direction, current.CandleTime);
+            return;
+        }
+        if (IsSeeding)
+        {
+            _logger.LogDebug("(seeding) {Direction} confirmed at {Time} -- not alerting, historical replay only.", direction, current.CandleTime);
+            return;
+        }
+
+        var signal = new TradeSignal(
+            Direction: direction,
+            Confidence: confidence,
+            ConfirmedAtCandleTime: current.CandleTime,
+            NiftySpotAtConfirmation: current.Close,
+            AdxAtConfirmation: current.Adx,
+            AdxNCandlesAgo: atSignal.Adx,
+            SignalCandleHigh: signalCandle.High,
+            SignalCandleLow: signalCandle.Low,
+            SignalCandleClose: signalCandle.Close);
+
+        _logger.LogInformation("CONFIRMED {Direction} ({Confidence} confidence) at {Time}, spot {Spot}; initial SL = signal candle {Side} {Level}.",
+            direction, confidence, current.CandleTime, current.Close, direction == SignalDirection.GoldenCross ? "low" : "high",
+            direction == SignalDirection.GoldenCross ? signalCandle.Low : signalCandle.High);
+
+        SignalConfirmed?.Invoke(signal);
     }
 
     private void StartTracking(SignalDirection direction, IndicatorSnapshot atCross)
@@ -164,6 +247,11 @@ public sealed class SignalEngine
     /// </summary>
     public TradeSignal? EvaluateCatchUpSignal(IndicatorEngine engine)
     {
+        // The EmaTrail rules evaluate every crossover exactly once, at the time it happens -- an old crossover that is "still
+        // active" has no confirmation candle and no signal-candle stop-loss, so there is no catch-up entry.
+        if (SlMode.IsEmaTrail(_options.EmaSlMode))
+            return null;
+
         var history = engine.History.ToList(); // chronological order (oldest first)
         if (history.Count < _options.ConfirmationBars + 1)
             return null;

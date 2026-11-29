@@ -141,9 +141,13 @@
         const slVal = tr.querySelector('.pos-slval');
         const slNote = tr.querySelector('.pos-slnote');
         if (slSpot > 0) {
+            // Two stop-losses at once: the Nifty level, and (once it has started) the trailing stop-loss on the option premium.
             slVal.textContent = `Nifty ${inr.format(slSpot)}`;
-            slNote.textContent = p.stopLossTrailing ? 'moved to cost' : 'initial stop';
-            slNote.className = 'sl-note pos-slnote' + (p.stopLossTrailing ? ' trailing' : '');
+            const emaRules = String(p.strategy).startsWith('Ema');
+            if (sl > 0) slNote.textContent = `+ trailing ₹${inr.format(sl)}`;
+            else if (emaRules) slNote.textContent = 'initial stop · trailing not started';
+            else slNote.textContent = p.stopLossTrailing ? 'moved to cost' : 'initial stop';
+            slNote.className = 'sl-note pos-slnote' + (p.stopLossTrailing || sl > 0 ? ' trailing' : '');
         } else if (sl > 0) {
             const entryPx = Number(p.entryPremium);
             const risk = initialRisk;

@@ -17,6 +17,10 @@ public sealed class StrategyOptions : IEmaSettings, IReversalSettings
     // 1/3/5/10/15/30 minute candles).
     [Setting("EMA strategy", "Turn the EMA21/50 crossover strategy on/off.")]
     public bool EmaStrategyEnabled { get; set; } = true;
+    [Setting("EMA strategy", "Stop-loss rules: EmaTrail = confirm on the next candle, initial stop-loss at the signal candle's low/high (Nifty), trailing stop-loss on the option premium's EMA. Legacy = the old fixed-point stop-loss and 4-candle confirmation. Type EmaTrail or Legacy.")]
+    public string EmaSlMode { get; set; } = "EmaTrail";
+    [Setting("EMA strategy", "EMA period of the option premium chart used as the trailing stop-loss (50 for EMA 21/50) (restart needed).", RestartRequired = true)]
+    public int EmaTrailPeriod { get; set; } = 50;
     [Setting("EMA strategy", "Carry open EMA 21/50 trades forward overnight (no end-of-day square-off). They exit only on the strategy's own rules: stop-loss / trailing, opposite crossover, EMA 50, ADX, or the option's expiry day. Off = close everything at market close.")]
     public bool EmaCarryForwardEnabled { get; set; } = true;
     [Setting("EMA strategy", "Fast EMA period (tracked, not used by signals).", RestartRequired = true)]

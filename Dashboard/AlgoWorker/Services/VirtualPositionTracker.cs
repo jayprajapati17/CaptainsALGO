@@ -5,6 +5,7 @@ using AlgoWorker.Configuration;
 using AlgoWorker.Hubs;
 using AlgoWorker.Models;
 using AlgoWorker.Services.Indicators;
+using AlgoWorker.Services.EmaTrail;
 using AlgoWorker.Services.Persistence;
 using SharedModels = AlgoData.Models;
 
@@ -157,6 +158,18 @@ public sealed class VirtualPositionTracker
             CurrentStopLossPremium = TrailingStopCalculator.ComputeStopLoss(entryPremium, entryPremium, _options)
         };
 
+        // EmaTrail rules: initial stop-loss = the signal candle's low (CE) / high (PE) on the Nifty chart, checked on every index tick;
+        // the premium stop-loss is the EMA of this option's own premium chart (EMA 50), which starts once the premium closes above it.
+        if (SlMode.IsEmaTrail(_options.EmaSlMode) && !signal.IsCatchUp && signal.SignalCandleLow > 0 && signal.SignalCandleHigh > 0)
+        {
+            position.UsesEmaTrail = true;
+            position.IndexStopLoss = signal.Direction == SignalDirection.GoldenCross ? signal.SignalCandleLow : signal.SignalCandleHigh;
+            position.Trail = new EmaTrailState();
+            position.CurrentStopLossPremium = 0m;
+            position.Series = new OptionPremiumSeries(_restClient, instrument.InstrumentKey, _options.EmaCandleMinutes, _options.EmaTrailPeriod, _logger);
+            await position.Series.SeedAsync(ct);
+        }
+
         _activePositions.Add(position);
 
         // >>> NEW (Task 3): persist, then use the DB-assigned Id as this
@@ -171,7 +184,11 @@ public sealed class VirtualPositionTracker
         position.Id = dbId;
 
         await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
-        await _telegram.SendEntryAlertAsync(signal, resolvedLeg, entryPremium, _options.LotSize, position.CurrentStopLossPremium, ct, _target.Name);
+        if (position.UsesEmaTrail)
+            await _telegram.SendEmaTrailEntryAlertAsync("EMA 21/50", signal.Direction == SignalDirection.GoldenCross, resolvedLeg, signal.NiftySpotAtConfirmation,
+                entryPremium, position.IndexStopLoss, _options.EmaTrailPeriod, signal.AdxAtConfirmation, ct, _target.Name);
+        else
+            await _telegram.SendEntryAlertAsync(signal, resolvedLeg, entryPremium, _options.LotSize, position.CurrentStopLossPremium, ct, _target.Name);
         await BroadcastAsync(position, "Open", null, ct);
 
         _logger.LogInformation("Virtual {Direction} position opened [{Leg}]: {Symbol} @ {Premium}",
@@ -197,6 +214,17 @@ public sealed class VirtualPositionTracker
 
             if (tick.LastTradedPrice > position.PeakPremium)
                 position.PeakPremium = tick.LastTradedPrice;
+
+            if (position.UsesEmaTrail)
+            {
+                // The trailing stop-loss is evaluated on completed option candles (OnCandleClosedAsync), not on every tick.
+                if (DateTimeOffset.UtcNow - position.LastBroadcastAt >= TimeSpan.FromSeconds(1))
+                {
+                    position.LastBroadcastAt = DateTimeOffset.UtcNow;
+                    await BroadcastAsync(position, "Open", null, ct);
+                }
+                continue;
+            }
 
             var newStopLoss = TrailingStopCalculator.ComputeStopLoss(position.EntryPremium, position.PeakPremium, _options);
             if (newStopLoss != position.CurrentStopLossPremium)
@@ -224,6 +252,24 @@ public sealed class VirtualPositionTracker
         }
     }
 
+    /// <summary>
+    /// Nifty (index) tick. EmaTrail legs: the initial stop-loss -- the signal candle's low (CE) / high (PE) -- exits on the first
+    /// tick that touches it. Legacy legs have no index stop.
+    /// </summary>
+    public async Task OnSpotTick(decimal spot, CancellationToken ct)
+    {
+        foreach (var position in _activePositions.ToList())
+        {
+            if (!position.IsOpen || !position.UsesEmaTrail || position.IndexStopLoss <= 0) continue;
+
+            var bullish = position.Signal.Direction == SignalDirection.GoldenCross;
+            var hit = bullish ? spot <= position.IndexStopLoss : spot >= position.IndexStopLoss;
+            if (hit)
+                await ClosePositionAsync(position,
+                    $"Initial stop-loss hit: {_target.Name} {spot:N2} reached the signal candle's {(bullish ? "low" : "high")} ({position.IndexStopLoss:N2})", ct);
+        }
+    }
+
     /// <summary>Call once per closed Nifty candle -- drives both the periodic P&amp;L update and the exit checks for BOTH legs.</summary>
     public async Task OnCandleClosedAsync(IndicatorEngine engine, IndicatorSnapshot current, bool isExpiryDay, CancellationToken ct)
     {
@@ -238,6 +284,12 @@ public sealed class VirtualPositionTracker
     private async Task EvaluatePositionAsync(
         VirtualPosition position, IndicatorEngine engine, IndicatorSnapshot current, bool isExpiryDay, CancellationToken ct)
     {
+        if (position.UsesEmaTrail)
+        {
+            await EvaluateEmaTrailAsync(position, ct);
+            return;
+        }
+
         if (current.Adx > position.AdxPeakSinceEntry)
             position.AdxPeakSinceEntry = current.Adx;
 
@@ -253,6 +305,48 @@ public sealed class VirtualPositionTracker
             await _telegram.SendPositionUpdateAsync(position, ct, _target.Name);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
             await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
+            await BroadcastAsync(position, "Open", null, ct);
+            position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+        }
+    }
+
+    /// <summary>
+    /// EmaTrail legs, once per closed Nifty candle: the contract's expiry day is a hard stop; otherwise the option's own premium
+    /// chart is advanced and the trailing stop-loss (EMA of the premium, only ever up) is updated / checked on each completed candle.
+    /// </summary>
+    private async Task EvaluateEmaTrailAsync(VirtualPosition position, CancellationToken ct)
+    {
+        if (position.Instrument.Expiry <= _clock.Today)
+        {
+            await ClosePositionAsync(position, $"Option expiry day reached ({position.Instrument.Expiry:dd-MMM}) -- forced exit", ct);
+            return;
+        }
+
+        if (position.Series is { } series && position.Trail is { } trail)
+        {
+            foreach (var candle in await series.AdvanceAsync(ct))
+            {
+                if (trail.OnPremiumCandleClosed(candle.Close, (decimal)candle.Ema, out var why))
+                {
+                    await ClosePositionAsync(position, why, ct);
+                    return;
+                }
+
+                if (trail.Level != position.CurrentStopLossPremium)
+                {
+                    position.CurrentStopLossPremium = trail.Level;
+                    position.TrailingActive = trail.Active;
+                    await _positionRepository.UpdateStopLossAsync(position.Id, trail.Level > 0 ? trail.Level : null, position.IndexStopLoss, ct);
+                    _logger.LogInformation("EMA trail [{Leg}] {Symbol}: trailing stop-loss now ₹{Level:N2} (EMA {Ema:N2}, premium close ₹{Close:N2}).",
+                        position.Leg, position.Instrument.TradingSymbol, trail.Level, candle.Ema, candle.Close);
+                }
+            }
+        }
+
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        {
+            await _telegram.SendEmaTrailUpdateAsync("EMA 21/50", position, _target.Name, ct);
+            await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
             await BroadcastAsync(position, "Open", null, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
         }
@@ -371,6 +465,7 @@ public sealed class VirtualPositionTracker
                 row.OptionType == SharedModels.OptionType.CE ? OptionType.Call : OptionType.Put, row.Expiry);
 
             var peak = Math.Max(row.PeakPremium ?? 0m, Math.Max(row.EntryPremium, row.LastKnownPremium));
+            var emaTrail = SlMode.IsEmaTrail(_options.EmaSlMode) && row.StopLossSpot is > 0;   // legs opened under the old rules stay on the old rules
             var position = new VirtualPosition
             {
                 Id = row.Id,
@@ -384,9 +479,18 @@ public sealed class VirtualPositionTracker
                 AdxPeakSinceEntry = row.AdxAtEntry ?? 0,   // the post-entry ADX peak is not stored; start again from the entry value
                 LastUpdateSentAt = DateTimeOffset.UtcNow,
                 PeakPremium = peak,
-                CurrentStopLossPremium = row.StopLossPremium ?? TrailingStopCalculator.ComputeStopLoss(row.EntryPremium, peak, _options),
-                TrailingActive = TrailingStopCalculator.IsTrailing(row.EntryPremium, peak, _options)
+                CurrentStopLossPremium = emaTrail ? (row.StopLossPremium ?? 0m) : (row.StopLossPremium ?? TrailingStopCalculator.ComputeStopLoss(row.EntryPremium, peak, _options)),
+                TrailingActive = emaTrail ? (row.StopLossPremium ?? 0m) > 0m : TrailingStopCalculator.IsTrailing(row.EntryPremium, peak, _options)
             };
+
+            if (emaTrail)
+            {
+                position.UsesEmaTrail = true;
+                position.IndexStopLoss = row.StopLossSpot!.Value;
+                position.Trail = new EmaTrailState(row.StopLossPremium ?? 0m);
+                position.Series = new OptionPremiumSeries(_restClient, instrument.InstrumentKey, _options.EmaCandleMinutes, _options.EmaTrailPeriod, _logger);
+                await position.Series.SeedAsync(ct);   // rebuild the option's premium chart + EMA from its history
+            }
 
             _activePositions.Add(position);
             restored.Add(position);
@@ -399,7 +503,9 @@ public sealed class VirtualPositionTracker
             _logger.LogInformation("EMA 21/50: restored {Count} carried-forward leg(s) after the restart.", restored.Count);
             await _telegram.SendStatusAsync(
                 $"{_target.Name} EMA 21/50: restored {restored.Count} carried-forward position(s) after a restart: " +
-                string.Join(", ", restored.Select(p => $"{p.Instrument.TradingSymbol} @ ₹{p.EntryPremium:N2}, SL ₹{p.CurrentStopLossPremium:N2}")) + ".", ct);
+                string.Join(", ", restored.Select(p => p.UsesEmaTrail
+                    ? $"{p.Instrument.TradingSymbol} @ ₹{p.EntryPremium:N2}, index SL {p.IndexStopLoss:N2}, trailing SL " + (p.TrailingActive ? $"₹{p.CurrentStopLossPremium:N2}" : "not started")
+                    : $"{p.Instrument.TradingSymbol} @ ₹{p.EntryPremium:N2}, SL ₹{p.CurrentStopLossPremium:N2}")) + ".", ct);
         }
     }
 
@@ -443,6 +549,8 @@ public sealed class VirtualPositionTracker
         Status: status,
         ExitReason: exitReason,
         StopLossPremium: p.CurrentStopLossPremium,
+        StopLossSpot: p.UsesEmaTrail ? p.IndexStopLoss : 0m,
+        StopLossTrailing: p.UsesEmaTrail && p.TrailingActive,
         Underlying: _target.Underlying);
 
     /// <summary>Broadcasts on PositionHub's "PositionChanged" event -- the Dashboard's Live page (Task 8) listens for this.</summary>
@@ -466,7 +574,8 @@ public sealed class VirtualPositionTracker
         SpotAtEntry = position.Signal.NiftySpotAtConfirmation,
         EntryPremium = entryPremium,
         EntryTime = position.OpenedAt,
-        StopLossPremium = position.CurrentStopLossPremium,
+        StopLossPremium = position.UsesEmaTrail ? null : position.CurrentStopLossPremium,   // EmaTrail: the premium stop-loss starts later
+        StopLossSpot = position.UsesEmaTrail ? position.IndexStopLoss : null,
         Confidence = MapConfidence(position.Signal.Confidence),
         AdxAtEntry = position.Signal.AdxAtConfirmation,
         AdxNCandlesAgo = position.Signal.AdxNCandlesAgo,

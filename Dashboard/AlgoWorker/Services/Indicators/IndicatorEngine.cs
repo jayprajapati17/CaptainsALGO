@@ -54,7 +54,9 @@ public sealed class IndicatorEngine
             Ema50: ema50,
             Adx: _adx.Adx,
             PlusDi: _adx.PlusDi,
-            MinusDi: _adx.MinusDi);
+            MinusDi: _adx.MinusDi,
+            High: candle.High,
+            Low: candle.Low);
 
         _history.AddLast(snapshot);
         while (_history.Count > MaxHistoryKept)

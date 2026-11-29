@@ -162,6 +162,32 @@ public sealed class TelegramAlertService
         return SendAsync(text, ct);
     }
 
+    /// <summary>EMA-trail rules: entry alert showing the Nifty-level initial stop-loss and the option-EMA trailing plan.</summary>
+    public Task SendEmaTrailEntryAlertAsync(string strategyTitle, bool bullish, ResolvedLeg leg, decimal spot, decimal entryPremium, decimal indexStop,
+        int trailPeriod, double adx, CancellationToken ct, string indexName = "Nifty")
+    {
+        var instrument = leg.Instrument;
+        var text =
+            $"{(bullish ? "🟢" : "🔴")} <b>{strategyTitle}</b> · {(bullish ? "BULLISH" : "BEARISH")}\n" +
+            $"{indexName}: <code>{Num(spot, "N2")}</code>\n" +
+            $"<b>BUY {instrument.Strike} {OptType(instrument)}</b> | Exp {Exp(instrument)}\n" +
+            $"Entry <code>{Rs(entryPremium)}</code>\n" +
+            $"Initial SL: {indexName} {(bullish ? "at or below" : "at or above")} <code>{Num(indexStop, "N2")}</code> (signal candle {(bullish ? "low" : "high")})\n" +
+            $"Trailing SL: option EMA {trailPeriod} (starts once the premium closes above it; only moves up)\n" +
+            $"ADX <code>{Num(adx, "N1")}</code> | 📝 Virtual";
+        return SendAsync(text, ct);
+    }
+
+    public Task SendEmaTrailUpdateAsync(string strategyTitle, VirtualPosition position, string indexName = "Nifty", CancellationToken ct = default) =>
+        SendAsync(
+            $"<b>{strategyTitle}</b>\n" +
+            $"📊 {indexName} <b>{position.Instrument.Strike} {OptType(position.Instrument)}</b> | Exp {Exp(position.Instrument)}\n" +
+            $"Entry at <code>{Rs(position.EntryPremium)}</code> → <code>{Rs(position.LastKnownPremium)}</code>\n" +
+            $"{PnlEmoji(position.PnlRupees)} Profit/Loss: <b>{Pnl(position.PnlRupees, (decimal)position.PnlPercent)}</b>\n" +
+            $"Initial SL ({indexName}) <code>{Num(position.IndexStopLoss, "N2")}</code>" +
+            (position.TrailingActive ? $" | trailing SL <code>{Rs(position.CurrentStopLossPremium)}</code>" : " | trailing SL not started") + "\n" +
+            $"Since {Time(position.OpenedAt)}", ct);
+
     public Task SendPositionUpdateAsync(VirtualPosition position, CancellationToken ct, string indexName = "Nifty") =>
         SendAsync(BuildUpdate(
             EmaName(position.Instrument), position.Instrument,

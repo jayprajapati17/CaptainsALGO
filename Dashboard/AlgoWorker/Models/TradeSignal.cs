@@ -34,4 +34,8 @@ public sealed record TradeSignal(
     // SignalEngine.EvaluateCatchUpSignal), rather than detected live,
     // candle-by-candle. Lets the Telegram message make clear this crossover
     // may have originally happened a while ago and is just still active now.
-    bool IsCatchUp = false);
+    bool IsCatchUp = false,
+    // EMA-trail rules: the crossover (signal) candle on the Nifty chart. Its low (bullish) / high (bearish) is the initial stop-loss.
+    decimal SignalCandleHigh = 0m,
+    decimal SignalCandleLow = 0m,
+    decimal SignalCandleClose = 0m);

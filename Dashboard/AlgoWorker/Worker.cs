@@ -320,6 +320,7 @@ public sealed class Worker : BackgroundService
                 _aggregator.OnTick(tick);
                 _fiveMinAggregator.OnTick(tick); // same Nifty ticks also feed the breakout strategy's 5-min candles
                 _threeMinAggregator.OnTick(tick); // >>> NEW: same Nifty ticks also feed the MACD strategy's 3-min candles
+                await _positionTracker.OnSpotTick(tick.LastTradedPrice, CancellationToken.None); // EMA 21/50 (EmaTrail rules): initial stop-loss = signal candle low / high
                 await _reversalPositionTracker.OnSpotTick(tick.LastTradedPrice, CancellationToken.None); // Liquidity-sweep stop-loss / EMA 21 target are Nifty spot levels
                 await BroadcastSpotAsync(tick.LastTradedPrice); // >>> NEW (Task 8): Dashboard header spot
             }

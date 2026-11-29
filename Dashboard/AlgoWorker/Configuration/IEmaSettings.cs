@@ -22,7 +22,9 @@ public interface ITrailingSettings
 public interface IEmaSettings : ITrailingSettings
 {
     bool EmaStrategyEnabled { get; }
-    bool EmaCarryForwardEnabled { get; }
+    bool EmaCarryForwardEnabled { get; }
+    string EmaSlMode { get; }
+    int EmaTrailPeriod { get; }
     int EmaFastPeriod { get; }
     int EmaMidPeriod { get; }
     int EmaSlowPeriod { get; }

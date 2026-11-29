@@ -31,6 +31,11 @@ public sealed class EmaCrossOptions
     [Setting("General", "Candle polling stops after this time (HH:mm, IST). The last candle (15:15-15:30) needs 15:30.", RestartRequired = true)]
     public string SessionEndTime { get; set; } = "15:30";
 
+    [Setting("General", "Stop-loss rules for both strategies. EmaTrail = confirm on the next candle, initial stop-loss at the signal candle's low/high (Nifty), trailing stop-loss on the option premium's EMA. Legacy = the old fixed-point stop-loss. Type EmaTrail or Legacy (restart needed; change it only while no trade is open).", RestartRequired = true)]
+    public string SlMode { get; set; } = "EmaTrail";
+    [Setting("General", "EMA period of the option premium chart used as the trailing stop-loss (21 for EMA 9/21) (restart needed).", RestartRequired = true)]
+    public int EmaTrailPeriod { get; set; } = 21;
+
     // ---- Option selection (not backtested -- tune freely) ----
     [Setting("Option selection", "Lowest option premium accepted at entry.")]
     public double PremiumMin { get; set; } = 130;
@@ -42,23 +47,23 @@ public sealed class EmaCrossOptions
     public int RollWhenDaysToExpiryAtMost { get; set; } = 2;
 
     // ---- Strategy A (15-minute) ----
-    [Setting("Strategy A (15-min)", "Index stop-loss in points (restart needed).", RestartRequired = true)]
+    [Setting("Strategy A (15-min)", "Index stop-loss in points. Legacy rules only (restart needed).", RestartRequired = true)]
     public double StrategyAStopPoints { get; set; } = 80;
     [Setting("Strategy A (15-min)", "CE only above the CPR, PE only below it (restart needed).", RestartRequired = true)]
     public bool StrategyAUseCprFilter { get; set; } = true;
     [Setting("Strategy A (15-min)", "Pick the nearest expiry with at least this many trading days left at entry.")]
     public int StrategyAMinTradingDaysToExpiry { get; set; } = 3;
-    [Setting("Strategy A (15-min)", "Safety cap: exit if the option premium falls this % below entry (not backtested).")]
+    [Setting("Strategy A (15-min)", "Safety cap: exit if the option premium falls this % below entry (not backtested). Legacy rules only.")]
     public double StrategyAPremiumStopPercent { get; set; } = 35;
 
     // ---- Strategy B (1-hour) ----
-    [Setting("Strategy B (1-hour)", "Index stop-loss in points (restart needed).", RestartRequired = true)]
+    [Setting("Strategy B (1-hour)", "Index stop-loss in points. Legacy rules only (restart needed).", RestartRequired = true)]
     public double StrategyBStopPoints { get; set; } = 150;
-    [Setting("Strategy B (1-hour)", "Move the stop to entry once the profit reaches this many R (0 = off) (restart needed).", RestartRequired = true)]
+    [Setting("Strategy B (1-hour)", "Move the stop to entry once the profit reaches this many R (0 = off). Legacy rules only (restart needed).", RestartRequired = true)]
     public double StrategyBBreakevenAtR { get; set; } = 1.0;
-    [Setting("Strategy B (1-hour)", "Start trailing once the profit reaches this many R (0 = off) (restart needed).", RestartRequired = true)]
+    [Setting("Strategy B (1-hour)", "Start trailing once the profit reaches this many R (0 = off). Legacy rules only (restart needed).", RestartRequired = true)]
     public double StrategyBTrailStartR { get; set; } = 2.0;
-    [Setting("Strategy B (1-hour)", "Trailing distance behind the best price, in R (restart needed).", RestartRequired = true)]
+    [Setting("Strategy B (1-hour)", "Trailing distance behind the best price, in R. Legacy rules only (restart needed).", RestartRequired = true)]
     public double StrategyBTrailDistanceR { get; set; } = 1.0;
     [Setting("Strategy B (1-hour)", "Only enter when the signal candle's ADX is above the previous candle's (restart needed).", RestartRequired = true)]
     public bool StrategyBUseAdxRisingFilter { get; set; } = false;
@@ -66,6 +71,6 @@ public sealed class EmaCrossOptions
     public int StrategyBAdxPeriod { get; set; } = 14;
     [Setting("Strategy B (1-hour)", "Pick the nearest expiry with at least this many calendar days left at entry.")]
     public int StrategyBMinCalendarDaysToExpiry { get; set; } = 8;
-    [Setting("Strategy B (1-hour)", "Safety cap: exit if the option premium falls this % below entry (not backtested).")]
+    [Setting("Strategy B (1-hour)", "Safety cap: exit if the option premium falls this % below entry (not backtested). Legacy rules only.")]
     public double StrategyBPremiumStopPercent { get; set; } = 45;
 }

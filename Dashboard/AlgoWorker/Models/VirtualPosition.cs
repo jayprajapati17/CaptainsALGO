@@ -42,6 +42,19 @@ public sealed class VirtualPosition
     /// <summary>True once this leg's profit has reached Phase 2 (or beyond) of the shared trailing rule.</summary>
     public bool TrailingActive { get; set; }
 
+    // ---- EMA-trail stop-loss rules (see Services/EmaTrail) ----
+    /// <summary>True when this leg uses the EMA-trail rules (initial Nifty stop-loss + option-premium EMA trailing stop).</summary>
+    public bool UsesEmaTrail { get; set; }
+
+    /// <summary>Initial stop-loss as a NIFTY level: the signal candle's low (CE) / high (PE). Checked on every index tick.</summary>
+    public decimal IndexStopLoss { get; set; }
+
+    /// <summary>The trailing stop-loss on the option premium chart (EMA 50 for EMA 21/50). Updated after each completed candle.</summary>
+    public AlgoWorker.Services.EmaTrail.EmaTrailState? Trail { get; set; }
+
+    /// <summary>The option's own premium candles + EMA.</summary>
+    public AlgoWorker.Services.EmaTrail.OptionPremiumSeries? Series { get; set; }
+
     public decimal PnlRupees => (LastKnownPremium - EntryPremium) * LotSize;
 
     public double PnlPercent => EntryPremium == 0

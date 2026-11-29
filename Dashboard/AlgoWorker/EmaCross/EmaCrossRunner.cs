@@ -4,6 +4,7 @@ using AlgoWorker.Configuration;
 using AlgoWorker.Hubs;
 using AlgoWorker.Models;
 using AlgoWorker.Services;
+using AlgoWorker.Services.EmaTrail;
 using AlgoWorker.Services.Persistence;
 using Microsoft.AspNetCore.SignalR;
 using SharedModels = AlgoData.Models;
@@ -41,6 +42,15 @@ public sealed class EmaCrossRunner
     private double? _lastSignalAdx;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    // ---- EmaTrail rules (default): confirm on the next candle, signal-candle stop-loss, EMA trailing stop-loss on the option premium ----
+    private readonly bool _emaTrailMode;
+    private readonly CrossoverConfirmer _confirmer = new();
+    private readonly IEntryFilter _filter;
+    private readonly Ema _fastEma, _slowEma;
+    private double _prevFast, _prevSlow;
+    private int _candleCount;
+    private SignalCandle? _deferredSignal;    // confirmed on the day's last candle: entered at the next session open
+
     private EmaCrossLeg? _leg;
     private bool _deferredToOpen;
     private Position? _restoredEnginePosition;   // applied by FinishSeeding, once the EMAs are warm
@@ -53,6 +63,10 @@ public sealed class EmaCrossRunner
         _positions = positions; _signalLog = signalLog; _hub = hub; _clock = clock; _logger = logger;
         _engine = new StrategyEngine(variant.Engine, variant.CreateFilter());
         _adx = new WilderAdx(variant.AdxPeriod);
+        _emaTrailMode = SlMode.IsEmaTrail(options.SlMode);
+        _filter = variant.CreateFilter();
+        _fastEma = new Ema(variant.Engine.FastPeriod);
+        _slowEma = new Ema(variant.Engine.SlowPeriod);
     }
 
     public string Name => _v.Name;
@@ -65,6 +79,12 @@ public sealed class EmaCrossRunner
     /// <summary>Feeds one CLOSED candle of this strategy's timeframe (history replay when <paramref name="seeding"/>).</summary>
     public async Task OnCandleAsync(Bar bar, bool seeding, bool lastOfDay, CancellationToken ct)
     {
+        if (_emaTrailMode)
+        {
+            await OnCandleEmaTrailAsync(bar, seeding, lastOfDay, ct);
+            return;
+        }
+
         var cpr = _cpr.Update(bar);
         var adxRaw = _adx.Update(bar);
         double? adx = double.IsNaN(adxRaw) ? null : adxRaw;
@@ -102,6 +122,8 @@ public sealed class EmaCrossRunner
     /// <summary>Live restart: forget simulated trades of the replayed history; keep the warmed EMA / ADX / CPR state.</summary>
     public void FinishSeeding()
     {
+        if (_emaTrailMode) return;   // EmaTrail: the replay only warmed the EMAs and a possibly pending crossover, which stays valid
+
         _engine.ResetPositionState();
         // A carried-forward trade restored at startup: give the engine its position back (entry, stop, best price).
         if (_restoredEnginePosition is { } restored && _leg != null)
@@ -117,7 +139,13 @@ public sealed class EmaCrossRunner
         await _gate.WaitAsync(ct);
         try
         {
-            if (_deferredToOpen)
+            if (_emaTrailMode && _deferredSignal is { } deferred)
+            {
+                _deferredSignal = null;
+                if (_leg == null) await OpenLegAsync(deferred.Bullish ? Side.Long : Side.Short, "carried from the previous day's last candle", ct, deferred);
+            }
+
+            if (!_emaTrailMode && _deferredToOpen)
             {
                 _deferredToOpen = false;
                 await ExecutePendingAsync(ct);
@@ -127,8 +155,9 @@ public sealed class EmaCrossRunner
             if (_leg is { } leg && leg.Instrument.Expiry.DayNumber - today.DayNumber <= _opt.RollWhenDaysToExpiryAtMost)
             {
                 var side = leg.Side;
+                var carriedStop = leg.Trail != null ? leg.IndexStop : (decimal?)null;   // EmaTrail: the Nifty stop-loss carries over to the new contract
                 await CloseLegAsync($"Roll: expiry {leg.Instrument.Expiry:dd-MMM} is {leg.Instrument.Expiry.DayNumber - today.DayNumber} day(s) away", ct);
-                await OpenLegAsync(side, signalNote: "roll", ct);
+                await OpenLegAsync(side, signalNote: "roll", ct, carriedIndexStop: carriedStop);
             }
         }
         finally { _gate.Release(); }
@@ -165,6 +194,106 @@ public sealed class EmaCrossRunner
             if (_engine.OpenPosition is { } ep)
                 await _positions.UpdatePeaksAsync(leg.Id, null, (decimal)ep.Best, ct);
             await BroadcastAsync(leg, "Open", null, ct);
+        }
+    }
+
+    // ------------------------------------------------------------------ EmaTrail rules
+
+    /// <summary>
+    /// The common entry / stop-loss rules, once per CLOSED strategy candle:
+    ///   1. an open leg's trailing stop-loss (EMA of the option premium) is advanced and checked;
+    ///   2. the crossover candle (EMA fast crossing EMA slow, after the entry filter) is recorded as the signal candle;
+    ///   3. the immediate next candle must close beyond the signal candle's close, otherwise the signal is skipped;
+    ///   4. on confirmation the option is bought at once, with the initial stop-loss at the signal candle's low / high (Nifty chart).
+    /// A crossover that confirms while a trade is open is ignored (one trade at a time); a trade ends only through its stop-losses.
+    /// </summary>
+    private async Task OnCandleEmaTrailAsync(Bar bar, bool seeding, bool lastOfDay, CancellationToken ct)
+    {
+        var cpr = _cpr.Update(bar);
+        var adxRaw = _adx.Update(bar);
+        double? adx = double.IsNaN(adxRaw) ? null : adxRaw;
+
+        double f = _fastEma.Update(bar.Close);
+        double s = _slowEma.Update(bar.Close);
+        _candleCount++;
+        bool warm = _candleCount > _v.Engine.SlowPeriod + 1;   // the first candles never signal (EMA warm-up)
+
+        bool? crossedUp = null;
+        if (warm)
+        {
+            bool up = _prevFast <= _prevSlow && f > s;
+            bool down = _prevFast >= _prevSlow && f < s;
+            Side? sg = up ? Side.Long : down ? Side.Short : null;
+            if (sg is Side side && _filter.Allows(side, new FilterContext(bar, adx, _prevAdx, cpr)))
+                crossedUp = side == Side.Long;
+        }
+        _prevFast = f;
+        _prevSlow = s;
+        _lastSignalAdx = adx;
+        _prevAdx = adx;
+
+        var time = new DateTimeOffset(bar.Time, TimeSpan.FromHours(5.5));
+        var (confirmed, rejected) = _confirmer.OnCandleClosed(time, (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, crossedUp);
+        if (seeding) return;   // history replay: EMAs and a pending crossover are kept, nothing is ever traded
+
+        await _gate.WaitAsync(ct);
+        try
+        {
+            if (_leg != null) await EvaluateTrailAsync(ct);
+
+            if (rejected is not null)
+                _logger.LogInformation("EMA 9/21 {Name}: the {Dir} crossover of {Time:HH:mm} was NOT confirmed (next candle closed at {Close} vs signal close {Sig}) -- skipped.",
+                    _v.Name, rejected.Bullish ? "bullish" : "bearish", rejected.Time, bar.Close, rejected.Close);
+
+            if (confirmed is not null)
+            {
+                var side = confirmed.Bullish ? Side.Long : Side.Short;
+                if (_leg != null)
+                {
+                    _logger.LogInformation("EMA 9/21 {Name}: {Side} crossover confirmed but a trade is already open -- ignored.", _v.Name, side);
+                }
+                else if (lastOfDay)
+                {
+                    _deferredSignal = confirmed;   // the confirming candle closed with the market: act at the next session's open
+                    await _telegram.SendStatusAsync($"{_v.Label}: {side} signal confirmed on the day's last candle -- will enter at tomorrow's open (initial SL at the signal candle {(confirmed.Bullish ? "low" : "high")} {(confirmed.Bullish ? confirmed.Low : confirmed.High):N2}).", ct);
+                }
+                else
+                {
+                    await OpenLegAsync(side, signalNote: null, ct, confirmed);
+                }
+            }
+
+            await PersistLiveAsync(ct);
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>Advances the open leg's option premium chart; each completed candle updates (or triggers) the EMA trailing stop-loss.</summary>
+    private async Task EvaluateTrailAsync(CancellationToken ct)
+    {
+        if (_leg is not { } leg || leg.Series is null || leg.Trail is null) return;
+
+        if (leg.Instrument.Expiry <= _clock.Today)
+        {
+            await CloseLegAsync($"Option expiry day reached ({leg.Instrument.Expiry:dd-MMM}) -- forced exit", ct);
+            return;
+        }
+
+        foreach (var c in await leg.Series.AdvanceAsync(ct))
+        {
+            var before = leg.Trail.Level;
+            if (leg.Trail.OnPremiumCandleClosed(c.Close, (decimal)c.Ema, out var why))
+            {
+                await CloseLegAsync(why, ct);
+                return;
+            }
+
+            if (leg.Trail.Level != before)
+            {
+                if (leg.Id >= 0) await _positions.UpdateStopLossAsync(leg.Id, leg.Trail.Level, leg.IndexStop, ct);
+                await BroadcastAsync(leg, "Open", null, ct);
+                _logger.LogInformation("EMA 9/21 {Name}: trailing stop-loss now ₹{Level:N2} (option EMA {Ema:N2}, premium close ₹{Close:N2}).", _v.Name, leg.Trail.Level, c.Ema, c.Close);
+            }
         }
     }
 
@@ -212,7 +341,7 @@ public sealed class EmaCrossRunner
 
     // ------------------------------------------------------------------ leg lifecycle (paper)
 
-    private async Task OpenLegAsync(Side side, string? signalNote, CancellationToken ct)
+    private async Task OpenLegAsync(Side side, string? signalNote, CancellationToken ct, SignalCandle? signal = null, decimal? carriedIndexStop = null)
     {
         var today = _clock.Today;
         var dir = side == Side.Long ? "Up" : "Down";
@@ -235,7 +364,11 @@ public sealed class EmaCrossRunner
         }
 
         int d = (int)side;
-        var stop = spot - d * (decimal)_v.Engine.StopPoints;
+        var emaTrail = _emaTrailMode && (signal is not null || carriedIndexStop is not null);
+        // EmaTrail: initial stop-loss = the signal candle's low (CE) / high (PE) on the Nifty chart; Legacy: a fixed number of points.
+        var stop = emaTrail
+            ? carriedIndexStop ?? (side == Side.Long ? signal!.Low : signal!.High)
+            : spot - d * (decimal)_v.Engine.StopPoints;
         var pct = (decimal)_v.PremiumStopPercent();
         var leg = new EmaCrossLeg
         {
@@ -247,9 +380,16 @@ public sealed class EmaCrossRunner
             InitialIndexStop = stop,
             EntryPremium = choice.Premium,
             LastPremium = choice.Premium,
-            PremiumStop = Math.Round(choice.Premium * (1 - pct / 100m), 2),
+            PremiumStop = emaTrail ? 0m : Math.Round(choice.Premium * (1 - pct / 100m), 2),
             OpenedAt = DateTimeOffset.UtcNow
         };
+
+        if (emaTrail)
+        {
+            leg.Trail = new EmaTrailState();
+            leg.Series = new OptionPremiumSeries(_rest, choice.Instrument.InstrumentKey, _v.CandleMinutes, _opt.EmaTrailPeriod, _logger);
+            await leg.Series.SeedAsync(ct);
+        }
 
         leg.Id = await _positions.SaveOpenedAsync(ToEntity(leg, dir), ct);
         _leg = leg;
@@ -257,10 +397,17 @@ public sealed class EmaCrossRunner
 
         // The subscription is kept while the trade is open; the shared feed re-subscribes it after every daily reconnect.
         await _ws.SubscribeAsync(choice.Instrument.InstrumentKey, ct);
-        await _telegram.SendStatusAsync(
-            $"{_v.Label}: PAPER BUY {choice.Instrument.TradingSymbol} @ ₹{choice.Premium:N2} (lot {leg.LotSize}). " +
-            $"Nifty {spot:N2}, index stop {stop:N2} ({_v.Engine.StopPoints:0} pts), premium cap ₹{leg.PremiumStop:N2}, expiry {choice.Instrument.Expiry:dd-MMM-yyyy}." +
-            (signalNote is null ? "" : $" ({signalNote})"), ct);
+        if (emaTrail)
+            await _telegram.SendStatusAsync(
+                $"{_v.Label}: PAPER BUY {choice.Instrument.TradingSymbol} @ ₹{choice.Premium:N2} (lot {leg.LotSize}). " +
+                $"Nifty {spot:N2}. Initial SL: Nifty {(side == Side.Long ? "at/below" : "at/above")} {stop:N2} (signal candle {(side == Side.Long ? "low" : "high")}). " +
+                $"Trailing SL: option EMA {_opt.EmaTrailPeriod}, starts once the premium closes above it. Expiry {choice.Instrument.Expiry:dd-MMM-yyyy}." +
+                (signalNote is null ? "" : $" ({signalNote})"), ct);
+        else
+            await _telegram.SendStatusAsync(
+                $"{_v.Label}: PAPER BUY {choice.Instrument.TradingSymbol} @ ₹{choice.Premium:N2} (lot {leg.LotSize}). " +
+                $"Nifty {spot:N2}, index stop {stop:N2} ({_v.Engine.StopPoints:0} pts), premium cap ₹{leg.PremiumStop:N2}, expiry {choice.Instrument.Expiry:dd-MMM-yyyy}." +
+                (signalNote is null ? "" : $" ({signalNote})"), ct);
         await BroadcastAsync(leg, "Open", null, ct);
         _logger.LogInformation("EMA 9/21 {Name}: opened {Symbol} @ {Premium} (spot {Spot}, stop {Stop}).", _v.Name, choice.Instrument.TradingSymbol, choice.Premium, spot, stop);
     }
@@ -342,8 +489,17 @@ public sealed class EmaCrossRunner
                 EntryPremium = row.EntryPremium,
                 LastPremium = row.LastKnownPremium,
                 OpenedAt = row.EntryTime,
-                PremiumStop = row.StopLossPremium ?? 0m
+                PremiumStop = _emaTrailMode ? 0m : row.StopLossPremium ?? 0m
             };
+
+            if (_emaTrailMode)
+            {
+                // EmaTrail: no engine position; the leg carries its own trailing state, rebuilt from the option's history.
+                _restoredEnginePosition = null;
+                _leg.Trail = new EmaTrailState(row.StopLossPremium ?? 0m);
+                _leg.Series = new OptionPremiumSeries(_rest, instrument.InstrumentKey, _v.CandleMinutes, _opt.EmaTrailPeriod, _logger);
+                await _leg.Series.SeedAsync(ct);
+            }
 
             await _ws.SubscribeAsync(instrument.InstrumentKey, ct);
             await BroadcastAsync(_leg, "Open", null, ct);
@@ -388,9 +544,9 @@ public sealed class EmaCrossRunner
         PnlPercent: p.PnlPercent,
         Status: status,
         ExitReason: exitReason,
-        StopLossPremium: p.PremiumStop,
+        StopLossPremium: p.Trail != null ? p.TrailLevel : p.PremiumStop,
         StopLossSpot: p.IndexStop,
-        StopLossTrailing: p.StopMoved,
+        StopLossTrailing: p.Trail != null ? p.TrailLevel > 0m : p.StopMoved,
         Underlying: Underlyings.Nifty50);
 
     private Task BroadcastAsync(EmaCrossLeg leg, string status, string? exitReason, CancellationToken ct) =>
@@ -415,7 +571,7 @@ public sealed class EmaCrossRunner
         Status = SharedModels.PositionStatus.Open,
         LastKnownPremium = leg.EntryPremium,
         LastUpdateTime = leg.OpenedAt,
-        StopLossPremium = leg.PremiumStop,
+        StopLossPremium = leg.Trail != null ? null : leg.PremiumStop,
         StopLossSpot = leg.IndexStop,
         CreatedAt = _clock.UtcNow
     };
