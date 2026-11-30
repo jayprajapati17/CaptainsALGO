@@ -1,0 +1,21 @@
+2026-11-30 10:08:02.359 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot open database "NiftyBot" requested by the login. The login failed.
+Login failed for user 'sa'.
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(DatabaseFacade databaseFacade, String sql, IEnumerable`1 parameters, CancellationToken cancellationToken)
+   at AlgoWorker.Services.SettingsSeeder.SeedAsync(IDbContextFactory`1 factory, IReadOnlyList`1 sections, ILogger logger, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\SettingsSeeder.cs:line 68
+   at AlgoWorker.Services.SettingsSeeder.SeedAsync(IDbContextFactory`1 factory, IReadOnlyList`1 sections, ILogger logger, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\SettingsSeeder.cs:line 137
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 38
+ClientConnectionId:7ae7bf3e-e9bf-4e08-8aff-6d121e92c785
+Error Number:4060,State:1,Class:11

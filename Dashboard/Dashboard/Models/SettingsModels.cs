@@ -71,7 +71,7 @@ public static class SettingsUi
 
     public static bool IsSession(SettingItem i) =>
         (i.Section is "Strategy")
-        && (i.Key.EndsWith("Time", StringComparison.Ordinal) || i.Key == "PositionUpdateIntervalMinutes");
+        && (i.Key.EndsWith("Time", StringComparison.Ordinal) || i.Key == "TradeUpdateIntervalMinutes");
 
     public static string TabOf(SettingItem i) => i.Section switch
     {

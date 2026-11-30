@@ -108,6 +108,10 @@ public sealed class Worker : BackgroundService
         _webSocketClient.Connected += () => _logger.LogInformation("WebSocket connected event fired.");
         _webSocketClient.Disconnected += ex => _logger.LogWarning("WebSocket disconnected: {Message}", ex?.Message);
         _signalEngine.SignalConfirmed += signal => _ = SafeAsync(ct => _positionTracker.OnSignalConfirmedAsync(signal, ct), "OnSignalConfirmedAsync");
+        _signalEngine.CrossoverDetected += c => _ = SafeAsync(ct => _telegram.SendCrossoverAlertAsync("EMA 21/50", c.Bullish,
+            c.Bullish ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50", "Nifty", c.High, c.Low, c.Close, c.Time,
+            $"Waiting for the next candle to close {(c.Bullish ? "above" : "below")} {c.Close:N2} to confirm.", ct), "CrossoverAlert");
+        _signalEngine.CrossoverNotConfirmed += c => _ = SafeAsync(ct => _telegram.SendCrossoverNotConfirmedAsync("EMA 21/50", c.Bullish, c.NextClose, c.SignalClose, ct), "CrossoverNotConfirmedAlert");
 
         // >>> NEW: breakout strategy wiring -- own 5-min candle stream, own signal engine, own position tracker.
         _fiveMinAggregator.CandleClosed += OnFiveMinCandleClosed;
@@ -420,7 +424,7 @@ public sealed class Worker : BackgroundService
         // Conservative check: is today itself a Tuesday (the only day any
         // next-week-resolved expiry could ever land on)? Cheap and sufficient
         // for the forced-exit safety net.
-        return candleTime.DayOfWeek == DayOfWeek.Tuesday;
+        return AlgoData.Models.MarketTime.DayOfWeekOf(candleTime) == DayOfWeek.Tuesday;
     }
 
     private async Task HandleTokenExpiredAsync(CancellationToken ct)

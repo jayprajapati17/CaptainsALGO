@@ -39,6 +39,7 @@ END";
     private static readonly string[] ObsoleteRows =
     {
         "Strategy:AdxRisingFilter",                      // never read by any strategy code
+        "Strategy:PositionUpdateIntervalMinutes",       // renamed TradeUpdateIntervalMinutes (new default: every 2 minutes)
         // Liquidity Sweep (CE): Setup A (double bottom), the fixed-target rules and the old EMA 21/50 settings were removed.
         "Strategy:ReversalSetupAEnabled", "Strategy:ReversalSetupCEnabled", "Strategy:ReversalDoubleBottomTolerancePoints",
         "Strategy:ReversalMinBouncePoints", "Strategy:ReversalMinRiskReward", "Strategy:ReversalEmaFastPeriod", "Strategy:ReversalEmaSlowPeriod"

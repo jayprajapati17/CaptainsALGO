@@ -218,21 +218,26 @@ public sealed class EmaCrossRunner
         _candleCount++;
         bool warm = _candleCount > _v.Engine.SlowPeriod + 1;   // the first candles never signal (EMA warm-up)
 
-        bool? crossedUp = null;
+        bool? crossedUp = null;          // a crossover that passed the entry filter -> becomes the signal candle
+        bool? rawCross = null;           // any crossover at all (also one the filter rejected) -> always reported
         if (warm)
         {
             bool up = _prevFast <= _prevSlow && f > s;
             bool down = _prevFast >= _prevSlow && f < s;
             Side? sg = up ? Side.Long : down ? Side.Short : null;
-            if (sg is Side side && _filter.Allows(side, new FilterContext(bar, adx, _prevAdx, cpr)))
-                crossedUp = side == Side.Long;
+            if (sg is Side side)
+            {
+                rawCross = side == Side.Long;
+                if (_filter.Allows(side, new FilterContext(bar, adx, _prevAdx, cpr)))
+                    crossedUp = side == Side.Long;
+            }
         }
         _prevFast = f;
         _prevSlow = s;
         _lastSignalAdx = adx;
         _prevAdx = adx;
 
-        var time = new DateTimeOffset(bar.Time, TimeSpan.FromHours(5.5));
+        var time = MarketTime.FromIstWallClock(bar.Time);
         var (confirmed, rejected) = _confirmer.OnCandleClosed(time, (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, crossedUp);
         if (seeding) return;   // history replay: EMAs and a pending crossover are kept, nothing is ever traded
 
@@ -242,8 +247,22 @@ public sealed class EmaCrossRunner
             if (_leg != null) await EvaluateTrailAsync(ct);
 
             if (rejected is not null)
+            {
                 _logger.LogInformation("EMA 9/21 {Name}: the {Dir} crossover of {Time:HH:mm} was NOT confirmed (next candle closed at {Close} vs signal close {Sig}) -- skipped.",
                     _v.Name, rejected.Bullish ? "bullish" : "bearish", rejected.Time, bar.Close, rejected.Close);
+                await _telegram.SendCrossoverNotConfirmedAsync(_v.Label, rejected.Bullish, (decimal)bar.Close, rejected.Close, ct);
+            }
+
+            // Telegram: every crossover is reported as it happens, with what happens next
+            if (rawCross is bool isUp)
+            {
+                var status = crossedUp is not null
+                    ? $"Waiting for the next candle to close {(isUp ? "above" : "below")} {bar.Close:N2} to confirm."
+                    : "Skipped: the entry filter (" + (_v.Name == "A" ? "CPR" : "ADX") + ") did not allow this crossover.";
+                _logger.LogInformation("EMA 9/21 {Name}: {Dir} crossover at {Time:HH:mm}. {Status}", _v.Name, isUp ? "bullish" : "bearish", bar.Time, status);
+                await _telegram.SendCrossoverAlertAsync(_v.Label, isUp, isUp ? "EMA 9 crossed above EMA 21" : "EMA 9 crossed below EMA 21", "Nifty",
+                    (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, time, status, ct);
+            }
 
             if (confirmed is not null)
             {
@@ -358,7 +377,7 @@ public sealed class EmaCrossRunner
         if (choice is null)
         {
             _logger.LogWarning("EMA 9/21 {Name}: {Side} signal skipped -- {Reason}", _v.Name, side, skip);
-            await _telegram.SendWarningAsync($"{_v.Label}: {side} signal NOT traded -- {skip}.", ct);
+            await _telegram.SendSignalNotTradedAsync(_v.Label, $"{side} signal confirmed.", skip ?? "no suitable option contract", ct);
             await LogSignalAsync(dir, spot, opened: false, null, skip, ct);
             return;
         }
@@ -398,11 +417,13 @@ public sealed class EmaCrossRunner
         // The subscription is kept while the trade is open; the shared feed re-subscribes it after every daily reconnect.
         await _ws.SubscribeAsync(choice.Instrument.InstrumentKey, ct);
         if (emaTrail)
-            await _telegram.SendStatusAsync(
-                $"{_v.Label}: PAPER BUY {choice.Instrument.TradingSymbol} @ ₹{choice.Premium:N2} (lot {leg.LotSize}). " +
-                $"Nifty {spot:N2}. Initial SL: Nifty {(side == Side.Long ? "at/below" : "at/above")} {stop:N2} (signal candle {(side == Side.Long ? "low" : "high")}). " +
-                $"Trailing SL: option EMA {_opt.EmaTrailPeriod}, starts once the premium closes above it. Expiry {choice.Instrument.Expiry:dd-MMM-yyyy}." +
-                (signalNote is null ? "" : $" ({signalNote})"), ct);
+            await _telegram.SendEmaTrailEntryAlertAsync(_v.Label, side == Side.Long, choice.Instrument, spot, DateTimeOffset.UtcNow, choice.Premium, leg.LotSize,
+                stop, _opt.EmaTrailPeriod,
+                signalNote is null
+                    ? (side == Side.Long ? "EMA 9 crossed above EMA 21 and the next candle closed above the signal candle, so the crossover is confirmed."
+                                         : "EMA 9 crossed below EMA 21 and the next candle closed below the signal candle, so the crossover is confirmed.")
+                    : $"Rolled to the next expiry ({signalNote}); the Nifty stop-loss is unchanged.",
+                $"<i>📝 Virtual trade · ADX {(_lastSignalAdx is { } a ? a.ToString("0.0") : "n/a")}</i>", ct);
         else
             await _telegram.SendStatusAsync(
                 $"{_v.Label}: PAPER BUY {choice.Instrument.TradingSymbol} @ ₹{choice.Premium:N2} (lot {leg.LotSize}). " +
@@ -427,11 +448,35 @@ public sealed class EmaCrossRunner
         if (leg.Id >= 0)
             await _positions.CloseAsync(leg.Id, leg.LastPremium, DateTimeOffset.UtcNow, reason, leg.PnlRupees, leg.PnlPercent, ct);
         await BroadcastAsync(leg, "Closed", reason, ct);
-        await _telegram.SendStatusAsync(
-            $"{_v.Label}: PAPER SELL {leg.Instrument.TradingSymbol} @ ₹{leg.LastPremium:N2}. {reason}. " +
-            $"P&L ₹{leg.PnlRupees:N0} ({leg.PnlPercent:+0.0;-0.0}%).", ct);
+        await _telegram.SendTradeExitAsync(_v.Label, leg.Instrument, reason, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, ct);
         _logger.LogInformation("EMA 9/21 {Name}: closed {Symbol} -- {Reason} -- P&L {Pnl:N2}.", _v.Name, leg.Instrument.TradingSymbol, reason, leg.PnlRupees);
     }
+
+    /// <summary>Timer hook: sends the running-trade update to Telegram when it is due (every TradeUpdateIntervalMinutes) while a trade is open.</summary>
+    public async Task SendDueUpdateAsync(TimeSpan interval, CancellationToken ct)
+    {
+        if (_leg is not { } leg || DateTimeOffset.UtcNow - leg.LastUpdateSentAt < interval) return;
+        leg.LastUpdateSentAt = DateTimeOffset.UtcNow;
+
+        var extra = leg.Trail != null
+            ? new[]
+            {
+                ("Index SL", $"Nifty {(leg.Side == Side.Long ? "≤" : "≥")} {leg.IndexStop:N2}"),
+                ("Trailing SL", leg.TrailLevel > 0m ? $"₹{leg.TrailLevel:N2}" : "not started")
+            }
+            : new[]
+            {
+                ("Index SL", $"Nifty {(leg.Side == Side.Long ? "≤" : "≥")} {leg.IndexStop:N2}"),
+                ("Premium cap", $"₹{leg.PremiumStop:N2}")
+            };
+        await _telegram.SendTradeUpdateAsync(_v.Label, leg.Instrument, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, extra, ct);
+    }
+
+    /// <summary>The open option (if any) as shown in the overnight message: entry price, LTP and current profit / loss.</summary>
+    public IReadOnlyList<CarriedOption> GetCarriedOptions() =>
+        _leg is { } leg ? new[] { new CarriedOption(leg.Instrument, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, leg.PnlPercent) } : Array.Empty<CarriedOption>();
+
+    public string Label => _v.Label;
 
     // ------------------------------------------------------------------ restart (carry-forward)
 
@@ -503,8 +548,7 @@ public sealed class EmaCrossRunner
 
             await _ws.SubscribeAsync(instrument.InstrumentKey, ct);
             await BroadcastAsync(_leg, "Open", null, ct);
-            await _telegram.SendStatusAsync(
-                $"{_v.Label}: restored the carried-forward trade {instrument.TradingSymbol} (entry ₹{row.EntryPremium:N2}, index stop {stop:N2}) after a restart.", ct);
+            await _telegram.SendCarryForwardAsync(_v.Label, new[] { new CarriedOption(instrument, row.EntryPremium, row.LastKnownPremium, pnl, row.EntryPremium == 0 ? 0 : (double)((row.LastKnownPremium - row.EntryPremium) / row.EntryPremium) * 100.0) }, restored: true, ct);
             _logger.LogInformation("EMA 9/21 {Name}: restored {Symbol} (index stop {Stop}).", _v.Name, instrument.TradingSymbol, stop);
         }
         finally { _gate.Release(); }

@@ -70,7 +70,7 @@ public sealed class MacdPositionTracker
         }
 
         var optionType = signal.Direction == MacdDirection.Bullish ? OptionType.Call : OptionType.Put;
-        var today = DateOnly.FromDateTime(signal.ConfirmedAtCandleTime.Date);
+        var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
 
         var instrument = await _instrumentResolver.ResolveCurrentWeekAtmAsync(signal.NiftySpotAtConfirmation, optionType, today, ct);
         if (instrument is null)
@@ -167,6 +167,17 @@ public sealed class MacdPositionTracker
         }
     }
 
+    /// <summary>Timer hook: sends the running-trade update to Telegram when it is due (every TradeUpdateIntervalMinutes) while the trade is open.</summary>
+    public async Task SendDueUpdatesAsync(CancellationToken ct)
+    {
+        if (_active is not { IsOpen: true } position) return;
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes)) return;
+
+        await _telegram.SendMacdPositionUpdateAsync(position, ct);
+        await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+        position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>
     /// Call once per closed 3-min candle (AFTER MacdEngine.OnCandleClosed for
     /// this same candle, so engine.Latest is the current snapshot). Checks the
@@ -191,7 +202,7 @@ public sealed class MacdPositionTracker
             return;
         }
 
-        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendMacdPositionUpdateAsync(position, ct);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);

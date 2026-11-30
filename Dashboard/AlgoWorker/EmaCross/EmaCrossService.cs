@@ -36,6 +36,7 @@ public sealed class EmaCrossService : BackgroundService, IMarketFeedConsumer
     private readonly List<Bar> _hourBuffer = new();
     private bool _seeded;
     private DateOnly _readyDay;
+    private DateOnly _carrySentFor;
     private DateTime? _expectedStart;      // start time of the next 15-min candle we are waiting for (IST wall clock)
     private bool _gapWarned;
 
@@ -67,6 +68,12 @@ public sealed class EmaCrossService : BackgroundService, IMarketFeedConsumer
     }
 
     public IEnumerable<PositionUpdateDto> GetOpenPositionsSnapshot() => _runners.SelectMany(r => r.GetOpenPositionsSnapshot());
+
+    /// <summary>Timer hook: running-trade updates of the open EMA 9/21 trades (every TradeUpdateIntervalMinutes).</summary>
+    public async Task SendDueUpdatesAsync(TimeSpan interval, CancellationToken ct)
+    {
+        foreach (var r in _runners) await r.SendDueUpdateAsync(interval, ct);
+    }
 
     // ------------------------------------------------------------------ main loop
 
@@ -109,7 +116,21 @@ public sealed class EmaCrossService : BackgroundService, IMarketFeedConsumer
 
         bool weekday = nowIst.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday);
         bool inWindow = weekday && tod >= TimeOfDay.Parse(_opt.SessionStartTime) && tod <= TimeOfDay.Parse(_opt.SessionEndTime).AddMinutes(10);
-        if (!inWindow) { await DelaySafe(TimeSpan.FromSeconds(30), ct); return; }
+        if (!inWindow)
+        {
+            // After the session: tell which options are carried to the next session (once per day).
+            if (weekday && tod > TimeOfDay.Parse(_opt.SessionEndTime) && _readyDay == today && _carrySentFor != today)
+            {
+                _carrySentFor = today;
+                foreach (var r in _runners)
+                {
+                    var carried = r.GetCarriedOptions();
+                    if (carried.Count > 0) await _telegram.SendCarryForwardAsync(r.Label, carried, restored: false, ct);
+                }
+            }
+            await DelaySafe(TimeSpan.FromSeconds(30), ct);
+            return;
+        }
 
         if (_readyDay != today)
         {

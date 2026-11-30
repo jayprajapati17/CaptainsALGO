@@ -52,14 +52,14 @@ public sealed class MacdHistoricalSeederService
         // Keep only the most recent `tradingDaysToKeep` DISTINCT trading dates
         // (the fetch window is deliberately wider than that to survive holidays).
         var recentDates = fetched
-            .Select(c => DateOnly.FromDateTime(c.OpenTime.Date))
+            .Select(c => AlgoData.Models.MarketTime.DateOf(c.OpenTime))
             .Distinct()
             .OrderByDescending(d => d)
             .Take(tradingDaysToKeep)
             .ToHashSet();
 
         var historicalCandles = fetched
-            .Where(c => recentDates.Contains(DateOnly.FromDateTime(c.OpenTime.Date)))
+            .Where(c => recentDates.Contains(AlgoData.Models.MarketTime.DateOf(c.OpenTime)))
             .OrderBy(c => c.OpenTime)
             .ToList();
 

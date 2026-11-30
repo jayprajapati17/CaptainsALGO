@@ -65,7 +65,7 @@ public sealed class ReversalSignalEngine
 
     public void OnCandleClosed(Candle candle)
     {
-        var day = DateOnly.FromDateTime(candle.OpenTime.Date);
+        var day = AlgoData.Models.MarketTime.DateOf(candle.OpenTime);
         if (day != _day)
         {
             if (_day != default) _prevDayLow = _dayLow;

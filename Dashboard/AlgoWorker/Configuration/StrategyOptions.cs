@@ -76,9 +76,9 @@ public sealed class StrategyOptions : IEmaSettings, IReversalSettings
     [Setting("EMA strategy")]
     public int AdxDeclineConsecutiveBars { get; set; } = 2;
 
-    /// <summary>How often (minutes) to push a "position running" P&amp;L update to Telegram.</summary>
-    [Setting("General", "How often a 'position running' update is sent to Telegram.")]
-    public int PositionUpdateIntervalMinutes { get; set; } = 15;
+    /// <summary>How often (minutes) to push a "position running" P&amp;L update to Telegram while a trade is open (market hours only).</summary>
+    [Setting("General", "How often (minutes) a running-trade update is sent to Telegram while a trade is open and the market is open.")]
+    public int TradeUpdateIntervalMinutes { get; set; } = 2;
 
     /// <summary>HH:mm, IST. Used as a fallback / sanity bound alongside the live Exchange Status API.</summary>
     [Setting("General", "Market session start (HH:mm, IST).")]

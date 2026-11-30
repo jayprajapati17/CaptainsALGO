@@ -19,6 +19,7 @@ public sealed class EmaCrossLeg
     public decimal LastPremium { get; set; }
     public required DateTimeOffset OpenedAt { get; init; }
     public DateTimeOffset LastBroadcastAt { get; set; } = DateTimeOffset.MinValue;
+    public DateTimeOffset LastUpdateSentAt { get; set; } = DateTimeOffset.UtcNow;   // Telegram position updates
 
     /// <summary>Premium safety cap level (entry less the configured %).</summary>
     public decimal PremiumStop { get; init; }

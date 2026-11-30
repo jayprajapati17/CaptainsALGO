@@ -61,7 +61,7 @@ public sealed class CprPublisherService : BackgroundService
     private async Task TickAsync(CancellationToken ct)
     {
         var nowIst = MarketTime.ToIst(DateTimeOffset.UtcNow);
-        var today = DateOnly.FromDateTime(nowIst.Date);
+        var today = AlgoData.Models.MarketTime.DateOf(nowIst);
         if (nowIst.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) return;
 
         if (_morningDoneFor != today && nowIst.TimeOfDay >= MorningFrom)
@@ -96,7 +96,7 @@ public sealed class CprPublisherService : BackgroundService
     private async Task PublishNextDayAsync(string underlying, string key, string name, DateOnly today, CancellationToken ct)
     {
         var candles = (await _rest.GetIntraday5MinCandlesAsync(key, ct))
-            .Where(c => DateOnly.FromDateTime(c.OpenTime.Date) == today)
+            .Where(c => AlgoData.Models.MarketTime.DateOf(c.OpenTime) == today)
             .OrderBy(c => c.OpenTime).ToList();
         if (candles.Count == 0)
         {

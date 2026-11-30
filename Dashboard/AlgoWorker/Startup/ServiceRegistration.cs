@@ -86,6 +86,7 @@ public static class ServiceRegistration
 
         services.AddSingleton<CprAnalysisService>();
         services.AddHostedService<CprPublisherService>();   // today's + tomorrow's CPR for Nifty -> DailyCpr table
+        services.AddHostedService<TradeUpdateService>();    // running-trade Telegram updates every TradeUpdateIntervalMinutes
         services.AddHostedService<PcrPublisherService>();   // put/call ratio of Nifty every ~90 s in market hours -> PcrSnapshot table + Live page
 
         services.AddHostedService<Worker>();

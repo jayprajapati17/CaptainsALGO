@@ -37,7 +37,7 @@ public interface IEmaSettings : ITrailingSettings
     double AdxDeclineThresholdPoints { get; }
     int AdxDeclineConsecutiveBars { get; }
     int SeedLookbackTradingDays { get; }
-    int PositionUpdateIntervalMinutes { get; }
+    int TradeUpdateIntervalMinutes { get; }
     int LotSize { get; }
     int StrikeStepPoints { get; }
     int ItmStrikeDepth { get; }

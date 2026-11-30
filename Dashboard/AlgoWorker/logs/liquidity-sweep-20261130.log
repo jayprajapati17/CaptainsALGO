@@ -1,0 +1,80 @@
+2026-11-30 09:15:09.869 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T14:15:00.0000000+05:30": low 25777.6 swept the red candle's low 25786.35; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.876 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep ignored: counter-trend bounce away from a support zone.
+2026-11-30 09:15:09.877 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T15:05:00.0000000+05:30": low 25885.2 swept the red candle's low 25892.65; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.877 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25884.5 below the sweep low 25885.2.
+2026-11-30 09:15:09.878 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T09:55:00.0000000+05:30": low 25817.9 swept the red candle's low 25822.25; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.879 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:05:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.879 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T10:35:00.0000000+05:30": low 25754.95 swept the red candle's low 25765.4; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:40:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:30:00.0000000+05:30": low 25666.75 swept the red candle's low 25670.55; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:45:00.0000000+05:30": low 25681.8 swept the red candle's low 25685.65; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:50:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T12:25:00.0000000+05:30": low 25685.6 swept the red candle's low 25691.5; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T12:45:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:00:00.0000000+05:30": low 25679.95 swept the red candle's low 25682.85; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25675.8 below the sweep low 25679.95.
+2026-11-30 09:15:09.880 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:15:00.0000000+05:30": low 25653.2 swept the red candle's low 25663.85; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.881 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25647.3 below the sweep low 25653.2.
+2026-11-30 09:15:09.881 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:30:00.0000000+05:30": low 25643.65 swept the red candle's low 25646.85; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.881 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T13:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 09:15:09.881 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T14:10:00.0000000+05:30": low 25652.4 swept the red candle's low 25659.4; waiting up to 4 candles for confirmation.
+2026-11-30 09:15:09.881 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup expired without confirmation after 4 candles.
+2026-11-30 10:08:09.421 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T14:15:00.0000000+05:30": low 25777.6 swept the red candle's low 25786.35; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.433 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep ignored: counter-trend bounce away from a support zone.
+2026-11-30 10:08:09.433 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T15:05:00.0000000+05:30": low 25885.2 swept the red candle's low 25892.65; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.434 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25884.5 below the sweep low 25885.2.
+2026-11-30 10:08:09.434 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T09:55:00.0000000+05:30": low 25817.9 swept the red candle's low 25822.25; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.436 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:05:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.436 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T10:35:00.0000000+05:30": low 25754.95 swept the red candle's low 25765.4; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.436 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:40:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:30:00.0000000+05:30": low 25666.75 swept the red candle's low 25670.55; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:45:00.0000000+05:30": low 25681.8 swept the red candle's low 25685.65; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:50:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T12:25:00.0000000+05:30": low 25685.6 swept the red candle's low 25691.5; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.437 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T12:45:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:00:00.0000000+05:30": low 25679.95 swept the red candle's low 25682.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25675.8 below the sweep low 25679.95.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:15:00.0000000+05:30": low 25653.2 swept the red candle's low 25663.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25647.3 below the sweep low 25653.2.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:30:00.0000000+05:30": low 25643.65 swept the red candle's low 25646.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.438 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T13:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:08:09.439 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T14:10:00.0000000+05:30": low 25652.4 swept the red candle's low 25659.4; waiting up to 4 candles for confirmation.
+2026-11-30 10:08:09.439 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup expired without confirmation after 4 candles.
+2026-11-30 10:09:45.262 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T14:15:00.0000000+05:30": low 25777.6 swept the red candle's low 25786.35; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.271 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep ignored: counter-trend bounce away from a support zone.
+2026-11-30 10:09:45.272 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-26T15:05:00.0000000+05:30": low 25885.2 swept the red candle's low 25892.65; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.272 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25884.5 below the sweep low 25885.2.
+2026-11-30 10:09:45.272 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T09:55:00.0000000+05:30": low 25817.9 swept the red candle's low 25822.25; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.274 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:05:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.274 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T10:35:00.0000000+05:30": low 25754.95 swept the red candle's low 25765.4; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.274 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T10:40:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:30:00.0000000+05:30": low 25666.75 swept the red candle's low 25670.55; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T11:45:00.0000000+05:30": low 25681.8 swept the red candle's low 25685.65; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T11:50:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T12:25:00.0000000+05:30": low 25685.6 swept the red candle's low 25691.5; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T12:45:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.275 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:00:00.0000000+05:30": low 25679.95 swept the red candle's low 25682.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25675.8 below the sweep low 25679.95.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:15:00.0000000+05:30": low 25653.2 swept the red candle's low 25663.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25647.3 below the sweep low 25653.2.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T13:30:00.0000000+05:30": low 25643.65 swept the red candle's low 25646.85; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: (seeding) Liquidity sweep at "2026-11-27T13:35:00.0000000+05:30" -- historical replay only, not raised.
+2026-11-30 10:09:45.276 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-27T14:10:00.0000000+05:30": low 25652.4 swept the red candle's low 25659.4; waiting up to 4 candles for confirmation.
+2026-11-30 10:09:45.277 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup expired without confirmation after 4 candles.
+2026-11-30 10:45:00.546 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-30T10:40:00.0000000+05:30": low 25823.6 swept the red candle's low 25823.7; waiting up to 4 candles for confirmation.
+2026-11-30 10:50:00.447 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup cancelled: close 25823.3 below the sweep low 25823.6.
+2026-11-30 10:55:00.417 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-30T10:50:00.0000000+05:30": low 25821.5 swept the red candle's low 25822.25; waiting up to 4 candles for confirmation.
+2026-11-30 11:00:00.507 IST [INF] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep confirmed at "2026-11-30T10:55:00.0000000+05:30": entry 25841.95, SL 25815.25, EMA short 25,826.08, EMA long 25,798.19 -> hold with trailing SL.
+2026-11-30 11:00:01.779 IST [INF] AlgoWorker.Services.ReversalPositionTracker: Virtual liquidity-sweep position opened: NIFTY 25850 CE 01 DEC 26 @ 109.7 ("TrendHold").
+2026-11-30 11:15:00.512 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-30T11:10:00.0000000+05:30": low 25839.15 swept the red candle's low 25843.7; waiting up to 4 candles for confirmation.
+2026-11-30 11:20:00.473 IST [INF] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep confirmed at "2026-11-30T11:15:00.0000000+05:30": entry 25861.55, SL 25836.7, EMA short 25,842.95, EMA long 25,815.79 -> hold with trailing SL.
+2026-11-30 11:40:00.515 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-30T11:35:00.0000000+05:30": low 25841.25 swept the red candle's low 25845.1; waiting up to 4 candles for confirmation.
+2026-11-30 12:00:00.373 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Sweep setup expired without confirmation after 4 candles.
+2026-11-30 12:14:36.166 IST [INF] AlgoWorker.Services.ReversalPositionTracker: Virtual liquidity-sweep position closed. Reason: Trailing stop-loss hit (premium 129.70). P&L: 1,280.50 (18.0%)
+2026-11-30 12:20:00.452 IST [DBG] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep at "2026-11-30T12:15:00.0000000+05:30": low 25871.95 swept the red candle's low 25877.1; waiting up to 4 candles for confirmation.
+2026-11-30 12:25:00.449 IST [INF] AlgoWorker.Services.ReversalSignalEngine: Liquidity sweep confirmed at "2026-11-30T12:20:00.0000000+05:30": entry 25897.1, SL 25870.1, EMA short 25,872.99, EMA long 25,852.66 -> hold with trailing SL.
+2026-11-30 12:25:01.038 IST [INF] AlgoWorker.Services.ReversalPositionTracker: Virtual liquidity-sweep position opened: NIFTY 25900 CE 01 DEC 26 @ 110.0 ("TrendHold").
+2026-11-30 12:31:47.503 IST [INF] AlgoWorker.Services.ReversalPositionTracker: Virtual liquidity-sweep position closed. Reason: Manually closed from Dashboard. P&L: -393.25 (-5.5%)

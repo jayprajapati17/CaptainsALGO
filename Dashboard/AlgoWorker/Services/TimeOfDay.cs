@@ -14,5 +14,5 @@ public static class TimeOfDay
         TimeOnly.TryParseExact((hhmm ?? string.Empty).Trim(), Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
 
     /// <summary>The exchange (IST) wall-clock time of a timestamp, whatever offset it carries (UTC now, +05:30 for older rows and Upstox candles).</summary>
-    public static TimeOnly Of(DateTimeOffset when) => TimeOnly.FromDateTime(AlgoData.Models.MarketTime.ToIst(when).DateTime);
+    public static TimeOnly Of(DateTimeOffset when) => AlgoData.Models.MarketTime.TimeOf(when);
 }

@@ -40,9 +40,9 @@ public sealed class FiveMinHistoricalSeederService
 
         var fetched = await _restClient.GetHistoricalCandles5MinAsync(_upstox.NiftyInstrumentKey, from, yesterday, ct);
         var recentDates = fetched
-            .Select(c => DateOnly.FromDateTime(c.OpenTime.Date))
+            .Select(c => AlgoData.Models.MarketTime.DateOf(c.OpenTime))
             .Distinct().OrderByDescending(d => d).Take(daysToKeep).ToHashSet();
-        var history = fetched.Where(c => recentDates.Contains(DateOnly.FromDateTime(c.OpenTime.Date))).ToList();
+        var history = fetched.Where(c => recentDates.Contains(AlgoData.Models.MarketTime.DateOf(c.OpenTime))).ToList();
 
         List<Candle> today;
         try

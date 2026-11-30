@@ -40,6 +40,12 @@ public sealed class SignalEngine
 
     public event Action<TradeSignal>? SignalConfirmed;
 
+    /// <summary>EmaTrail rules: an EMA 21/50 crossover has just happened (before its confirmation candle).</summary>
+    public event Action<CrossoverInfo>? CrossoverDetected;
+
+    /// <summary>EmaTrail rules: the candle after a crossover did not close beyond the signal candle -- the signal is skipped.</summary>
+    public event Action<CrossoverRejectedInfo>? CrossoverNotConfirmed;
+
     public SignalEngine(IOptions<StrategyOptions> options, ILogger<SignalEngine> logger) : this(options.Value, (ILogger)logger) { }
 
     public SignalEngine(IEmaSettings options, ILogger logger)
@@ -110,6 +116,14 @@ public sealed class SignalEngine
         if (rejected is not null)
             _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle close {SigClose}) -- skipped.",
                 rejected.Bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross, rejected.Time, current.Close, rejected.Close);
+
+        if (!IsSeeding)
+        {
+            if (rejected is not null)
+                CrossoverNotConfirmed?.Invoke(new CrossoverRejectedInfo(rejected.Bullish, rejected.Close, current.Close));
+            if (crossedUp is bool up)
+                CrossoverDetected?.Invoke(new CrossoverInfo(up, current.CandleTime, current.High, current.Low, current.Close, current.Adx));
+        }
 
         _signalSnapshot = crossedUp is null ? null : current;
         if (crossedUp is not null)

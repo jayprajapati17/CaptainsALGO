@@ -42,7 +42,7 @@ public sealed partial class UpstoxRestClient
         {
             var arr = row.EnumerateArray().ToArray();
             var ts = DateTimeOffset.Parse(arr[0].GetString()!);
-            latestDay = DateOnly.FromDateTime(ts.Date);
+            latestDay = AlgoData.Models.MarketTime.DateOf(ts);
             latestHigh = arr[2].GetDecimal();
             latestLow = arr[3].GetDecimal();
             latestClose = arr[4].GetDecimal();
@@ -181,7 +181,7 @@ public sealed partial class UpstoxRestClient
         if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var ms))
         {
             // Epoch milliseconds -> India date (UTC+5:30), independent of the server's own time zone.
-            var ist = DateTimeOffset.FromUnixTimeMilliseconds(ms).ToOffset(TimeSpan.FromMinutes(330));
+            var ist = AlgoData.Models.MarketTime.ToIst(DateTimeOffset.FromUnixTimeMilliseconds(ms));
             expiry = DateOnly.FromDateTime(ist.DateTime);
             return true;
         }

@@ -51,7 +51,7 @@ public sealed class BreakoutSignalEngine
     /// <summary>Feed every CLOSED 5-min candle here, in chronological order.</summary>
     public void OnCandleClosed(Candle candle)
     {
-        var candleDay = DateOnly.FromDateTime(candle.OpenTime.Date);
+        var candleDay = AlgoData.Models.MarketTime.DateOf(candle.OpenTime);
 
         if (_currentDay != candleDay)
         {

@@ -42,7 +42,7 @@ public sealed class OptionInstrumentResolver
     /// <summary>Same two legs for ANY index (underlying key, strike spacing and ITM depth come from that index's settings).</summary>
     public async Task<List<ResolvedLeg>> ResolveAllLegsAsync(TradeSignal signal, string underlyingKey, int strikeStep, int itmDepth, CancellationToken ct)
     {
-        var today = DateOnly.FromDateTime(signal.ConfirmedAtCandleTime.Date);
+        var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
         var optionType = signal.Direction == SignalDirection.GoldenCross ? OptionType.Call : OptionType.Put;
         var atmStrike = RoundToNearestStrike(signal.NiftySpotAtConfirmation, strikeStep);
 

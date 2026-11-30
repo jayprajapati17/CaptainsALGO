@@ -185,8 +185,14 @@ public sealed class VirtualPositionTracker
 
         await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
         if (position.UsesEmaTrail)
-            await _telegram.SendEmaTrailEntryAlertAsync("EMA 21/50", signal.Direction == SignalDirection.GoldenCross, resolvedLeg, signal.NiftySpotAtConfirmation,
-                entryPremium, position.IndexStopLoss, _options.EmaTrailPeriod, signal.AdxAtConfirmation, ct, _target.Name);
+        {
+            var bullish = signal.Direction == SignalDirection.GoldenCross;
+            await _telegram.SendEmaTrailEntryAlertAsync("EMA 21/50", bullish, resolvedLeg.Instrument, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime,
+                entryPremium, _options.LotSize, position.IndexStopLoss, _options.EmaTrailPeriod,
+                bullish ? "EMA 21 crossed above EMA 50 and the next candle closed above the signal candle, so the crossover is confirmed."
+                        : "EMA 21 crossed below EMA 50 and the next candle closed below the signal candle, so the crossover is confirmed.",
+                $"<i>📝 Virtual trade · ADX {signal.AdxAtConfirmation:0.0}</i>", ct, _target.Name);
+        }
         else
             await _telegram.SendEntryAlertAsync(signal, resolvedLeg, entryPremium, _options.LotSize, position.CurrentStopLossPremium, ct, _target.Name);
         await BroadcastAsync(position, "Open", null, ct);
@@ -270,6 +276,22 @@ public sealed class VirtualPositionTracker
         }
     }
 
+    /// <summary>Timer hook: sends the running-trade update of every open leg to Telegram when it is due (every TradeUpdateIntervalMinutes).</summary>
+    public async Task SendDueUpdatesAsync(CancellationToken ct)
+    {
+        foreach (var position in _activePositions.Where(p => p.IsOpen).ToList())
+        {
+            if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes)) continue;
+
+            if (position.UsesEmaTrail)
+                await _telegram.SendEmaTrailUpdateAsync("EMA 21/50", position, _target.Name, ct);
+            else
+                await _telegram.SendPositionUpdateAsync(position, ct, _target.Name);
+            await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+            position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+        }
+    }
+
     /// <summary>Call once per closed Nifty candle -- drives both the periodic P&amp;L update and the exit checks for BOTH legs.</summary>
     public async Task OnCandleClosedAsync(IndicatorEngine engine, IndicatorSnapshot current, bool isExpiryDay, CancellationToken ct)
     {
@@ -300,7 +322,7 @@ public sealed class VirtualPositionTracker
             return;
         }
 
-        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendPositionUpdateAsync(position, ct, _target.Name);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
@@ -343,7 +365,7 @@ public sealed class VirtualPositionTracker
             }
         }
 
-        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendEmaTrailUpdateAsync("EMA 21/50", position, _target.Name, ct);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
@@ -424,9 +446,8 @@ public sealed class VirtualPositionTracker
                 await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
                 await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
             }
-            await _telegram.SendStatusAsync(
-                $"{_target.Name} EMA 21/50: {open.Count} position(s) carried forward to the next session: " +
-                string.Join(", ", open.Select(p => $"{p.Instrument.TradingSymbol} ({p.PnlRupees:+#,0;-#,0;0})")) + ".", ct);
+            await _telegram.SendCarryForwardAsync("EMA 21/50",
+                open.Select(p => new CarriedOption(p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, p.PnlPercent)).ToList(), restored: false, ct);
             _logger.LogInformation("EMA 21/50: {Count} open leg(s) carried forward overnight.", open.Count);
             return;
         }
@@ -501,11 +522,8 @@ public sealed class VirtualPositionTracker
         if (restored.Count > 0)
         {
             _logger.LogInformation("EMA 21/50: restored {Count} carried-forward leg(s) after the restart.", restored.Count);
-            await _telegram.SendStatusAsync(
-                $"{_target.Name} EMA 21/50: restored {restored.Count} carried-forward position(s) after a restart: " +
-                string.Join(", ", restored.Select(p => p.UsesEmaTrail
-                    ? $"{p.Instrument.TradingSymbol} @ ₹{p.EntryPremium:N2}, index SL {p.IndexStopLoss:N2}, trailing SL " + (p.TrailingActive ? $"₹{p.CurrentStopLossPremium:N2}" : "not started")
-                    : $"{p.Instrument.TradingSymbol} @ ₹{p.EntryPremium:N2}, SL ₹{p.CurrentStopLossPremium:N2}")) + ".", ct);
+            await _telegram.SendCarryForwardAsync("EMA 21/50",
+                restored.Select(p => new CarriedOption(p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, p.PnlPercent)).ToList(), restored: true, ct);
         }
     }
 

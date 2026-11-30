@@ -1,0 +1,948 @@
+2026-11-30 09:08:06.096 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-11-27", High=25909.15, Low=25565.9, Close=25607.2
+2026-11-30 09:15:09.367 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 09:15:09.367 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 09:15:09.438 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-03" to "2026-11-29")
+2026-11-30 09:15:09.465 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-02" to "2026-11-29")
+2026-11-30 09:15:09.506 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-07" to "2026-11-02")
+2026-11-30 09:15:09.513 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 0 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 09:15:09.593 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-10" to "2026-10-06")
+2026-11-30 09:15:09.661 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 750 historical 5-min candles for NSE_INDEX|Nifty 50 ("2026-11-19" to "2026-11-29")
+2026-11-30 09:15:09.692 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-14" to "2026-09-09")
+2026-11-30 09:15:09.701 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 0 intraday (today's) 5-min candles for NSE_INDEX|Nifty 50
+2026-11-30 09:15:09.779 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-18" to "2026-08-13")
+2026-11-30 09:15:09.809 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 5-min historical candles.
+2026-11-30 09:15:09.824 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 0 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 09:15:09.852 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 0 5-min intraday candles.
+2026-11-30 09:15:11.789 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 09:15:11.796 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-11-30 09:15:11.837 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-11-30 09:15:35.868 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2134 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-11-30 09:15:35.872 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 01-Dec-2026 (Tue), 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 25-Jan-2027 (Mon)
+2026-11-30 09:15:35.924 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-01"): {"status":"success","data":[{"expiry":"2026-12-01","pcr":8244.0,"strike_price":20850.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25739.5,"call_options":{"instrument_key":"NSE_FO|47357","market_data":{"ltp":4938.2,"volume":0,"oi":65.0,"close_price":0.0,"bid_price":4680.65,"bid_qty":65,"ask_price":5150.1,"ask_qty":1625,"prev_oi":65.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":0.0,"iv":0.0,"pop":0.0}},"put_options":{"instrument_key":"NSE_FO|47361","market_data":{"ltp":0.5,"volume":7150,"oi":535860.0,"close_price":0.5,"bid_price":0.45,"bid_qty":31005,"ask_price":0.5,"ask_qty":7475,"prev_oi":535860.0},"option_greeks":{"vega":0.0494,"theta":-2.2947,"gamma":0.0...
+2026-11-30 09:30:05.930 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 1 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 09:35:01.025 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25850, expiry "2026-12-01".
+2026-11-30 09:35:01.775 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47847
+2026-11-30 09:45:04.405 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 09:49:11.266 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47847
+2026-11-30 09:59:32.079 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 09:59:50.951 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 09:59:50.952 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-11-30 10:00:08.676 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 3 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:02:55.066 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 10:03:03.524 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:03:03.525 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-11-30 10:08:04.635 IST [ERR] AlgoWorker.Services.Persistence.TokenRepository: Failed to read today's access token from the database.
+System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+ ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot open database "NiftyBot" requested by the login. The login failed.
+Login failed for user 'sa'.
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+ClientConnectionId:7ae7bf3e-e9bf-4e08-8aff-6d121e92c785
+Error Number:4060,State:1,Class:11
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at AlgoWorker.Services.Persistence.TokenRepository.GetTodaysTokenEntityAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\Persistence\TokenRepository.cs:line 26
+   at AlgoWorker.Services.Persistence.TokenRepository.GetTodaysTokenEntityAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\Persistence\TokenRepository.cs:line 26
+2026-11-30 10:08:04.810 IST [ERR] AlgoWorker.Services.Persistence.TokenRepository: Failed to read today's access token from the database.
+System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+ ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot open database "NiftyBot" requested by the login. The login failed.
+Login failed for user 'sa'.
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionFactory.TryGetConnection(DbConnection owningConnection, TaskCompletionSource`1 retry, DbConnectionOptions userOptions, DbConnectionInternal oldConnection, DbConnectionInternal& connection)
+   at Microsoft.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at Microsoft.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry, SqlConnectionOverrides overrides)
+   at Microsoft.Data.SqlClient.SqlConnection.InternalOpenAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+ClientConnectionId:7ae7bf3e-e9bf-4e08-8aff-6d121e92c785
+Error Number:4060,State:1,Class:11
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Query.ShapedQueryCompilingExpressionVisitor.SingleOrDefaultAsync[TSource](IAsyncEnumerable`1 asyncEnumerable, CancellationToken cancellationToken)
+   at AlgoWorker.Services.Persistence.TokenRepository.GetTodaysTokenEntityAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\Persistence\TokenRepository.cs:line 26
+   at AlgoWorker.Services.Persistence.TokenRepository.GetTodaysTokenEntityAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\Persistence\TokenRepository.cs:line 26
+2026-11-30 10:08:04.814 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-11-30 10:08:04.812 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-11-30 10:08:07.233 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-11-27", High=25909.15, Low=25565.9, Close=25607.2
+2026-11-30 10:08:08.897 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 10:08:08.966 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 10:08:08.967 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-03" to "2026-11-29")
+2026-11-30 10:08:09.012 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-07" to "2026-11-02")
+2026-11-30 10:08:09.042 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-02" to "2026-11-29")
+2026-11-30 10:08:09.062 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-10" to "2026-10-06")
+2026-11-30 10:08:09.082 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 4 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:08:09.116 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-14" to "2026-09-09")
+2026-11-30 10:08:09.172 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-18" to "2026-08-13")
+2026-11-30 10:08:09.205 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 4 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:08:09.218 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 750 historical 3-min candles for NSE_INDEX|Nifty 50 ("2026-11-19" to "2026-11-29")
+2026-11-30 10:08:09.283 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 3-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:08:09.355 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 5-min historical candles.
+2026-11-30 10:08:09.395 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 5-min intraday candles.
+2026-11-30 10:08:10.241 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:08:10.283 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-11-30 10:08:10.352 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-11-30 10:09:43.834 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-11-27", High=25909.15, Low=25565.9, Close=25607.2
+2026-11-30 10:09:43.869 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 10:09:43.939 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-03" to "2026-11-29")
+2026-11-30 10:09:44.001 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-07" to "2026-11-02")
+2026-11-30 10:09:44.064 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-10" to "2026-10-06")
+2026-11-30 10:09:44.170 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-14" to "2026-09-09")
+2026-11-30 10:09:44.204 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2134 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-11-30 10:09:44.222 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 01-Dec-2026 (Tue), 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 25-Jan-2027 (Mon)
+2026-11-30 10:09:44.241 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-18" to "2026-08-13")
+2026-11-30 10:09:44.275 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 4 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:09:44.335 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-01"): {"status":"success","data":[{"expiry":"2026-12-01","pcr":8660.0,"strike_price":20850.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25785.2,"call_options":{"instrument_key":"NSE_FO|47357","market_data":{"ltp":4938.2,"volume":0,"oi":65.0,"close_price":4932.05,"bid_price":4867.8,"bid_qty":65,"ask_price":5349.15,"ask_qty":1365,"prev_oi":65.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|47361","market_data":{"ltp":0.35,"volume":427375,"oi":562900.0,"close_price":0.5,"bid_price":0.35,"bid_qty":105235,"ask_price":0.4,"ask_qty":148590,"prev_oi":535860.0},"option_greeks":{"vega":0.0393,"theta":-1.8835,...
+2026-11-30 10:09:44.846 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 10:09:44.913 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-02" to "2026-11-29")
+2026-11-30 10:09:44.975 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 4 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:09:45.077 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 750 historical 5-min candles for NSE_INDEX|Nifty 50 ("2026-11-19" to "2026-11-29")
+2026-11-30 10:09:45.127 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 5-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:09:45.198 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 5-min historical candles.
+2026-11-30 10:09:45.244 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 5-min intraday candles.
+2026-11-30 10:09:45.853 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:09:45.866 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-11-30 10:09:45.902 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-11-30 10:15:04.834 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 4 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:30:00.551 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25850, expiry "2026-12-01".
+2026-11-30 10:30:00.973 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47847
+2026-11-30 10:30:04.365 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:43:35.500 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 10:43:40.990 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:43:40.990 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 10:44:07.440 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 10:44:12.835 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:44:12.835 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 10:45:03.314 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 6 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 10:52:34.812 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 10:52:40.490 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 10:52:40.491 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 11:00:00.524 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25850, expiry "2026-12-01".
+2026-11-30 11:00:00.775 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47847
+2026-11-30 11:00:03.185 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 7 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 11:09:07.581 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 11:09:13.590 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 11:09:13.591 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 11:10:05.386 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 11:10:10.855 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 11:10:10.855 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 11:10:41.295 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 11:10:46.693 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 11:10:46.693 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 11:13:09.972 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 11:13:16.278 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 11:13:16.278 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847
+2026-11-30 11:15:00.506 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ITM "Call" option on NSE_INDEX|Nifty 50: strike 25750 (2 strikes ITM), expiry "2026-12-01".
+2026-11-30 11:15:00.659 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving NEXT-EXPIRY ATM "Call" option on NSE_INDEX|Nifty 50: strike 25850, expiry "2026-12-08".
+2026-11-30 11:15:00.906 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 354 historical 15-min candles for NSE_FO|47837 ("2026-11-03" to "2026-11-29")
+2026-11-30 11:15:00.955 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 8 intraday (today's) 15-min candles for NSE_FO|47837
+2026-11-30 11:15:00.992 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47837
+2026-11-30 11:15:01.579 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 337 historical 15-min candles for NSE_FO|42756 ("2026-11-03" to "2026-11-29")
+2026-11-30 11:15:01.658 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 8 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 11:15:01.661 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|42756
+2026-11-30 11:15:03.139 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 8 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 11:30:10.897 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 9 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 11:30:11.737 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 9 intraday (today's) 15-min candles for NSE_FO|47837
+2026-11-30 11:30:12.674 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 9 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 11:45:00.519 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_FO|47837
+2026-11-30 11:45:01.409 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47837
+2026-11-30 11:45:01.474 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 11:45:05.592 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 11:56:08.607 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+ ---> System.IO.IOException: Received an unexpected EOF or 0 bytes from the transport stream.
+   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.ReadAsyncInternal[TIOAdapter](Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.ReadBufferedAsyncCore(Memory`1 destination)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.IO.Stream.ReadAtLeastAsyncCore(Memory`1 buffer, Int32 minimumBytes, Boolean throwOnEndOfStream, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 11:56:16.284 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 11:56:16.284 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 3 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847, NSE_FO|42756
+2026-11-30 12:00:00.432 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:00:03.844 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:14:08.990 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-11-30 12:14:14.219 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 12:14:14.220 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 3 instrument(s): NSE_INDEX|Nifty 50, NSE_FO|47847, NSE_FO|42756
+2026-11-30 12:14:36.150 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47847
+2026-11-30 12:15:00.516 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:15:04.674 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:15:05.252 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2134 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-11-30 12:15:05.385 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 344 historical 15-min candles for NSE_FO|42780 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:15:05.480 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 12:15:05.523 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|42780
+2026-11-30 12:25:00.477 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25900, expiry "2026-12-01".
+2026-11-30 12:25:00.644 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 12:30:00.535 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:30:04.166 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:31:47.477 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 12:45:04.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 14 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:45:07.332 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 14 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:56:15.650 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 337 historical 15-min candles for NSE_FO|42756 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:56:15.728 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:17.160 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-11-27", High=25909.15, Low=25565.9, Close=25607.2
+2026-11-30 12:56:17.679 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 344 historical 15-min candles for NSE_FO|42780 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:56:17.725 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 12:56:17.829 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-02" to "2026-11-29")
+2026-11-30 12:56:17.851 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2134 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-11-30 12:56:17.854 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 12:56:17.906 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 01-Dec-2026 (Tue), 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 25-Jan-2027 (Mon)
+2026-11-30 12:56:17.917 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:56:17.982 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:17.987 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.016 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.018 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.044 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-01"): {"status":"success","data":[{"expiry":"2026-12-01","pcr":7974.0,"strike_price":20850.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25915.5,"call_options":{"instrument_key":"NSE_FO|47357","market_data":{"ltp":4938.2,"volume":0,"oi":65.0,"close_price":4932.05,"bid_price":5035.6,"bid_qty":65,"ask_price":5179.7,"ask_qty":1625,"prev_oi":65.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|47361","market_data":{"ltp":0.4,"volume":774280,"oi":518310.0,"close_price":0.5,"bid_price":0.4,"bid_qty":24895,"ask_price":0.45,"ask_qty":60515,"prev_oi":535860.0},"option_greeks":{"vega":0.046,"theta":-2.6765,"gamm...
+2026-11-30 12:56:18.059 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.061 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.085 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.096 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.099 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.127 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.129 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.138 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.150 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.153 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.160 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.161 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.167 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.181 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.184 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.190 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.192 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.211 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.211 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.212 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.212 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.212 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.212 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.216 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.226 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.226 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.240 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.245 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.247 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.252 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.261 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.286 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.288 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.288 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.298 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.303 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.311 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.315 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.326 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.329 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.351 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.367 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.367 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.368 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 12:56:18.375 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.379 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.396 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.414 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.415 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.425 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.433 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.449 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.452 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.467 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.472 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.477 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:56:18.490 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.498 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.511 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.511 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.518 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.543 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.550 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.550 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.563 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-07" to "2026-11-02")
+2026-11-30 12:56:18.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.590 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.592 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.593 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.608 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.632 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.636 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.636 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-10" to "2026-10-06")
+2026-11-30 12:56:18.642 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.642 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.658 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.659 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.664 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.678 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.687 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.708 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.709 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.711 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.720 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.722 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-14" to "2026-09-09")
+2026-11-30 12:56:18.740 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.747 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.748 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.756 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.758 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.764 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.783 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.783 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.791 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.802 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-18" to "2026-08-13")
+2026-11-30 12:56:18.802 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.817 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.828 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.828 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.844 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.846 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:56:18.862 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.875 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.881 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.881 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.893 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.911 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.922 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.922 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.930 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.945 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.956 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.962 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.962 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.969 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.983 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.996 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:18.996 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.000 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.007 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.019 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.026 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.041 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.041 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.042 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.053 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.062 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.075 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.079 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.095 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.101 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.111 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.114 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.130 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.134 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.144 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.149 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.168 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.174 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.177 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.189 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.204 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.207 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.212 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.218 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.236 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.245 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.245 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.261 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.261 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.267 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.287 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.290 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.297 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.314 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.324 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.326 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.333 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.348 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.362 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.362 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.371 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.379 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.391 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.392 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.403 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.412 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.427 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.433 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.442 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.447 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.464 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.469 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.473 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.477 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.488 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.500 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.510 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.511 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.517 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.524 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.540 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.546 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.561 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.562 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.568 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.580 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.583 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.590 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.590 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.598 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.614 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.620 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.625 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.625 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.627 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.646 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.646 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.660 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.664 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.666 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.683 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.684 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.689 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.696 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.704 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.719 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.724 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.727 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.741 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.742 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.756 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.761 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.768 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.769 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.777 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.783 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.796 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.800 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.808 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.815 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.825 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.841 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.845 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.854 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.859 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.859 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.890 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.896 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.909 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.912 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.927 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.928 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.942 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.942 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.950 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.958 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.958 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.965 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:56:19.973 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:13.606 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 337 historical 15-min candles for NSE_FO|42756 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:57:13.769 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:15.169 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-11-27", High=25909.15, Low=25565.9, Close=25607.2
+2026-11-30 12:57:15.375 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 344 historical 15-min candles for NSE_FO|42780 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:57:15.754 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 12:57:15.846 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 12:57:16.001 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-02" to "2026-11-29")
+2026-11-30 12:57:16.061 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2134 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-11-30 12:57:16.068 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 01-Dec-2026 (Tue), 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 25-Jan-2027 (Mon)
+2026-11-30 12:57:16.087 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:57:16.139 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.152 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.181 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-01"): {"status":"success","data":[{"expiry":"2026-12-01","pcr":7974.0,"strike_price":20850.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25914.35,"call_options":{"instrument_key":"NSE_FO|47357","market_data":{"ltp":4938.2,"volume":0,"oi":65.0,"close_price":4932.05,"bid_price":5035.6,"bid_qty":65,"ask_price":5179.9,"ask_qty":1625,"prev_oi":65.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|47361","market_data":{"ltp":0.4,"volume":774410,"oi":518310.0,"close_price":0.5,"bid_price":0.4,"bid_qty":27950,"ask_price":0.45,"ask_qty":60190,"prev_oi":535860.0},"option_greeks":{"vega":0.0399,"theta":-2.2867,"ga...
+2026-11-30 12:57:16.182 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.223 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.236 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.251 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.259 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.277 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.280 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.317 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.333 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.335 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.338 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.338 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.339 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.347 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.356 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.356 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.365 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-11-30 12:57:16.370 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.372 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.374 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.374 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.375 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.379 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.387 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.388 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.390 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.402 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.402 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.404 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.413 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.416 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.417 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.434 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.434 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.434 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.435 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.439 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-03" to "2026-11-29")
+2026-11-30 12:57:16.450 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.466 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.471 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.472 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.473 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.485 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.487 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.492 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.502 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.508 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.520 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.522 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.529 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.531 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.541 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.545 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.548 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.558 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.564 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.565 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.572 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.584 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.585 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.591 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.600 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.600 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.619 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.631 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.637 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.648 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.648 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.653 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.664 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.668 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.670 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.670 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.683 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.688 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.700 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.708 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.721 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.738 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.738 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.742 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.742 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.763 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.770 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.777 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.777 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.778 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.784 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.788 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.792 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.804 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.813 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.813 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.814 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.820 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.824 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.830 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.834 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.839 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.848 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.859 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.866 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.866 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.878 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.881 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.887 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.897 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.898 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.900 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.911 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.919 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.919 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.924 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.926 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.940 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.942 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.945 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.947 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-07" to "2026-11-02")
+2026-11-30 12:57:16.950 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.958 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.986 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.986 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.986 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.990 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:16.998 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.002 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.013 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-10" to "2026-10-06")
+2026-11-30 12:57:17.015 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.023 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.023 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.033 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.037 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.041 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.048 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.051 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.071 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.075 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-14" to "2026-09-09")
+2026-11-30 12:57:17.075 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.086 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.099 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.100 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.115 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.117 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.117 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.194 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.199 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-18" to "2026-08-13")
+2026-11-30 12:57:17.215 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.250 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.251 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.252 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.253 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.299 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.299 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.299 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.301 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.301 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.330 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.332 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.336 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.369 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.370 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.371 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.410 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.411 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 12:57:17.421 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.421 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.450 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.450 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.453 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.490 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.502 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.531 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.620 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:17.759 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.200 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.231 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.236 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.400 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.403 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.600 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.630 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.671 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.671 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.671 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.803 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.931 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:18.936 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:19.097 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:19.659 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.248 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.257 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.270 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.278 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.313 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.313 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.323 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.336 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.367 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.372 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.388 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.392 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.397 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.397 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.403 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.404 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.408 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.425 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.431 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.432 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.506 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.530 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.618 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.689 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.805 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.811 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:20.976 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.607 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.639 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.674 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.690 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.753 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.758 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.775 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.801 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.899 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.901 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.914 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.921 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.946 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.948 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.949 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.954 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.955 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.960 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.973 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:21.974 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.046 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.113 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.177 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.650 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.653 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.671 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.732 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:22.845 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.056 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.082 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.430 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.517 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.550 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.551 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.571 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.589 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.651 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.757 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.766 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.774 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.849 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.852 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.852 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.906 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.916 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.921 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:23.954 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.005 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.005 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.065 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.084 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.119 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.126 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.129 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.139 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.151 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.156 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.157 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.163 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.170 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.179 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.185 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.185 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.188 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.190 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.195 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.203 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.257 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.323 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.419 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.422 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.424 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.456 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.466 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.476 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.480 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.480 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.504 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.514 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.522 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.523 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.532 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.532 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.535 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.532 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.550 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.558 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.585 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.593 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.601 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.608 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.614 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.622 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.668 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.671 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.684 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.687 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.688 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.689 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.699 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.700 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.703 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.709 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.721 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.731 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.740 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.740 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:57:24.741 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 12:58:16.944 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-11-30 12:58:16.965 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 3 instrument(s): NSE_FO|42756, NSE_FO|42780, NSE_INDEX|Nifty 50
+2026-11-30 12:58:17.071 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-11-30 13:05:00.483 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25900, expiry "2026-12-01".
+2026-11-30 13:05:00.799 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 13:07:43.705 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 13:15:01.625 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 13:15:04.148 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 13:15:04.209 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 13:30:00.602 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 17 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 13:30:03.371 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 17 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 13:40:03.106 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 13:45:00.753 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 13:45:06.805 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 14:00:00.483 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 19 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 14:00:05.766 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 19 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 14:15:00.463 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 14:15:04.087 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 14:15:04.142 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 14:30:00.377 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 21 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 14:30:03.351 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 21 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 14:45:00.412 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25900, expiry "2026-12-01".
+2026-11-30 14:45:00.640 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 22 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 14:45:00.809 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 14:45:05.188 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 22 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 15:00:03.657 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 23 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 15:00:05.003 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 23 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 15:15:00.451 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 24 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 15:15:04.037 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 24 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 15:15:04.091 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 24 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 15:20:00.771 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|47855
+2026-11-30 15:30:00.413 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 25 intraday (today's) 15-min candles for NSE_FO|42756
+2026-11-30 15:30:03.393 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 25 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-11-30 15:30:03.447 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 25 intraday (today's) 15-min candles for NSE_FO|42780
+2026-11-30 15:33:08.047 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|42756
+2026-11-30 15:35:18.369 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 75 5-min intraday candles.
+2026-11-30 15:38:44.402 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|42780

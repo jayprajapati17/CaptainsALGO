@@ -24,7 +24,7 @@ public interface IReversalSettings : ITrailingSettings
     double ReversalTrendDownPercent { get; }
     int ReversalMaxTradesPerDay { get; }
     int ReversalMaxConsecutiveLosses { get; }
-    int PositionUpdateIntervalMinutes { get; }
+    int TradeUpdateIntervalMinutes { get; }
     int LotSize { get; }
     int StrikeStepPoints { get; }
 }

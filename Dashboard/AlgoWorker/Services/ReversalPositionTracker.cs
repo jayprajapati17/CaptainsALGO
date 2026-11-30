@@ -88,7 +88,7 @@ public sealed class ReversalPositionTracker
             return;
         }
 
-        var today = DateOnly.FromDateTime(signal.ConfirmedAtCandleTime.Date);
+        var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
         var (opened, consecutiveLosses) = await _positionRepository.GetReversalDayStatsAsync(today, ct, _target.Underlying);
         if (opened >= _options.ReversalMaxTradesPerDay)
         {
@@ -219,6 +219,17 @@ public sealed class ReversalPositionTracker
         }
     }
 
+    /// <summary>Timer hook: sends the running-trade update to Telegram when it is due (every TradeUpdateIntervalMinutes) while the trade is open.</summary>
+    public async Task SendDueUpdatesAsync(CancellationToken ct)
+    {
+        if (_active is not { IsOpen: true } position) return;
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes)) return;
+
+        await _telegram.SendReversalPositionUpdateAsync(position, ct, _target.Name);
+        await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+        position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>Called after every closed 5-min candle with the EMA values the signal engine has just updated.</summary>
     public async Task OnCandleClosedAsync(DateTimeOffset candleTime, decimal candleClose, decimal emaShort, decimal emaLong, CancellationToken ct)
     {
@@ -257,7 +268,7 @@ public sealed class ReversalPositionTracker
             }
         }
 
-        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendReversalPositionUpdateAsync(position, ct, _target.Name);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);

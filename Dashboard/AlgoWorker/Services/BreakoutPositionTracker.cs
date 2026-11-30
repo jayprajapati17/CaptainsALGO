@@ -67,7 +67,7 @@ public sealed class BreakoutPositionTracker
             return;
         }
 
-        var today = DateOnly.FromDateTime(signal.ConfirmedAtCandleTime.Date);
+        var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
 
         if (_tradeCountDay != today)
         {
@@ -176,6 +176,17 @@ public sealed class BreakoutPositionTracker
         }
     }
 
+    /// <summary>Timer hook: sends the running-trade update to Telegram when it is due (every TradeUpdateIntervalMinutes) while the trade is open.</summary>
+    public async Task SendDueUpdatesAsync(CancellationToken ct)
+    {
+        if (_active is not { IsOpen: true } position) return;
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes)) return;
+
+        await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
+        await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+        position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>Call once per closed 5-min candle -- checks the hard intraday cutoff and sends periodic P&amp;L updates.</summary>
     public async Task OnCandleClosedAsync(DateTimeOffset candleTime, CancellationToken ct)
     {
@@ -190,7 +201,7 @@ public sealed class BreakoutPositionTracker
             return;
         }
 
-        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.PositionUpdateIntervalMinutes))
+        if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
