@@ -33,6 +33,14 @@ public sealed class EmaCrossOptions
 
     [Setting("General", "Stop-loss rules for both strategies. EmaTrail = confirm on the next candle, initial stop-loss at the signal candle's low/high (Nifty), trailing stop-loss on the option premium's EMA. Legacy = the old fixed-point stop-loss. Type EmaTrail or Legacy (restart needed; change it only while no trade is open).", RestartRequired = true)]
     public string SlMode { get; set; } = "EmaTrail";
+    [Setting("General", "Pullback entry: when the candle after the crossover does not confirm it, wait for a pullback to EMA 9 (then EMA 21) and enter when a candle closes above the pullback candle's high (below its low for PE). Off = the signal is simply skipped.")]
+    public bool PullbackEnabled { get; set; } = true;
+    [Setting("General", "Pullback entry: give up after this many candles without a pullback / breakout.")]
+    public int PullbackMaxWaitCandles { get; set; } = 12;
+    [Setting("General", "The confirmation candle must itself be a bullish candle for CE (bearish for PE), not just close beyond the signal candle's close.")]
+    public bool RequireBullishConfirmation { get; set; } = true;
+    [Setting("General", "When the Nifty stop-loss is checked: Tick = on every index tick, CandleClose = only when a strategy candle closes (type Tick or CandleClose). The option's trailing EMA stop-loss is always checked at candle close.")]
+    public string SlTriggerMode { get; set; } = "Tick";
     [Setting("General", "EMA period of the option premium chart used as the trailing stop-loss (21 for EMA 9/21) (restart needed).", RestartRequired = true)]
     public int EmaTrailPeriod { get; set; } = 21;
 

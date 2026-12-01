@@ -244,6 +244,30 @@ public sealed class TelegramAlertService
             $"💡 <i>The next candle had to close {(bullish ? "above" : "below")} {Num(signalClose, "N2")}. No trade.</i>", ct);
 
     // ------------------------------------------------------------------
+    // Pullback entry (EMA 21/50 and EMA 9/21)
+    // ------------------------------------------------------------------
+    /// <summary>The candle after the crossover did not confirm it: no entry now, wait for a pullback to the EMA.</summary>
+    public Task SendPullbackStartedAsync(string title, bool bullish, string fastName, string slowName, int maxWaitCandles, string reason, CancellationToken ct) =>
+        SendAsync(
+            $"⏳ <b>PULLBACK MODE · {Enc(title)}</b>\n" +
+            $"{(bullish ? "🟢 Bullish" : "🔴 Bearish")} crossover not confirmed: {Enc(reason)}.\n" +
+            $"💡 <i>No entry yet. Waiting for price to pull back to {Enc(fastName)} (then {Enc(slowName)}), then for a candle to close {(bullish ? "above" : "below")} the pullback candle. Gives up after {maxWaitCandles} candles.</i>", ct);
+
+    /// <summary>The pullback candle was found: its high / low are now the reference for the entry and the initial stop-loss.</summary>
+    public Task SendPullbackCandleAsync(string title, bool bullish, string levelName, decimal high, decimal low, decimal close, DateTimeOffset candleTime, CancellationToken ct) =>
+        SendAsync(
+            $"📍 <b>PULLBACK CANDLE · {Enc(title)}</b>\n" +
+            $"{(bullish ? "🟢" : "🔴")} Pulled back to {Enc(levelName)} · candle {Time(candleTime)}\n" +
+            Block(("High", Num(high, "N2")), ("Low", Num(low, "N2")), ("Close", Num(close, "N2"))) + "\n" +
+            $"💡 <i>Entry when a candle closes {(bullish ? "above " + Num(high, "N2") : "below " + Num(low, "N2"))}. Initial stop-loss: {(bullish ? "low " + Num(low, "N2") : "high " + Num(high, "N2"))}.</i>", ct);
+
+    public Task SendPullbackCancelledAsync(string title, bool bullish, string reason, CancellationToken ct) =>
+        SendAsync(
+            $"🚫 <b>PULLBACK CANCELLED · {Enc(title)}</b>\n" +
+            $"{(bullish ? "Bullish" : "Bearish")} setup dropped: {Enc(reason)}.\n" +
+            "💡 <i>No trade.</i>", ct);
+
+    // ------------------------------------------------------------------
     // Overnight (carry-forward / restore)
     // ------------------------------------------------------------------
     /// <summary>Open options carried to the next session (or restored after a restart): entry price, LTP and current profit / loss only.</summary>

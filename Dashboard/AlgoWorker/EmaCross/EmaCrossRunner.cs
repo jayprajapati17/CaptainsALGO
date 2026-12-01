@@ -44,12 +44,12 @@ public sealed class EmaCrossRunner
 
     // ---- EmaTrail rules (default): confirm on the next candle, signal-candle stop-loss, EMA trailing stop-loss on the option premium ----
     private readonly bool _emaTrailMode;
-    private readonly CrossoverConfirmer _confirmer = new();
+    private readonly EntrySetupMachine _machine = new();
     private readonly IEntryFilter _filter;
     private readonly Ema _fastEma, _slowEma;
     private double _prevFast, _prevSlow;
     private int _candleCount;
-    private SignalCandle? _deferredSignal;    // confirmed on the day's last candle: entered at the next session open
+    private (SignalCandle Signal, string Why)? _deferredSignal;    // an entry triggered on the day's last candle: executed at the next session open
 
     private EmaCrossLeg? _leg;
     private bool _deferredToOpen;
@@ -142,7 +142,7 @@ public sealed class EmaCrossRunner
             if (_emaTrailMode && _deferredSignal is { } deferred)
             {
                 _deferredSignal = null;
-                if (_leg == null) await OpenLegAsync(deferred.Bullish ? Side.Long : Side.Short, "carried from the previous day's last candle", ct, deferred);
+                if (_leg == null) await OpenLegAsync(deferred.Signal.Bullish ? Side.Long : Side.Short, null, ct, deferred.Signal, whyOverride: deferred.Why + " (entered at the next session open)");
             }
 
             if (!_emaTrailMode && _deferredToOpen)
@@ -238,53 +238,104 @@ public sealed class EmaCrossRunner
         _prevAdx = adx;
 
         var time = MarketTime.FromIstWallClock(bar.Time);
-        var (confirmed, rejected) = _confirmer.OnCandleClosed(time, (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, crossedUp);
-        if (seeding) return;   // history replay: EMAs and a pending crossover are kept, nothing is ever traded
+        var rules = new SetupRules(_opt.PullbackEnabled, _opt.RequireBullishConfirmation, _opt.PullbackMaxWaitCandles, "EMA 9", "EMA 21");
+        var events = _machine.OnCandleClosed(new SetupCandle(time, (decimal)bar.Open, (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close),
+            (decimal)f, (decimal)s, crossedUp, rules);
+        if (seeding) return;   // history replay: EMAs and the setup state are kept, nothing is ever traded
 
         await _gate.WaitAsync(ct);
         try
         {
-            if (_leg != null) await EvaluateTrailAsync(ct);
-
-            if (rejected is not null)
+            // CandleClose mode: the Nifty stop-loss is judged on the candle that just closed (its low / high reached the level)
+            if (_leg is { } open && SlMode.IsCandleClose(_opt.SlTriggerMode))
             {
-                _logger.LogInformation("EMA 9/21 {Name}: the {Dir} crossover of {Time:HH:mm} was NOT confirmed (next candle closed at {Close} vs signal close {Sig}) -- skipped.",
-                    _v.Name, rejected.Bullish ? "bullish" : "bearish", rejected.Time, bar.Close, rejected.Close);
-                await _telegram.SendCrossoverNotConfirmedAsync(_v.Label, rejected.Bullish, (decimal)bar.Close, rejected.Close, ct);
+                var hit = open.Side == Side.Long ? (decimal)bar.Low <= open.IndexStop : (decimal)bar.High >= open.IndexStop;
+                if (hit) await CloseLegAsync($"Initial stop-loss hit: the candle {(open.Side == Side.Long ? $"low {bar.Low:N2}" : $"high {bar.High:N2}")} reached {open.IndexStop:N2}", ct);
             }
+
+            if (_leg != null) await EvaluateTrailAsync(ct);
 
             // Telegram: every crossover is reported as it happens, with what happens next
             if (rawCross is bool isUp)
             {
                 var status = crossedUp is not null
-                    ? $"Waiting for the next candle to close {(isUp ? "above" : "below")} {bar.Close:N2} to confirm."
+                    ? $"Waiting for the next candle: a bullish candle closing {(isUp ? "above" : "below")} {bar.Close:N2} confirms it."
                     : "Skipped: the entry filter (" + (_v.Name == "A" ? "CPR" : "ADX") + ") did not allow this crossover.";
                 _logger.LogInformation("EMA 9/21 {Name}: {Dir} crossover at {Time:HH:mm}. {Status}", _v.Name, isUp ? "bullish" : "bearish", bar.Time, status);
                 await _telegram.SendCrossoverAlertAsync(_v.Label, isUp, isUp ? "EMA 9 crossed above EMA 21" : "EMA 9 crossed below EMA 21", "Nifty",
                     (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, time, status, ct);
             }
 
-            if (confirmed is not null)
+            foreach (var e in events)
             {
-                var side = confirmed.Bullish ? Side.Long : Side.Short;
-                if (_leg != null)
+                var bullish = e.Signal.Bullish;
+                var side = bullish ? Side.Long : Side.Short;
+                switch (e.Kind)
                 {
-                    _logger.LogInformation("EMA 9/21 {Name}: {Side} crossover confirmed but a trade is already open -- ignored.", _v.Name, side);
-                }
-                else if (lastOfDay)
-                {
-                    _deferredSignal = confirmed;   // the confirming candle closed with the market: act at the next session's open
-                    await _telegram.SendStatusAsync($"{_v.Label}: {side} signal confirmed on the day's last candle -- will enter at tomorrow's open (initial SL at the signal candle {(confirmed.Bullish ? "low" : "high")} {(confirmed.Bullish ? confirmed.Low : confirmed.High):N2}).", ct);
-                }
-                else
-                {
-                    await OpenLegAsync(side, signalNote: null, ct, confirmed);
+                    case SetupEventKind.NotConfirmed:
+                        _logger.LogInformation("EMA 9/21 {Name}: the {Dir} crossover of {Time:HH:mm} was NOT confirmed (next candle closed at {Close} vs signal close {Sig}) -- skipped.",
+                            _v.Name, bullish ? "bullish" : "bearish", e.Signal.Time.ToIst(), bar.Close, e.Signal.Close);
+                        await _telegram.SendCrossoverNotConfirmedAsync(_v.Label, bullish, (decimal)bar.Close, e.Signal.Close, ct);
+                        break;
+
+                    case SetupEventKind.PullbackStarted:
+                        _logger.LogInformation("EMA 9/21 {Name}: {Dir} crossover not confirmed ({Why}) -- waiting for a pullback to EMA 9 / EMA 21.", _v.Name, bullish ? "bullish" : "bearish", e.Detail);
+                        await _telegram.SendPullbackStartedAsync(_v.Label, bullish, rules.FastName, rules.SlowName, rules.MaxWaitCandles, e.Detail ?? "", ct);
+                        break;
+
+                    case SetupEventKind.PullbackCandleRecorded:
+                        _logger.LogInformation("EMA 9/21 {Name}: pullback candle at {Time:HH:mm} ({Level}) H {High} L {Low}.", _v.Name, bar.Time, e.Level, e.Pullback!.High, e.Pullback.Low);
+                        await _telegram.SendPullbackCandleAsync(_v.Label, bullish, e.Level ?? "", e.Pullback!.High, e.Pullback.Low, e.Pullback.Close, time, ct);
+                        break;
+
+                    case SetupEventKind.PullbackCancelled:
+                        _logger.LogInformation("EMA 9/21 {Name}: pullback setup cancelled: {Reason}.", _v.Name, e.Detail);
+                        await _telegram.SendPullbackCancelledAsync(_v.Label, bullish, e.Detail ?? "", ct);
+                        break;
+
+                    case SetupEventKind.Confirmed:
+                        await TakeEntryAsync(side, e.Signal,
+                            bullish ? "EMA 9 crossed above EMA 21 and the next candle was a bullish candle closing above the signal candle, so the crossover is confirmed."
+                                    : "EMA 9 crossed below EMA 21 and the next candle was a bearish candle closing below the signal candle, so the crossover is confirmed.",
+                            lastOfDay, ct);
+                        break;
+
+                    case SetupEventKind.PullbackEntry:
+                    {
+                        var pb = e.Pullback!;
+                        // the stop-loss reference is the pullback candle: its low (CE) / high (PE)
+                        var reference = new SignalCandle(time, pb.High, pb.Low, (decimal)bar.Close, bullish);
+                        await TakeEntryAsync(side, reference,
+                            bullish ? "EMA 9 crossed above EMA 21; price pulled back to the EMA and a candle closed above the pullback candle's high, so the trade is entered. Stop-loss = pullback candle low."
+                                    : "EMA 9 crossed below EMA 21; price pulled back to the EMA and a candle closed below the pullback candle's low, so the trade is entered. Stop-loss = pullback candle high.",
+                            lastOfDay, ct);
+                        break;
+                    }
                 }
             }
 
             await PersistLiveAsync(ct);
         }
         finally { _gate.Release(); }
+    }
+
+    /// <summary>An entry condition was met on this candle: buy now, or at the next open when it came on the day's last candle.</summary>
+    private async Task TakeEntryAsync(Side side, SignalCandle reference, string why, bool lastOfDay, CancellationToken ct)
+    {
+        if (_leg != null)
+        {
+            _logger.LogInformation("EMA 9/21 {Name}: {Side} entry condition met but a trade is already open -- ignored.", _v.Name, side);
+            return;
+        }
+
+        if (lastOfDay)
+        {
+            _deferredSignal = (reference, why);   // the candle closed with the market: act at the next session's open
+            await _telegram.SendStatusAsync($"{_v.Label}: {side} entry triggered on the day's last candle -- will enter at tomorrow's open (initial SL {(reference.Bullish ? "low" : "high")} {(reference.Bullish ? reference.Low : reference.High):N2}).", ct);
+            return;
+        }
+
+        await OpenLegAsync(side, signalNote: null, ct, reference, whyOverride: why);
     }
 
     /// <summary>Advances the open leg's option premium chart; each completed candle updates (or triggers) the EMA trailing stop-loss.</summary>
@@ -322,6 +373,7 @@ public sealed class EmaCrossRunner
     public async Task OnIndexTickAsync(decimal price, CancellationToken ct)
     {
         if (_leg is not { } leg) return;
+        if (_emaTrailMode && SlMode.IsCandleClose(_opt.SlTriggerMode)) return;   // CandleClose mode: judged when the candle closes
         bool hit = leg.Side == Side.Long ? price <= leg.IndexStop : price >= leg.IndexStop;
         if (!hit) return;
 
@@ -360,7 +412,7 @@ public sealed class EmaCrossRunner
 
     // ------------------------------------------------------------------ leg lifecycle (paper)
 
-    private async Task OpenLegAsync(Side side, string? signalNote, CancellationToken ct, SignalCandle? signal = null, decimal? carriedIndexStop = null)
+    private async Task OpenLegAsync(Side side, string? signalNote, CancellationToken ct, SignalCandle? signal = null, decimal? carriedIndexStop = null, string? whyOverride = null)
     {
         var today = _clock.Today;
         var dir = side == Side.Long ? "Up" : "Down";
@@ -419,10 +471,10 @@ public sealed class EmaCrossRunner
         if (emaTrail)
             await _telegram.SendEmaTrailEntryAlertAsync(_v.Label, side == Side.Long, choice.Instrument, spot, DateTimeOffset.UtcNow, choice.Premium, leg.LotSize,
                 stop, _opt.EmaTrailPeriod,
-                signalNote is null
+                whyOverride ?? (signalNote is null
                     ? (side == Side.Long ? "EMA 9 crossed above EMA 21 and the next candle closed above the signal candle, so the crossover is confirmed."
                                          : "EMA 9 crossed below EMA 21 and the next candle closed below the signal candle, so the crossover is confirmed.")
-                    : $"Rolled to the next expiry ({signalNote}); the Nifty stop-loss is unchanged.",
+                    : $"Rolled to the next expiry ({signalNote}); the Nifty stop-loss is unchanged."),
                 $"<i>📝 Virtual trade · ADX {(_lastSignalAdx is { } a ? a.ToString("0.0") : "n/a")}</i>", ct);
         else
             await _telegram.SendStatusAsync(

@@ -38,4 +38,6 @@ public sealed record TradeSignal(
     // EMA-trail rules: the crossover (signal) candle on the Nifty chart. Its low (bullish) / high (bearish) is the initial stop-loss.
     decimal SignalCandleHigh = 0m,
     decimal SignalCandleLow = 0m,
-    decimal SignalCandleClose = 0m);
+    decimal SignalCandleClose = 0m,
+    // "Confirmed" = the next candle confirmed the crossover; "Pullback" = entered on the breakout of a pullback candle
+    string EntryKind = "Confirmed");

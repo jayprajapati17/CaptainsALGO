@@ -56,7 +56,8 @@ public sealed class IndicatorEngine
             PlusDi: _adx.PlusDi,
             MinusDi: _adx.MinusDi,
             High: candle.High,
-            Low: candle.Low);
+            Low: candle.Low,
+            Open: candle.Open);
 
         _history.AddLast(snapshot);
         while (_history.Count > MaxHistoryKept)

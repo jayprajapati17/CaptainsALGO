@@ -10,6 +10,12 @@ public static class SlMode
     public const string EmaTrail = "EmaTrail";
     public const string Legacy = "Legacy";
 
+    public const string Tick = "Tick";
+    public const string CandleClose = "CandleClose";
+
+    /// <summary>"CandleClose" = the Nifty stop-loss is checked only when a strategy candle closes; anything else = on every tick.</summary>
+    public static bool IsCandleClose(string? value) => string.Equals(value?.Trim(), CandleClose, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Anything that is not "Legacy" means EmaTrail.</summary>
     public static bool IsEmaTrail(string? value) => !string.Equals(value?.Trim(), Legacy, StringComparison.OrdinalIgnoreCase);
 }

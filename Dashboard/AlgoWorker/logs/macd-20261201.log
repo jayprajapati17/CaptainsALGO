@@ -1,0 +1,17 @@
+2026-12-01 09:15:32.646 IST [INF] AlgoWorker.Services.MacdHistoricalSeederService: Seeding MACD 3-min candles: fetching "2026-11-20" to "2026-11-30", keeping the last 2 trading day(s)...
+2026-12-01 09:15:32.758 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-27T09:42:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD -8.35, Signal -8.93, likely choppy/hugging zero).
+2026-12-01 09:15:32.758 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bearish" confirmed at "2026-11-27T09:54:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.761 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-27T10:06:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD -8.39, Signal -9.44, likely choppy/hugging zero).
+2026-12-01 09:15:32.761 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bearish" confirmed at "2026-11-27T10:21:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.761 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-27T11:36:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD -31.70, Signal -31.86, likely choppy/hugging zero).
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bearish" confirmed at "2026-11-27T12:57:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-27T13:36:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD -11.87, Signal -12.60, likely choppy/hugging zero).
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bearish" confirmed at "2026-11-27T14:39:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-30T09:15:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD -1.51, Signal -16.20, likely choppy/hugging zero).
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-30T09:57:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD 44.14, Signal 45.98, likely choppy/hugging zero).
+2026-12-01 09:15:32.762 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bullish" confirmed at "2026-11-30T12:06:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.763 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-30T12:39:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD 12.87, Signal 13.05, likely choppy/hugging zero).
+2026-12-01 09:15:32.763 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bullish" confirmed at "2026-11-30T12:48:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.763 IST [DBG] AlgoWorker.Services.MacdSignalEngine: MACD crossover at "2026-11-30T13:33:00.0000000+05:30" skipped -- zero-line bias not confirmed (MACD 18.98, Signal 19.09, likely choppy/hugging zero).
+2026-12-01 09:15:32.763 IST [DBG] AlgoWorker.Services.MacdSignalEngine: (seeding) MACD "Bullish" confirmed at "2026-11-30T14:54:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-01 09:15:32.763 IST [INF] AlgoWorker.Services.MacdHistoricalSeederService: MACD seeding complete -- 250 3-min candles replayed (2 trading day(s) + 0 today).

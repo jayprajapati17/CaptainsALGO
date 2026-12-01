@@ -189,8 +189,11 @@ public sealed class VirtualPositionTracker
             var bullish = signal.Direction == SignalDirection.GoldenCross;
             await _telegram.SendEmaTrailEntryAlertAsync("EMA 21/50", bullish, resolvedLeg.Instrument, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime,
                 entryPremium, _options.LotSize, position.IndexStopLoss, _options.EmaTrailPeriod,
-                bullish ? "EMA 21 crossed above EMA 50 and the next candle closed above the signal candle, so the crossover is confirmed."
-                        : "EMA 21 crossed below EMA 50 and the next candle closed below the signal candle, so the crossover is confirmed.",
+                signal.EntryKind == "Pullback"
+                    ? (bullish ? "EMA 21 crossed above EMA 50; price pulled back to the EMA and a candle closed above the pullback candle's high, so the trade is entered. Stop-loss = pullback candle low."
+                               : "EMA 21 crossed below EMA 50; price pulled back to the EMA and a candle closed below the pullback candle's low, so the trade is entered. Stop-loss = pullback candle high.")
+                    : (bullish ? "EMA 21 crossed above EMA 50 and the next candle was a bullish candle closing above the signal candle, so the crossover is confirmed."
+                               : "EMA 21 crossed below EMA 50 and the next candle was a bearish candle closing below the signal candle, so the crossover is confirmed."),
                 $"<i>📝 Virtual trade · ADX {signal.AdxAtConfirmation:0.0}</i>", ct, _target.Name);
         }
         else
@@ -267,6 +270,7 @@ public sealed class VirtualPositionTracker
         foreach (var position in _activePositions.ToList())
         {
             if (!position.IsOpen || !position.UsesEmaTrail || position.IndexStopLoss <= 0) continue;
+            if (SlMode.IsCandleClose(_options.EmaSlTriggerMode)) continue;   // CandleClose mode: checked when the candle closes
 
             var bullish = position.Signal.Direction == SignalDirection.GoldenCross;
             var hit = bullish ? spot <= position.IndexStopLoss : spot >= position.IndexStopLoss;
@@ -308,7 +312,7 @@ public sealed class VirtualPositionTracker
     {
         if (position.UsesEmaTrail)
         {
-            await EvaluateEmaTrailAsync(position, ct);
+            await EvaluateEmaTrailAsync(position, current, ct);
             return;
         }
 
@@ -336,8 +340,20 @@ public sealed class VirtualPositionTracker
     /// EmaTrail legs, once per closed Nifty candle: the contract's expiry day is a hard stop; otherwise the option's own premium
     /// chart is advanced and the trailing stop-loss (EMA of the premium, only ever up) is updated / checked on each completed candle.
     /// </summary>
-    private async Task EvaluateEmaTrailAsync(VirtualPosition position, CancellationToken ct)
+    private async Task EvaluateEmaTrailAsync(VirtualPosition position, IndicatorSnapshot current, CancellationToken ct)
     {
+        // CandleClose mode: the Nifty stop-loss is judged on the candle that just closed (its low / high touched the level).
+        if (SlMode.IsCandleClose(_options.EmaSlTriggerMode) && position.IndexStopLoss > 0 && current.High > 0)
+        {
+            var bullishLeg = position.Signal.Direction == SignalDirection.GoldenCross;
+            if (bullishLeg ? current.Low <= position.IndexStopLoss : current.High >= position.IndexStopLoss)
+            {
+                await ClosePositionAsync(position,
+                    $"Initial stop-loss hit: the candle {(bullishLeg ? $"low {current.Low:N2}" : $"high {current.High:N2}")} reached {position.IndexStopLoss:N2} ({(position.Signal.EntryKind == "Pullback" ? "pullback" : "signal")} candle {(bullishLeg ? "low" : "high")})", ct);
+                return;
+            }
+        }
+
         if (position.Instrument.Expiry <= _clock.Today)
         {
             await ClosePositionAsync(position, $"Option expiry day reached ({position.Instrument.Expiry:dd-MMM}) -- forced exit", ct);

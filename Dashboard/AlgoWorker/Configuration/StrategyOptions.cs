@@ -21,6 +21,14 @@ public sealed class StrategyOptions : IEmaSettings, IReversalSettings
     public string EmaSlMode { get; set; } = "EmaTrail";
     [Setting("EMA strategy", "EMA period of the option premium chart used as the trailing stop-loss (50 for EMA 21/50) (restart needed).", RestartRequired = true)]
     public int EmaTrailPeriod { get; set; } = 50;
+    [Setting("EMA strategy", "Pullback entry: when the candle after the crossover does not confirm it, wait for a pullback to EMA 21 (then EMA 50) and enter when a candle closes above the pullback candle's high (below its low for PE). Off = the signal is simply skipped.")]
+    public bool EmaPullbackEnabled { get; set; } = true;
+    [Setting("EMA strategy", "Pullback entry: give up after this many candles without a pullback / breakout.")]
+    public int EmaPullbackMaxWaitCandles { get; set; } = 12;
+    [Setting("EMA strategy", "The confirmation candle must itself be a bullish candle for CE (bearish for PE), not just close beyond the signal candle's close.")]
+    public bool EmaRequireBullishConfirmation { get; set; } = true;
+    [Setting("EMA strategy", "When the Nifty stop-loss is checked: Tick = on every index tick, CandleClose = only when a strategy candle closes (type Tick or CandleClose). The option's trailing EMA stop-loss is always checked at candle close.")]
+    public string EmaSlTriggerMode { get; set; } = "Tick";
     [Setting("EMA strategy", "Carry open EMA 21/50 trades forward overnight (no end-of-day square-off). They exit only on the strategy's own rules: stop-loss / trailing, opposite crossover, EMA 50, ADX, or the option's expiry day. Off = close everything at market close.")]
     public bool EmaCarryForwardEnabled { get; set; } = true;
     [Setting("EMA strategy", "Fast EMA period (tracked, not used by signals).", RestartRequired = true)]

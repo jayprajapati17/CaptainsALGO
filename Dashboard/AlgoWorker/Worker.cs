@@ -111,6 +111,9 @@ public sealed class Worker : BackgroundService
         _signalEngine.CrossoverDetected += c => _ = SafeAsync(ct => _telegram.SendCrossoverAlertAsync("EMA 21/50", c.Bullish,
             c.Bullish ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50", "Nifty", c.High, c.Low, c.Close, c.Time,
             $"Waiting for the next candle to close {(c.Bullish ? "above" : "below")} {c.Close:N2} to confirm.", ct), "CrossoverAlert");
+        _signalEngine.PullbackStarted += p => _ = SafeAsync(ct => _telegram.SendPullbackStartedAsync("EMA 21/50", p.Bullish, p.FastName, p.SlowName, p.MaxWaitCandles, p.Reason, ct), "PullbackStartedAlert");
+        _signalEngine.PullbackCandleFound += p => _ = SafeAsync(ct => _telegram.SendPullbackCandleAsync("EMA 21/50", p.Bullish, p.LevelName, p.High, p.Low, p.Close, p.Time, ct), "PullbackCandleAlert");
+        _signalEngine.PullbackCancelled += p => _ = SafeAsync(ct => _telegram.SendPullbackCancelledAsync("EMA 21/50", p.Bullish, p.Reason, ct), "PullbackCancelledAlert");
         _signalEngine.CrossoverNotConfirmed += c => _ = SafeAsync(ct => _telegram.SendCrossoverNotConfirmedAsync("EMA 21/50", c.Bullish, c.NextClose, c.SignalClose, ct), "CrossoverNotConfirmedAlert");
 
         // >>> NEW: breakout strategy wiring -- own 5-min candle stream, own signal engine, own position tracker.

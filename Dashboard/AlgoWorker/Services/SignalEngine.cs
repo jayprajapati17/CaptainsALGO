@@ -26,7 +26,7 @@ public sealed class SignalEngine
     private IndicatorSnapshot? _pendingCrossSnapshot;
 
     // EmaTrail rules: the crossover candle + the immediate next candle decides.
-    private readonly CrossoverConfirmer _confirmer = new();
+    private readonly EntrySetupMachine _machine = new();
     private IndicatorSnapshot? _signalSnapshot;
 
     /// <summary>
@@ -45,6 +45,15 @@ public sealed class SignalEngine
 
     /// <summary>EmaTrail rules: the candle after a crossover did not close beyond the signal candle -- the signal is skipped.</summary>
     public event Action<CrossoverRejectedInfo>? CrossoverNotConfirmed;
+
+    /// <summary>EmaTrail rules: the candle after a crossover did not confirm it -- the pullback logic is waiting for a pullback to the EMA.</summary>
+    public event Action<PullbackInfo>? PullbackStarted;
+
+    /// <summary>EmaTrail rules: the pullback candle was found; a close beyond its high / low will trigger the entry.</summary>
+    public event Action<PullbackCandleInfo>? PullbackCandleFound;
+
+    /// <summary>EmaTrail rules: the pullback setup was abandoned.</summary>
+    public event Action<PullbackCancelledInfo>? PullbackCancelled;
 
     public SignalEngine(IOptions<StrategyOptions> options, ILogger<SignalEngine> logger) : this(options.Value, (ILogger)logger) { }
 
@@ -101,8 +110,9 @@ public sealed class SignalEngine
     }
 
     /// <summary>
-    /// EmaTrail entry rule: a crossover candle becomes the SIGNAL candle; only the immediate next candle is looked at -- it must
-    /// close above (bullish) / below (bearish) the signal candle's close, otherwise the signal is skipped. No waiting for more candles.
+    /// EmaTrail entry rule (see <see cref="EntrySetupMachine"/>): the crossover candle is the SIGNAL candle; the candle after it
+    /// either confirms the crossover (bullish close above the signal close) or starts the PULLBACK logic -- wait for a pullback to
+    /// EMA 21 (then EMA 50), and enter when a candle closes beyond the pullback candle. No waiting for a fixed number of bars.
     /// </summary>
     private void OnSnapshotEmaTrail(IndicatorEngine engine, IndicatorSnapshot previous, IndicatorSnapshot current)
     {
@@ -110,32 +120,54 @@ public sealed class SignalEngine
         if (!previous.Ema21AboveEma50 && current.Ema21AboveEma50) crossedUp = true;
         else if (previous.Ema21AboveEma50 && !current.Ema21AboveEma50) crossedUp = false;
 
-        var signalSnapshot = _signalSnapshot;
-        var (confirmed, rejected) = _confirmer.OnCandleClosed(current.CandleTime, current.High, current.Low, current.Close, crossedUp);
+        var candle = new SetupCandle(current.CandleTime, current.Open, current.High, current.Low, current.Close);
+        var rules = new SetupRules(_options.EmaPullbackEnabled, _options.EmaRequireBullishConfirmation, _options.EmaPullbackMaxWaitCandles, "EMA 21", "EMA 50");
+        var signalSnapshot = _signalSnapshot;   // the snapshot of the crossover candle that is being decided on now
 
-        if (rejected is not null)
-            _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle close {SigClose}) -- skipped.",
-                rejected.Bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross, rejected.Time, current.Close, rejected.Close);
-
-        if (!IsSeeding)
+        foreach (var e in _machine.OnCandleClosed(candle, (decimal)current.Ema21, (decimal)current.Ema50, crossedUp, rules))
         {
-            if (rejected is not null)
-                CrossoverNotConfirmed?.Invoke(new CrossoverRejectedInfo(rejected.Bullish, rejected.Close, current.Close));
-            if (crossedUp is bool up)
-                CrossoverDetected?.Invoke(new CrossoverInfo(up, current.CandleTime, current.High, current.Low, current.Close, current.Adx));
+            var bullish = e.Signal.Bullish;
+            var dir = bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross;
+            switch (e.Kind)
+            {
+                case SetupEventKind.CrossoverRecorded:
+                    _signalSnapshot = current;
+                    _logger.LogInformation("New {Direction} crossover at {Time}: signal candle H {High} L {Low} C {Close}.", dir, current.CandleTime, current.High, current.Low, current.Close);
+                    if (!IsSeeding) CrossoverDetected?.Invoke(new CrossoverInfo(bullish, current.CandleTime, current.High, current.Low, current.Close, current.Adx));
+                    break;
+
+                case SetupEventKind.NotConfirmed:
+                    _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle close {SigClose}) -- skipped.", dir, e.Signal.Time, current.Close, e.Signal.Close);
+                    if (!IsSeeding) CrossoverNotConfirmed?.Invoke(new CrossoverRejectedInfo(bullish, e.Signal.Close, current.Close));
+                    break;
+
+                case SetupEventKind.Confirmed:
+                    ConfirmEmaTrail(e.Signal, signalSnapshot ?? current, current, e.Signal.High, e.Signal.Low, "Confirmed");
+                    break;
+
+                case SetupEventKind.PullbackStarted:
+                    _logger.LogInformation("{Direction} crossover of {Time}: pullback mode ({Reason}).", dir, e.Signal.Time, e.Detail);
+                    if (!IsSeeding) PullbackStarted?.Invoke(new PullbackInfo(bullish, rules.FastName, rules.SlowName, e.Signal.Close, current.Close, rules.MaxWaitCandles, e.Detail ?? ""));
+                    break;
+
+                case SetupEventKind.PullbackCandleRecorded:
+                    _logger.LogInformation("Pullback candle at {Time} ({Level}): H {High} L {Low}.", current.CandleTime, e.Level, e.Pullback!.High, e.Pullback.Low);
+                    if (!IsSeeding) PullbackCandleFound?.Invoke(new PullbackCandleInfo(bullish, e.Level ?? "", e.Pullback!.High, e.Pullback.Low, e.Pullback.Close, current.CandleTime));
+                    break;
+
+                case SetupEventKind.PullbackEntry:
+                    ConfirmEmaTrail(e.Signal, signalSnapshot ?? current, current, e.Pullback!.High, e.Pullback.Low, "Pullback");
+                    break;
+
+                case SetupEventKind.PullbackCancelled:
+                    _logger.LogInformation("Pullback setup of {Time} cancelled: {Reason}.", e.Signal.Time, e.Detail);
+                    if (!IsSeeding) PullbackCancelled?.Invoke(new PullbackCancelledInfo(bullish, e.Detail ?? ""));
+                    break;
+            }
         }
-
-        _signalSnapshot = crossedUp is null ? null : current;
-        if (crossedUp is not null)
-            _logger.LogInformation("New {Direction} crossover at {Time}: signal candle H {High} L {Low} C {Close}; the next candle must close {Side} {Close}.",
-                crossedUp == true ? SignalDirection.GoldenCross : SignalDirection.DeathCross, current.CandleTime, current.High, current.Low, current.Close,
-                crossedUp == true ? "above" : "below", current.Close);
-
-        if (confirmed is not null)
-            ConfirmEmaTrail(confirmed, signalSnapshot ?? current, current);
     }
 
-    private void ConfirmEmaTrail(SignalCandle signalCandle, IndicatorSnapshot atSignal, IndicatorSnapshot current)
+    private void ConfirmEmaTrail(SignalCandle signalCandle, IndicatorSnapshot atSignal, IndicatorSnapshot current, decimal stopHigh, decimal stopLow, string entryKind)
     {
         var direction = signalCandle.Bullish ? SignalDirection.GoldenCross : SignalDirection.DeathCross;
         var adxRising = current.Adx > atSignal.Adx;
@@ -169,13 +201,14 @@ public sealed class SignalEngine
             NiftySpotAtConfirmation: current.Close,
             AdxAtConfirmation: current.Adx,
             AdxNCandlesAgo: atSignal.Adx,
-            SignalCandleHigh: signalCandle.High,
-            SignalCandleLow: signalCandle.Low,
-            SignalCandleClose: signalCandle.Close);
+            SignalCandleHigh: stopHigh,      // the stop-loss reference candle: the signal candle, or the pullback candle for a pullback entry
+            SignalCandleLow: stopLow,
+            SignalCandleClose: signalCandle.Close,
+            EntryKind: entryKind);
 
-        _logger.LogInformation("CONFIRMED {Direction} ({Confidence} confidence) at {Time}, spot {Spot}; initial SL = signal candle {Side} {Level}.",
-            direction, confidence, current.CandleTime, current.Close, direction == SignalDirection.GoldenCross ? "low" : "high",
-            direction == SignalDirection.GoldenCross ? signalCandle.Low : signalCandle.High);
+        _logger.LogInformation("CONFIRMED {Direction} ({Confidence} confidence) at {Time}, spot {Spot}; initial SL = {Kind} candle {Side} {Level}.",
+            direction, confidence, current.CandleTime, current.Close, entryKind == "Pullback" ? "pullback" : "signal", direction == SignalDirection.GoldenCross ? "low" : "high",
+            direction == SignalDirection.GoldenCross ? stopLow : stopHigh);
 
         SignalConfirmed?.Invoke(signal);
     }
