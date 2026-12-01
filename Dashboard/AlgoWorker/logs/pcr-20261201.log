@@ -6,3 +6,10 @@
 2026-12-01 09:23:31.957 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 1.01, full 1.03 (Neutral), expiry "2026-12-01".
 2026-12-01 09:25:02.207 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 1.02, full 1.04 (Neutral), expiry "2026-12-01".
 2026-12-01 09:26:32.459 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.90, full 1.03 (Neutral), expiry "2026-12-01".
+2026-12-01 10:05:36.324 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.94, full 0.89 (Neutral), expiry "2026-12-01".
+2026-12-01 10:07:06.611 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.93, full 0.88 (Neutral), expiry "2026-12-01".
+2026-12-01 10:08:36.856 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.92, full 0.87 (Neutral), expiry "2026-12-01".
+2026-12-01 10:10:07.105 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.93, full 0.87 (Neutral), expiry "2026-12-01".
+2026-12-01 10:11:37.421 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.93, full 0.87 (Neutral), expiry "2026-12-01".
+2026-12-01 10:13:07.671 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.81, full 0.86 (Neutral), expiry "2026-12-01".
+2026-12-01 10:14:37.926 IST [DBG] AlgoWorker.Services.PcrPublisherService: Nifty: PCR near-ATM 0.80, full 0.86 (Neutral), expiry "2026-12-01".

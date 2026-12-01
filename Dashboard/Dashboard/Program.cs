@@ -1,6 +1,21 @@
 using AlgoData.Data;
+using Microsoft.Extensions.Hosting.WindowsServices;
 
-var builder = WebApplication.CreateBuilder(args);
+// Hosting as a Windows Service: the service starts in C:\Windows\System32, so pin the working directory and
+// content root to the exe's folder (appsettings.json, Views, wwwroot are found there). Harmless under Visual Studio.
+// Only when started by the Service Control Manager -- under Visual Studio / dotnet run nothing changes.
+var runningAsService = WindowsServiceHelpers.IsWindowsService();
+if (runningAsService)
+    Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = runningAsService ? AppContext.BaseDirectory : default
+});
+
+// Runs as a Windows Service when started by the SCM; a no-op as a console app.
+builder.Services.AddWindowsService(o => o.ServiceName = "AlgoDashboard");
 
 // ---- MVC ----
 builder.Services.AddControllersWithViews();
@@ -27,18 +42,34 @@ builder.Services.AddHttpClient("WorkerApi", client =>
     client.Timeout = TimeSpan.FromSeconds(5);
 });
 
-// Made available to views (e.g. to build the SignalR hub URL for the JS client in Task 8/9).
-builder.Services.AddSingleton(new WorkerEndpoints(workerBaseUrl));
+// URLs the BROWSER uses (SignalR hub, token status, "Generate token"). The server-side "WorkerApi" client above keeps
+// using WorkerBaseUrl (localhost is fine for PC-to-PC calls), but a phone on the WiFi can't reach "localhost:5050" --
+// so unless NiftyBot:WorkerPublicUrl is set, the browser URL is built from the host the page was opened with
+// (localhost on the PC, 192.168.x.x on the phone) plus the Worker's port. Survives a DHCP IP change too.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp =>
+{
+    var publicUrl = builder.Configuration["NiftyBot:WorkerPublicUrl"];
+    if (string.IsNullOrWhiteSpace(publicUrl))
+    {
+        var request = sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.Request;
+        if (request is not null)
+        {
+            var worker = new Uri(workerBaseUrl);
+            publicUrl = $"{worker.Scheme}://{request.Host.Host}:{worker.Port}";
+        }
+    }
+    return new WorkerEndpoints(string.IsNullOrWhiteSpace(publicUrl) ? workerBaseUrl : publicUrl);
+});
 
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// No HTTPS redirect / HSTS: on the home LAN the Dashboard is served over plain http (no certificate on the PC).
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();

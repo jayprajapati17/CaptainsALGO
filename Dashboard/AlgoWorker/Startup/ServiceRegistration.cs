@@ -104,7 +104,12 @@ public static class ServiceRegistration
     }
 
 
-    /// <summary>SignalR + CORS: the Dashboard's browser JS connects to the hub from another origin/port.</summary>
+    /// <summary>
+    /// SignalR + CORS: the Dashboard's browser JS connects to the hub from another origin/port.
+    /// NiftyBot:DashboardOrigin may hold several origins separated by commas. With NiftyBot:AllowLanOrigins = true
+    /// (default) any http origin on localhost or a private LAN address (192.168.x.x, 10.x.x.x, 172.16-31.x.x) is also
+    /// allowed, so the Dashboard works from the PC itself AND from a phone/laptop on the same WiFi.
+    /// </summary>
     public static IServiceCollection AddDashboardChannel(this IServiceCollection services, IConfiguration config)
     {
         services.AddSignalR();
@@ -112,22 +117,34 @@ public static class ServiceRegistration
         {
             options.AddPolicy("DashboardCors", policy =>
             {
-                var dashboardOrigin = config["NiftyBot:DashboardOrigin"];
-                if (string.IsNullOrWhiteSpace(dashboardOrigin))
-                {
-                    Log.Warning("NiftyBot:DashboardOrigin is not configured -- the Dashboard's browser JS will not be able to connect to the SignalR hub until this is set (e.g. \"http://localhost:5080\").");
-                    return;
-                }
+                // Browsers never send a trailing slash in the Origin header -- compare without it.
+                var allowed = (config["NiftyBot:DashboardOrigin"] ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(o => o.TrimEnd('/'))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var allowLan = config.GetValue("NiftyBot:AllowLanOrigins", true);
 
-                // Browsers never send a trailing slash in the Origin header -- WithOrigins needs an EXACT match.
-                dashboardOrigin = dashboardOrigin.TrimEnd('/');
+                if (allowed.Count == 0 && !allowLan)
+                    Log.Warning("NiftyBot:DashboardOrigin is not configured and AllowLanOrigins is off -- the Dashboard's browser JS will not be able to connect to the SignalR hub.");
 
-                policy.WithOrigins(dashboardOrigin)
+                policy.SetIsOriginAllowed(origin => allowed.Contains(origin.TrimEnd('/')) || (allowLan && IsLocalOrLanOrigin(origin)))
                       .AllowAnyHeader()
                       .AllowAnyMethod()
                       .AllowCredentials();   // required for SignalR
             });
         });
         return services;
+    }
+
+    private static bool IsLocalOrLanOrigin(string origin)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
+        if (uri.IsLoopback) return true;
+        if (!System.Net.IPAddress.TryParse(uri.Host, out var ip)) return false;
+        var b = ip.GetAddressBytes();
+        if (b.Length != 4) return false;
+        return b[0] == 10
+            || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
+            || (b[0] == 192 && b[1] == 168);
     }
 }

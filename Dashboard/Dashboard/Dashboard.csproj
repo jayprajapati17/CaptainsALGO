@@ -7,13 +7,17 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- Task 1: for DB reads later (History / Signals Log / Today's CPR pages Tasks 10/11).
          Not queried yet in this task, but the reference is set up now per the task's scope. -->
 		<ProjectReference Include="..\AlgoData\AlgoData.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Views\Performance\" />
+		<Folder Include="Views\Performance\" />
 	</ItemGroup>
 
 </Project>

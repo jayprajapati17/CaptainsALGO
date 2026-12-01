@@ -2,3 +2,7 @@
 2026-12-01 09:15:01.923 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2280 closed 15-min candles to warm up the EMAs.
 2026-12-01 09:15:01.972 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
 2026-12-01 09:15:01.974 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-01 10:05:35.223 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-01 10:05:36.175 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2283 closed 15-min candles to warm up the EMAs.
+2026-12-01 10:05:36.251 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-01 10:05:36.255 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).

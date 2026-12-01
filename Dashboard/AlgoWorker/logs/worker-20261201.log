@@ -2,3 +2,6 @@
 2026-12-01 09:03:00.034 IST [INF] Program: Upstox access token generated and saved via the dashboard OAuth flow.
 2026-12-01 09:15:32.885 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
 2026-12-01 09:15:34.168 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-01 10:05:34.042 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-01 10:05:36.986 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-01 10:05:37.851 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
