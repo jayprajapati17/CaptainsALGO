@@ -2746,9 +2746,11 @@ h1, h2, h3, h4 {
    <= 380px  small phones
    ===================================================================== */
 
-/* Strategy chips never break in the middle ("EMA 9/21 15m"). */
-.st-chip {
-    white-space: nowrap;
+/* Strategy chips never break in the middle ("EMA 9/21 15m") -- phones only; desktop keeps the original look. */
+@media (max-width: 640px) {
+    .st-chip {
+        white-space: nowrap;
+    }
 }
 
 /* Settings "Session" tab: 2 columns only when there is room. */
@@ -3369,5 +3371,266 @@ h1, h2, h3, h4 {
 
     .ct-nav a {
         font-size: 10px;
+    }
+}
+
+
+/* =====================================================================
+   LIVE position card: phone design (<= 640px)
+   Header (symbol + chips | P&L)  ->  Entry / LTP / SL tiles  ->  gauge  ->  note + full-width Exit
+   ===================================================================== */
+@media (max-width: 640px) {
+    .pc {
+        padding: 14px;
+        gap: 12px;
+        border-left-width: 5px;
+    }
+
+    .pc-top {
+        gap: 12px;
+    }
+
+    .pc .ct-sym {
+        font-size: 16px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    /* Chip + "Curr-wk ITM · Exp 02 Dec": chip first, expiry on the line below it. */
+    .pc .pos-subtitle {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 4px !important;
+        margin-top: 6px !important;
+    }
+
+        .pc .pos-subtitle > span:not(.st-chip) {
+            font-size: 12px;
+        }
+
+    .pc-pnl {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .pc .pos-pnl {
+        font-size: 24px;
+    }
+
+    .pc .pos-pnl-pct {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Entry / LTP / SL as three tiles: small label on top, value below. */
+    .pc-px {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        justify-content: stretch;
+    }
+
+        .pc-px > span {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--surface-sunken);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        .pc-px b {
+            font-size: 14px;
+            letter-spacing: 0;
+            text-transform: none;
+            overflow-wrap: anywhere;
+            line-height: 1.25;
+        }
+
+        /* A long SL value ("Nifty 26,100.00") would squeeze its tile: give SL the wider column. */
+        .pc-px:has(.pos-slval) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+        }
+
+    /* Thicker gauge, easier to read at a glance. */
+    .pc .gauge {
+        height: 14px;
+        margin-top: 4px;
+    }
+
+    .pc .gauge-track {
+        top: 5px;
+        height: 4px;
+    }
+
+    .pc .gauge-fill {
+        top: 4px;
+        height: 6px;
+    }
+
+    .pc .gauge-mark {
+        height: 14px;
+        width: 3px;
+    }
+
+    /* Footer: entry time + SL note above, big full-width Exit under them. */
+    .pc-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+        .pc-foot > span {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .pc-foot .sl-note {
+            display: inline-block;
+            margin-top: 0;
+        }
+
+        .pc-foot .btn-exit {
+            width: 100%;
+            min-height: 44px;
+            font-size: 15px;
+        }
+
+    /* P&L wash: tint the whole card very lightly so winners and losers are obvious from across the desk. */
+    .pc {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gain) 5%, var(--surface)), var(--surface) 60%);
+    }
+
+        .pc.pc-neg {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--loss) 5%, var(--surface)), var(--surface) 60%);
+        }
+}
+
+/* Very small phones (<= 360px): the top bar has no room for the brand text next to Generate Token + theme button. */
+@media (max-width: 360px) {
+    .ct-brand-text {
+        display: none;
+    }
+
+    .ct-rail {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* =====================================================================
+   SETTINGS: "Trailing stop-loss" card
+   ===================================================================== */
+
+/* Group headings ("1 · Starting stop-loss") line up with the rows below them instead of touching the card edge. */
+.st-trail-group {
+    padding: 14px 24px 8px;
+}
+
+    .st-trail-group:first-of-type {
+        padding-top: 14px;
+    }
+
+    .st-trail-group b {
+        font-size: 14px;
+    }
+
+    .st-trail-group span {
+        font-size: 13px;
+        color: var(--ink-muted);
+    }
+
+@media (max-width: 640px) {
+    .ct-set-head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+        .ct-set-head .st-sub {
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 0;
+        }
+
+    /* Group heading becomes a tinted band, so the four steps are easy to tell apart while scrolling. */
+    .st-trail-group {
+        padding: 12px 16px;
+        background: var(--surface-sunken);
+        border-top: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border-soft);
+        gap: 3px;
+    }
+
+        .st-trail-group:first-of-type {
+            border-top: 0;
+            padding-top: 12px;
+        }
+
+    /* Each setting: name + hint on top, then ONE line with the NIFTY tag on the left and the - [value] + stepper on the right. */
+    .st-pair .st-label {
+        flex-basis: 100%;
+    }
+
+    .st-pair-cell {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 12px;
+        width: 100%;
+        min-width: 0;
+    }
+
+        .st-pair-cell .st-err {
+            flex: 1 1 100%;
+        }
+
+    .st-pair .st-stepper {
+        margin-left: auto;
+    }
+
+    .st-pair .st-num {
+        width: 96px;
+    }
+
+    .st-pair {
+        gap: 8px 16px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    /* "What if...": the four result tiles in a 2 x 2 grid instead of four tall tiles. */
+    .st-calc {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+        .st-calc > div {
+            padding: 10px 12px;
+            min-width: 0;
+        }
+
+        .st-calc span {
+            font-size: 12px;
+        }
+
+        .st-calc b {
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+    .st-gains {
+        flex-wrap: wrap;
     }
 }
