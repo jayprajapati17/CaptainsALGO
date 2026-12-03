@@ -14,4 +14,6 @@ public sealed record BreakoutSignal(
     BreakoutDirection Direction,
     DateTimeOffset ConfirmedAtCandleTime,
     decimal NiftySpotAtConfirmation,
-    decimal BrokenLevel);
+    decimal BrokenLevel,
+    // "Direct" = the next candle confirmed the breakout; "Pullback" = a close beyond the previous candle's High / Low.
+    string EntryType = "Direct");

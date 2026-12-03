@@ -236,34 +236,28 @@ public sealed class TelegramAlertService
     }
 
     /// <summary>The next candle did not confirm the crossover: the signal is skipped.</summary>
-    public Task SendCrossoverNotConfirmedAsync(string title, bool bullish, decimal nextClose, decimal signalClose, CancellationToken ct) =>
+    public Task SendCrossoverNotConfirmedAsync(string title, bool bullish, decimal nextClose, decimal signalLevel, CancellationToken ct) =>
         SendAsync(
             $"🚫 <b>NOT CONFIRMED · {Enc(title)}</b>\n" +
             $"{(bullish ? "Bullish" : "Bearish")} crossover skipped.\n" +
-            Block(("Signal close", Num(signalClose, "N2")), ("Next close", Num(nextClose, "N2"))) + "\n" +
-            $"💡 <i>The next candle had to close {(bullish ? "above" : "below")} {Num(signalClose, "N2")}. No trade.</i>", ct);
+            Block((bullish ? "Signal high" : "Signal low", Num(signalLevel, "N2")), ("Next close", Num(nextClose, "N2"))) + "\n" +
+            $"💡 <i>The next candle had to close {(bullish ? "above" : "below")} {Num(signalLevel, "N2")}. No trade.</i>", ct);
 
     // ------------------------------------------------------------------
-    // Pullback entry (EMA 21/50 and EMA 9/21)
+    // Previous-candle break entry (EMA 21/50 and EMA 9/21) -- used when the direct confirmation fails
     // ------------------------------------------------------------------
-    /// <summary>The candle after the crossover did not confirm it: no entry now, wait for a pullback to the EMA.</summary>
-    public Task SendPullbackStartedAsync(string title, bool bullish, string fastName, string slowName, int maxWaitCandles, string reason, CancellationToken ct) =>
+    /// <summary>The candle after the crossover did not confirm it: no entry now, wait for the previous completed candle's high / low to break.</summary>
+    public Task SendPullbackStartedAsync(string title, bool bullish, decimal referenceHigh, decimal referenceLow, string reason, CancellationToken ct) =>
         SendAsync(
-            $"⏳ <b>PULLBACK MODE · {Enc(title)}</b>\n" +
-            $"{(bullish ? "🟢 Bullish" : "🔴 Bearish")} crossover not confirmed: {Enc(reason)}.\n" +
-            $"💡 <i>No entry yet. Waiting for price to pull back to {Enc(fastName)} (then {Enc(slowName)}), then for a candle to close {(bullish ? "above" : "below")} the pullback candle. Gives up after {maxWaitCandles} candles.</i>", ct);
-
-    /// <summary>The pullback candle was found: its high / low are now the reference for the entry and the initial stop-loss.</summary>
-    public Task SendPullbackCandleAsync(string title, bool bullish, string levelName, decimal high, decimal low, decimal close, DateTimeOffset candleTime, CancellationToken ct) =>
-        SendAsync(
-            $"📍 <b>PULLBACK CANDLE · {Enc(title)}</b>\n" +
-            $"{(bullish ? "🟢" : "🔴")} Pulled back to {Enc(levelName)} · candle {Time(candleTime)}\n" +
-            Block(("High", Num(high, "N2")), ("Low", Num(low, "N2")), ("Close", Num(close, "N2"))) + "\n" +
-            $"💡 <i>Entry when a candle closes {(bullish ? "above " + Num(high, "N2") : "below " + Num(low, "N2"))}. Initial stop-loss: {(bullish ? "low " + Num(low, "N2") : "high " + Num(high, "N2"))}.</i>", ct);
+            $"⏳ <b>PREVIOUS-CANDLE BREAK · {Enc(title)}</b>\n" +
+            $"{(bullish ? "🟢 Bullish" : "🔴 Bearish")} crossover not confirmed directly: {Enc(reason)}.\n" +
+            Block(("Candle high", Num(referenceHigh, "N2")), ("Candle low", Num(referenceLow, "N2"))) + "\n" +
+            $"💡 <i>No entry yet. Entry as soon as price breaks the previous completed candle's {(bullish ? "high" : "low")} (it moves forward with every new candle). " +
+            $"Initial stop-loss: that candle's {(bullish ? "low" : "high")}. Dropped if the crossover is invalidated.</i>", ct);
 
     public Task SendPullbackCancelledAsync(string title, bool bullish, string reason, CancellationToken ct) =>
         SendAsync(
-            $"🚫 <b>PULLBACK CANCELLED · {Enc(title)}</b>\n" +
+            $"🚫 <b>SETUP CANCELLED · {Enc(title)}</b>\n" +
             $"{(bullish ? "Bullish" : "Bearish")} setup dropped: {Enc(reason)}.\n" +
             "💡 <i>No trade.</i>", ct);
 
@@ -318,7 +312,7 @@ public sealed class TelegramAlertService
             new[]
             {
                 ("Index SL", $"{indexName} {(bullish ? "≤" : "≥")} {Num(indexStop, "N2")}"),
-                ("Trailing SL", $"option EMA {trailPeriod}, not started")
+                ("Trailing exit", $"option closes below its EMA {trailPeriod}")
             }, why, footer, ct);
 
     public Task SendEmaTrailUpdateAsync(string strategyTitle, VirtualPosition position, string indexName = "Nifty", CancellationToken ct = default) =>
@@ -327,7 +321,7 @@ public sealed class TelegramAlertService
             new[]
             {
                 ("Index SL", $"{indexName} {(position.Signal.Direction == SignalDirection.GoldenCross ? "≤" : "≥")} {Num(position.IndexStopLoss, "N2")}"),
-                ("Trailing SL", position.TrailingActive ? Rs(position.CurrentStopLossPremium) : "not started")
+                ("Trailing exit", position.TrailingActive ? $"option closes below its EMA {Rs(position.CurrentStopLossPremium)}" : "first option candle pending")
             }, ct, indexName);
 
     public Task SendPositionUpdateAsync(VirtualPosition position, CancellationToken ct, string indexName = "Nifty") =>
@@ -357,8 +351,10 @@ public sealed class TelegramAlertService
     {
         var up = signal.Direction == BreakoutDirection.Up;
         return SendEntryAsync(OrbTitle, up, "Nifty", signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
-            new[] { ("Stop-loss", Rs(initialStopLoss)) },
-            up ? "Nifty broke above the opening range." : "Nifty broke below the opening range.", "<i>Intraday only · 📝 Virtual trade</i>", ct);
+            new[] { ("Stop-loss", Rs(initialStopLoss)), ("Trailing", "+3 for every 10 pts (option candle high)") },
+            (up ? "Nifty broke above the opening range" : "Nifty broke below the opening range")
+                + (signal.EntryType == "Pullback" ? ", then closed beyond the previous candle's " + (up ? "high." : "low.") : " and the next candle confirmed it."),
+            "<i>Intraday only · 📝 Virtual trade</i>", ct);
     }
 
     public Task SendBreakoutPositionUpdateAsync(BreakoutPosition position, CancellationToken ct) =>

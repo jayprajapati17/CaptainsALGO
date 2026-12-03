@@ -1,0 +1,17 @@
+2026-12-03 09:14:16.286 IST  ℹ️ Bot starting up.
+2026-12-03 09:15:22.778 IST  ℹ️ EMA 9/21 strategies ready (A + B): warmed up on 2305 15-min candles. Only fresh crossovers trade; paper mode.
+2026-12-03 09:15:24.001 IST  ℹ️ Market open. Live tracking started.
+2026-12-03 09:25:00.188 IST  🔴 BUY PE · ORB | Nifty 25,727.25 · 09:20 AM | 📌 25750 PE · Exp 08-Dec | Entry price  ₹160.35 | Lot          65  (₹10,423) | Stop-loss    ₹135.35 | 💡 Nifty broke below the opening range. | Intraday only · 📝 Virtual trade
+2026-12-03 09:30:02.055 IST  📊 25750 PE · ORB | 🔴 -₹1,437 (-13.8%) | LTP        ₹138.25 | Entry      ₹160.35 | Stop-loss  ₹135.35 | Open since 09:24 AM · 5m
+2026-12-03 09:30:07.044 IST  🔴 EXIT · LOSS  -₹1,632 (-15.7%) | 25750 PE · ORB | Entry  ₹160.35 | Exit   ₹135.25 | Held   5m  (09:24 AM → 09:30 AM) | 🛑 Why: Stop-loss hit at ₹135.35 (peak ₹160.80)
+2026-12-03 09:37:53.758 IST  ℹ️ Bot starting up.
+2026-12-03 09:37:55.248 IST  ℹ️ EMA 9/21 strategies ready (A + B): warmed up on 2306 15-min candles. Only fresh crossovers trade; paper mode.
+2026-12-03 09:37:56.323 IST  ℹ️ Market open. Live tracking started.
+2026-12-03 09:40:00.263 IST  🔴 BUY PE · ORB | Nifty 25,717.00 · 09:35 AM | 📌 25700 PE · Exp 08-Dec | Entry price  ₹143.50 | Lot          65  (₹9,328) | Stop-loss    ₹123.50 | Trailing     +3 for every 10 pts (option candle high) | 💡 Nifty broke below the opening range and the next candle confirmed it. | Intraday only · 📝 Virtual trade
+2026-12-03 09:45:09.416 IST  📊 25700 PE · ORB | 🟢 +₹949 (+10.2%) | LTP        ₹158.10 | Entry      ₹143.50 | Stop-loss  ₹129.50  ▲ trailing | Open since 09:40 AM · 5m
+2026-12-03 09:50:11.133 IST  📊 25700 PE · ORB | 🟢 +₹2,395 (+25.7%) | LTP        ₹180.35 | Entry      ₹143.50 | Stop-loss  ₹132.50  ▲ trailing | Open since 09:40 AM · 10m
+2026-12-03 09:55:12.676 IST  📊 25700 PE · ORB | 🟢 +₹3,185 (+34.1%) | LTP        ₹192.50 | Entry      ₹143.50 | Stop-loss  ₹138.50  ▲ trailing | Open since 09:40 AM · 15m
+2026-12-03 10:00:05.893 IST  🔔 CROSSOVER · EMA 9/21 · 15m | 🟢 Bullish: EMA 9 crossed above EMA 21 | Signal candle 09:45 AM | High   25,706.40 | Low    25,622.20 | Close  25,659.25 | ⏳ Skipped: the entry filter (CPR) did not allow this crossover.
+2026-12-03 10:00:14.284 IST  📊 25700 PE · ORB | 🟢 +₹2,613 (+28.0%) | LTP        ₹183.70 | Entry      ₹143.50 | Stop-loss  ₹138.50  ▲ trailing | Open since 09:40 AM · 20m
+2026-12-03 10:05:15.692 IST  📊 25700 PE · ORB | 🟢 +₹3,777 (+40.5%) | LTP        ₹201.60 | Entry      ₹143.50 | Stop-loss  ₹141.50  ▲ trailing | Open since 09:40 AM · 25m
+2026-12-03 10:09:18.855 IST  ✅ EXIT · PROFIT  +₹4,228 (+45.3%) | 25700 PE · ORB | Entry  ₹143.50 | Exit   ₹208.55 | Held   29m  (09:40 AM → 10:09 AM) | ✋ Why: Manually closed from Dashboard

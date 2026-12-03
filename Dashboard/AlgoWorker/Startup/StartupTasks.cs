@@ -64,20 +64,67 @@ public static class StartupTasks
         if (app.Services.GetRequiredService<IOptions<StrategyOptions>>().Value.EmaCarryForwardEnabled)
             keepOpen.Add(StrategyType.Ema);
 
-        await positions.CloseOrphanedOpenPositionsAsync(reason, CancellationToken.None, Underlyings.Nifty50, keepOpen);
+        // The intraday strategies (ORB, MACD, liquidity sweep) are restored too when the restart happens during today's session:
+        // their open rows of today stay open. A row of an earlier day, or one after the force-exit time, is still closed here.
+        var strategyOptions = app.Services.GetRequiredService<IOptions<StrategyOptions>>().Value;
+        await positions.CloseOrphanedOpenPositionsAsync(reason, CancellationToken.None, Underlyings.Nifty50, keepOpen,
+            keepWhen: row => IsRestorableIntraday(row, strategyOptions));
+    }
+
+    /// <summary>
+    /// True for an open ORB / MACD / liquidity-sweep row (or an EMA 21/50 row when carry-forward is off) that was opened today (IST), whose contract has not expired and whose
+    /// strategy's force-exit time has not been reached yet: such a trade is continued after a restart instead of being closed.
+    /// </summary>
+    public static bool IsRestorableIntraday(PositionEntity row, StrategyOptions o)
+    {
+        var forceExit = row.Strategy switch
+        {
+            StrategyType.Breakout => o.BreakoutForceExitTime,
+            StrategyType.Macd => o.MacdForceExitTime,
+            StrategyType.Reversal => o.ReversalForceExitTime,
+            StrategyType.Ema => o.SessionEndTime,   // EMA 21/50 without carry-forward: closed at the end of the session anyway
+            _ => null
+        };
+        if (forceExit is null || !TimeOfDay.TryParse(forceExit, out var cutoff)) return false;
+
+        var now = MarketTime.Now;
+        return MarketTime.DateOf(row.EntryTime) == DateOnly.FromDateTime(now.DateTime)
+            && row.Expiry >= DateOnly.FromDateTime(now.DateTime)
+            && TimeOnly.FromDateTime(now.DateTime) < cutoff;
     }
 
     /// <summary>Puts the carried-forward EMA 21/50 legs back into the tracker (the EMA 9/21 service restores its own).</summary>
     public static async Task RestoreCarriedPositionsAsync(this WebApplication app)
     {
-        if (!app.Services.GetRequiredService<IOptions<StrategyOptions>>().Value.EmaCarryForwardEnabled) return;
-
+        var options = app.Services.GetRequiredService<IOptions<StrategyOptions>>().Value;
         using var scope = app.Services.CreateScope();
         var positions = scope.ServiceProvider.GetRequiredService<IPositionRepository>();
-        var rows = await positions.GetOpenPositionsAsync(new[] { StrategyType.Ema }, Underlyings.Nifty50, CancellationToken.None);
-        if (rows.Count == 0) return;
 
-        await app.Services.GetRequiredService<VirtualPositionTracker>().RestoreOpenPositionsAsync(rows, CancellationToken.None);
+        // EMA 21/50: all open legs with carry-forward on; with it off, today's legs still continue after a mid-session restart.
+        var emaRows = (await positions.GetOpenPositionsAsync(new[] { StrategyType.Ema }, Underlyings.Nifty50, CancellationToken.None))
+            .Where(r => options.EmaCarryForwardEnabled || IsRestorableIntraday(r, options)).ToList();
+        if (emaRows.Count > 0)
+            await app.Services.GetRequiredService<VirtualPositionTracker>().RestoreOpenPositionsAsync(emaRows, CancellationToken.None);
+
+        // Intraday strategies: today's open trades continue after a mid-session restart.
+        var intraday = (await positions.GetOpenPositionsAsync(new[] { StrategyType.Breakout, StrategyType.Macd, StrategyType.Reversal }, Underlyings.Nifty50, CancellationToken.None))
+            .Where(r => IsRestorableIntraday(r, options)).ToList();
+        foreach (var row in intraday)
+        {
+            try
+            {
+                switch (row.Strategy)
+                {
+                    case StrategyType.Breakout: await app.Services.GetRequiredService<BreakoutPositionTracker>().RestoreAsync(row, CancellationToken.None); break;
+                    case StrategyType.Macd: await app.Services.GetRequiredService<MacdPositionTracker>().RestoreAsync(row, CancellationToken.None); break;
+                    case StrategyType.Reversal: await app.Services.GetRequiredService<ReversalPositionTracker>().RestoreAsync(row, CancellationToken.None); break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Could not restore the open {Strategy} position {Id} after the restart.", row.Strategy, row.Id);
+            }
+        }
     }
 
     /// <summary>

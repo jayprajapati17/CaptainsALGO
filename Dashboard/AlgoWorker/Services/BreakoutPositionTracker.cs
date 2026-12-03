@@ -103,8 +103,24 @@ public sealed class BreakoutPositionTracker
             return;
         }
 
-        // Initial SL from the shared 3-phase "Final Updated Trailing Rule" (see TrailingStopCalculator.cs).
-        var initialStopLoss = TrailingStopCalculator.ComputeStopLoss(entryPremium, entryPremium, _options);
+        // Initial SL (spec): the option's previous COMPLETED 5-min candle low, kept between the min and max risk below the entry.
+        List<Candle> optionCandles;
+        try { optionCandles = await _restClient.GetIntraday5MinCandlesAsync(instrument.InstrumentKey, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Failed to fetch the 5-min candles of {Instrument} -- ORB position not opened.", instrument.InstrumentKey);
+            await LogSignalAsync(signal, positionOpened: false, positionId: null, skipReason: "Option 5-min candles unavailable", ct);
+            return;
+        }
+        var nowIst = AlgoData.Models.MarketTime.ToIst(DateTimeOffset.UtcNow).DateTime;
+        var previous = optionCandles.Where(c => AlgoData.Models.MarketTime.ToIst(c.OpenTime).DateTime.AddMinutes(5) <= nowIst).OrderBy(c => c.OpenTime).LastOrDefault();
+        if (previous is null)
+        {
+            _logger.LogInformation("ORB {Direction}: no completed 5-min candle yet for {Symbol} -- trade skipped.", signal.Direction, instrument.TradingSymbol);
+            await LogSignalAsync(signal, positionOpened: false, positionId: null, skipReason: "No previous completed option candle", ct);
+            return;
+        }
+        var initialStopLoss = ComputeInitialStopLoss(entryPremium, previous.Low, _options);
 
         _active = new BreakoutPosition
         {
@@ -116,7 +132,9 @@ public sealed class BreakoutPositionTracker
             LastKnownPremium = entryPremium,
             LastUpdateSentAt = DateTimeOffset.UtcNow,
             PeakPremium = entryPremium,
-            CurrentStopLossPremium = initialStopLoss
+            InitialStopLoss = initialStopLoss,
+            CurrentStopLossPremium = initialStopLoss,
+            LastProcessedCandleStart = new DateTime(nowIst.Year, nowIst.Month, nowIst.Day, nowIst.Hour, nowIst.Minute - nowIst.Minute % 5, 0).AddMinutes(-5)
         };
 
         // >>> NEW (Task 3): persist, then use the DB-assigned Id as this
@@ -138,10 +156,78 @@ public sealed class BreakoutPositionTracker
     }
 
     /// <summary>
-    /// Checks the stop-loss / trailing stop-loss rule on EVERY tick (not just
-    /// candle close), so a fast intraday move against the position exits
-    /// immediately rather than waiting up to 5 minutes. Uses the shared
-    /// 3-phase "Final Updated Trailing Rule" (see TrailingStopCalculator.cs).
+    /// Startup after a restart inside today's session: continue the trade that is still Open in the DB. The stop-loss and the highest
+    /// completed option candle high are stored with the row; the initial stop-loss is derived from them (SL = initial + N * step), and
+    /// the option candles completed while the Worker was off are fed into the trailing on the next check.
+    /// </summary>
+    public async Task RestoreAsync(SharedModels.PositionEntity row, CancellationToken ct)
+    {
+        if (_active is { IsOpen: true }) return;
+
+        var direction = string.Equals(row.Direction, "Down", StringComparison.OrdinalIgnoreCase) ? BreakoutDirection.Down : BreakoutDirection.Up;
+        var signal = new BreakoutSignal(direction, row.EntryTime, row.SpotAtEntry, row.BrokenLevel ?? 0m);
+        var instrument = new OptionInstrument(row.InstrumentKey, row.TradingSymbol, row.Strike,
+            row.OptionType == SharedModels.OptionType.CE ? OptionType.Call : OptionType.Put, row.Expiry);
+
+        var peak = Math.Max(row.EntryPremium, row.PeakPremium ?? 0m);
+        var step = (decimal)_options.BreakoutTrailStepPoints;
+        var stepSl = (decimal)_options.BreakoutTrailStepSlPoints;
+        var storedSl = row.StopLossPremium ?? 0m;
+        var milestones = step > 0m ? Math.Floor(Math.Max(0m, peak - row.EntryPremium) / step) : 0m;
+        var initialSl = storedSl > 0m ? Math.Round(storedSl - milestones * stepSl, 2) : ComputeInitialStopLoss(row.EntryPremium, row.EntryPremium, _options);
+        var currentSl = storedSl > 0m ? storedSl : initialSl;
+
+        var entryIst = AlgoData.Models.MarketTime.ToIst(row.EntryTime).DateTime;
+        _active = new BreakoutPosition
+        {
+            Id = row.Id,
+            Signal = signal,
+            Instrument = instrument,
+            LotSize = row.LotSize,
+            EntryPremium = row.EntryPremium,
+            OpenedAt = row.EntryTime,
+            LastKnownPremium = row.LastKnownPremium > 0m ? row.LastKnownPremium : row.EntryPremium,
+            LastUpdateSentAt = DateTimeOffset.UtcNow,
+            PeakPremium = peak,
+            InitialStopLoss = initialSl,
+            CurrentStopLossPremium = currentSl,
+            TrailingActive = currentSl > initialSl,
+            LastProcessedCandleStart = new DateTime(entryIst.Year, entryIst.Month, entryIst.Day, entryIst.Hour, entryIst.Minute - entryIst.Minute % 5, 0).AddMinutes(-5)
+        };
+
+        await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
+        await BroadcastAsync(_active, "Open", null, ct);
+        await _telegram.SendStatusAsync($"{signal.Direction} ORB trade restored after the restart: {instrument.TradingSymbol} entry ₹{row.EntryPremium:N2}, stop-loss ₹{currentSl:N2}.", ct);
+        _logger.LogInformation("ORB: restored {Symbol} (entry {Entry}, stop-loss {Sl}, peak {Peak}) after the restart.", instrument.TradingSymbol, row.EntryPremium, currentSl, peak);
+    }
+
+    /// <summary>
+    /// Initial stop-loss: the option's previous completed 5-min candle low, but never closer than BreakoutSlMinRiskPoints and
+    /// never further than BreakoutSlMaxRiskPoints below the entry premium (a low at / above the entry gives the minimum risk).
+    /// </summary>
+    public static decimal ComputeInitialStopLoss(decimal entryPremium, decimal previousCandleLow, StrategyOptions options)
+    {
+        var min = (decimal)options.BreakoutSlMinRiskPoints;
+        var max = Math.Max(min, (decimal)options.BreakoutSlMaxRiskPoints);
+        var risk = Math.Clamp(entryPremium - previousCandleLow, min, max);
+        return Math.Round(entryPremium - risk, 2);
+    }
+
+    /// <summary>
+    /// Trailing stop-loss (spec): N = floor((highest completed option candle high since entry - entry) / step);
+    /// SL = initial SL + N * stepSl; it never moves down.
+    /// </summary>
+    public static decimal ComputeTrailingStopLoss(decimal entryPremium, decimal initialStopLoss, decimal highestCandleHigh, decimal currentStopLoss, StrategyOptions options)
+    {
+        var step = (decimal)options.BreakoutTrailStepPoints;
+        if (step <= 0m) return currentStopLoss;
+        var n = Math.Floor(Math.Max(0m, highestCandleHigh - entryPremium) / step);
+        return Math.Max(currentStopLoss, Math.Round(initialStopLoss + n * (decimal)options.BreakoutTrailStepSlPoints, 2));
+    }
+
+    /// <summary>
+    /// Checks the stop-loss on EVERY tick (not just candle close), so a fast move against the position exits immediately.
+    /// The trailing stop-loss itself only moves when an option 5-min candle completes (see <see cref="AdvanceTrailAsync"/>).
     /// </summary>
     public async Task OnOptionTick(MarketTick tick, CancellationToken ct)
     {
@@ -149,17 +235,6 @@ public sealed class BreakoutPositionTracker
             return;
 
         position.LastKnownPremium = tick.LastTradedPrice;
-
-        if (tick.LastTradedPrice > position.PeakPremium)
-            position.PeakPremium = tick.LastTradedPrice;
-
-        var newStopLoss = TrailingStopCalculator.ComputeStopLoss(position.EntryPremium, position.PeakPremium, _options);
-        if (newStopLoss != position.CurrentStopLossPremium)
-        {
-            position.CurrentStopLossPremium = newStopLoss;
-            await _positionRepository.UpdateStopLossAsync(position.Id, newStopLoss, null, ct);   // persist the trailing SL
-        }
-        position.TrailingActive = TrailingStopCalculator.IsTrailing(position.EntryPremium, position.PeakPremium, _options);
 
         if (tick.LastTradedPrice <= position.CurrentStopLossPremium)
         {
@@ -180,6 +255,8 @@ public sealed class BreakoutPositionTracker
     public async Task SendDueUpdatesAsync(CancellationToken ct)
     {
         if (_active is not { IsOpen: true } position) return;
+        await AdvanceTrailAsync(position, ct);   // also polled here: the option's candle may not be available yet when the Nifty candle closes
+        if (!position.IsOpen) return;
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes)) return;
 
         await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
@@ -201,6 +278,8 @@ public sealed class BreakoutPositionTracker
             return;
         }
 
+        await AdvanceTrailAsync(position, ct);
+
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_options.TradeUpdateIntervalMinutes))
         {
             await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
@@ -208,6 +287,51 @@ public sealed class BreakoutPositionTracker
             await BroadcastAsync(position, "Open", null, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
         }
+    }
+
+    private readonly SemaphoreSlim _trailLock = new(1, 1);
+
+    /// <summary>
+    /// Feeds the option's newly COMPLETED 5-min candles (since entry) into the trailing stop-loss. Safe to call often: it only
+    /// fetches when a newer candle can have completed, and each candle is processed once.
+    /// </summary>
+    private async Task AdvanceTrailAsync(BreakoutPosition position, CancellationToken ct)
+    {
+        var nowIst = AlgoData.Models.MarketTime.ToIst(DateTimeOffset.UtcNow).DateTime;
+        if (nowIst < position.LastProcessedCandleStart.AddMinutes(10)) return;                       // no newer candle can be complete yet
+        if (DateTimeOffset.UtcNow - position.LastTrailCheckAt < TimeSpan.FromSeconds(20)) return;    // throttle the REST calls
+        if (!await _trailLock.WaitAsync(0, ct)) return;
+        try
+        {
+            position.LastTrailCheckAt = DateTimeOffset.UtcNow;
+            List<Candle> candles;
+            try { candles = await _restClient.GetIntraday5MinCandlesAsync(position.Instrument.InstrumentKey, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "ORB trailing: could not fetch the 5-min candles of {Key}.", position.Instrument.InstrumentKey);
+                return;
+            }
+
+            foreach (var c in candles.OrderBy(c => c.OpenTime))
+            {
+                var start = AlgoData.Models.MarketTime.ToIst(c.OpenTime).DateTime;
+                if (start <= position.LastProcessedCandleStart || start.AddMinutes(5) > nowIst) continue;   // seen already / not completed
+                position.LastProcessedCandleStart = start;
+                if (c.High > position.PeakPremium) position.PeakPremium = c.High;
+            }
+
+            var sl = ComputeTrailingStopLoss(position.EntryPremium, position.InitialStopLoss, position.PeakPremium, position.CurrentStopLossPremium, _options);
+            position.TrailingActive = sl > position.InitialStopLoss;
+            if (sl != position.CurrentStopLossPremium)
+            {
+                position.CurrentStopLossPremium = sl;
+                await _positionRepository.UpdateStopLossAsync(position.Id, sl, null, ct);
+                await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);   // kept with the stop-loss so a restart can continue the trailing
+                await BroadcastAsync(position, "Open", null, ct);
+                _logger.LogInformation("ORB trailing stop-loss now ₹{Sl:N2} (highest option candle high ₹{High:N2}, entry ₹{Entry:N2}).", sl, position.PeakPremium, position.EntryPremium);
+            }
+        }
+        finally { _trailLock.Release(); }
     }
 
     private async Task CloseAsync(BreakoutPosition position, string reason, CancellationToken ct)

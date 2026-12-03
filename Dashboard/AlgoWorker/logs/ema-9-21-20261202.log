@@ -1,0 +1,27 @@
+2026-12-02 11:38:52.153 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-02 11:38:53.080 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2314 closed 15-min candles to warm up the EMAs.
+2026-12-02 11:38:53.164 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-02 11:38:53.176 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-02 11:41:42.418 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-02 11:41:44.882 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: Upstox token missing/expired -- waiting for a fresh one.
+2026-12-02 11:43:44.874 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-02 11:43:45.438 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2314 closed 15-min candles to warm up the EMAs.
+2026-12-02 11:43:45.495 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-02 11:43:45.505 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-02 12:15:04.688 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.693 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.696 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.699 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.702 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.705 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.709 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.711 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.714 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.716 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.717 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.770 IST [DBG] AlgoWorker.EmaCross.B: EMA trail: dropping an incomplete 60-min bucket of NSE_FO|52771 (a 15-min slot had no trade).
+2026-12-02 12:15:04.774 IST [INF] AlgoWorker.EmaCross.B: EMA trail: NSE_FO|52771 warmed up on 84 60-min candle(s), EMA 110.33.
+2026-12-02 12:15:06.261 IST [INF] AlgoWorker.EmaCross.B: EMA 9/21 B: opened NIFTY 25250 PE 15 DEC 26 @ 144.7 (spot 25563.1, stop 25633.85).
+2026-12-02 12:45:05.528 IST [INF] AlgoWorker.EmaCross.A: EMA 9/21 A: pullback candle at 12:30 (EMA 9) H 25615.75 L 25556.65.
+2026-12-02 12:52:19.149 IST [INF] AlgoWorker.EmaCross.B: EMA 9/21 B: closed NIFTY 25250 PE 15 DEC 26 -- Index stop-loss hit: Nifty 25,634.15 vs stop 25,633.85 -- P&L -1,150.50.
+2026-12-02 13:00:03.977 IST [INF] AlgoWorker.EmaCross.A: EMA 9/21 A: pullback setup cancelled: no breakout within 12 candles.

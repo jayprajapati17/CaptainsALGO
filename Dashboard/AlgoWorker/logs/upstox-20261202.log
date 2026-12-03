@@ -1,0 +1,95 @@
+2026-12-02 11:38:52.539 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-12-02 11:38:52.566 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-01", High=26077.15, Low=25864.35, Close=25893.25
+2026-12-02 11:38:52.730 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-05" to "2026-12-01")
+2026-12-02 11:38:52.832 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-09" to "2026-11-04")
+2026-12-02 11:38:52.894 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-12" to "2026-10-08")
+2026-12-02 11:38:52.950 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2084 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-02 11:38:52.957 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 500 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-16" to "2026-09-11")
+2026-12-02 11:38:52.978 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-02 11:38:53.020 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 500 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-20" to "2026-08-15")
+2026-12-02 11:38:53.079 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:38:53.104 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":7467.5,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25597.7,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3964.35,"volume":0,"oi":130.0,"close_price":3954.8,"bid_price":3454.3,"bid_qty":1625,"ask_price":3616.9,"ask_qty":65,"prev_oi":130.0},"option_greeks":{"vega":8.0844,"theta":-83.1481,"gamma":1.0E-4,"delta":0.8405,"iv":126.72,"pop":43.16}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.95,"volume":1982825,"oi":970775.0,"close_price":0.95,"bid_price":0.9,"bid_qty":78585,"ask_price":0.95,"ask_qty":119470,"prev_oi":657735.0},"option_greeks":{"vega":0.2...
+2026-12-02 11:38:53.666 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-12-02 11:38:53.751 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-04" to "2026-12-01")
+2026-12-02 11:38:53.795 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:38:53.913 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 750 historical 5-min candles for NSE_INDEX|Nifty 50 ("2026-11-21" to "2026-12-01")
+2026-12-02 11:38:53.965 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 48 intraday (today's) 5-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:38:54.052 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 5-min historical candles.
+2026-12-02 11:38:54.129 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 29 5-min intraday candles.
+2026-12-02 11:38:54.900 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-02 11:38:54.916 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-12-02 11:38:55.006 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-12-02 11:41:42.189 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-12-02 11:41:42.443 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-12-02 11:41:42.492 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-12-02 11:41:43.773 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-01", High=26077.15, Low=25864.35, Close=25893.25
+2026-12-02 11:41:45.520 IST [DBG] AlgoWorker.Services.UpstoxRestClient: Using appsettings.json fallback token -- no database token found for today yet.
+2026-12-02 11:42:14.300 IST [INF] AlgoWorker.Services.Persistence.TokenRepository: Access token saved for "2026-12-02".
+2026-12-02 11:43:15.744 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2084 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-02 11:43:15.752 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-02 11:43:15.844 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":7467.5,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25618.0,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3964.35,"volume":0,"oi":130.0,"close_price":3954.8,"bid_price":3579.45,"bid_qty":65,"ask_price":3704.65,"ask_qty":65,"prev_oi":130.0},"option_greeks":{"vega":7.9279,"theta":-80.1623,"gamma":1.0E-4,"delta":0.8454,"iv":124.53,"pop":43.36}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.95,"volume":1983800,"oi":970775.0,"close_price":0.95,"bid_price":0.9,"bid_qty":87685,"ask_price":0.95,"ask_qty":120250,"prev_oi":657735.0},"option_greeks":{"vega":0.2...
+2026-12-02 11:43:44.941 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-01", High=26077.15, Low=25864.35, Close=25893.25
+2026-12-02 11:43:44.989 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-12-02 11:43:45.073 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-05" to "2026-12-01")
+2026-12-02 11:43:45.166 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-09" to "2026-11-04")
+2026-12-02 11:43:45.248 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-12" to "2026-10-08")
+2026-12-02 11:43:45.315 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 500 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-16" to "2026-09-11")
+2026-12-02 11:43:45.398 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 500 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-20" to "2026-08-15")
+2026-12-02 11:43:45.438 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:43:45.438 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2084 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-02 11:43:45.456 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-02 11:43:45.554 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":7467.5,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25619.35,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3964.35,"volume":0,"oi":130.0,"close_price":3954.8,"bid_price":3579.45,"bid_qty":65,"ask_price":3671.35,"ask_qty":65,"prev_oi":130.0},"option_greeks":{"vega":7.9476,"theta":-80.5558,"gamma":1.0E-4,"delta":0.8447,"iv":124.82,"pop":43.33}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.9,"volume":1983865,"oi":970775.0,"close_price":0.95,"bid_price":0.9,"bid_qty":90415,"ask_price":0.95,"ask_qty":120965,"prev_oi":657735.0},"option_greeks":{"vega":0.2...
+2026-12-02 11:43:45.947 IST [DBG] AlgoWorker.Services.MarketHoursService: Upstox exchange status: "NormalOpen" (open=true)
+2026-12-02 11:43:46.008 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-04" to "2026-12-01")
+2026-12-02 11:43:46.043 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:43:46.147 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 750 historical 5-min candles for NSE_INDEX|Nifty 50 ("2026-11-21" to "2026-12-01")
+2026-12-02 11:43:46.189 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 50 intraday (today's) 5-min candles for NSE_INDEX|Nifty 50
+2026-12-02 11:43:46.258 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 5-min historical candles.
+2026-12-02 11:43:46.305 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 30 5-min intraday candles.
+2026-12-02 11:43:46.964 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-02 11:43:46.971 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-12-02 11:43:47.019 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-12-02 11:45:05.031 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 12:00:03.215 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 12:15:04.093 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 12:15:04.556 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2084 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-02 12:15:04.684 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 293 historical 15-min candles for NSE_FO|52771 ("2026-11-05" to "2026-12-01")
+2026-12-02 12:15:04.769 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_FO|52771
+2026-12-02 12:15:04.989 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|52771
+2026-12-02 12:30:04.207 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 12:45:05.527 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 14 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 12:52:18.236 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|52771
+2026-12-02 13:00:03.976 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 13:15:03.943 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 13:30:05.415 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 17 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 13:36:07.706 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-12-02 13:36:17.687 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-02 13:36:17.687 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-12-02 13:38:54.466 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 147
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 62
+2026-12-02 13:39:00.727 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-02 13:39:00.728 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_INDEX|Nifty 50
+2026-12-02 13:45:03.966 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 14:00:05.659 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 19 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 14:15:04.528 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 14:30:05.789 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 21 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-02 14:45:04.521 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 22 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50

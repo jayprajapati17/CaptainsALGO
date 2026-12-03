@@ -19,14 +19,14 @@ public sealed class StrategyOptions : IEmaSettings, IReversalSettings
     public bool EmaStrategyEnabled { get; set; } = true;
     [Setting("EMA strategy", "Stop-loss rules: EmaTrail = confirm on the next candle, initial stop-loss at the signal candle's low/high (Nifty), trailing stop-loss on the option premium's EMA. Legacy = the old fixed-point stop-loss and 4-candle confirmation. Type EmaTrail or Legacy.")]
     public string EmaSlMode { get; set; } = "EmaTrail";
-    [Setting("EMA strategy", "EMA period of the option premium chart used as the trailing stop-loss (50 for EMA 21/50) (restart needed).", RestartRequired = true)]
-    public int EmaTrailPeriod { get; set; } = 50;
-    [Setting("EMA strategy", "Pullback entry: when the candle after the crossover does not confirm it, wait for a pullback to EMA 21 (then EMA 50) and enter when a candle closes above the pullback candle's high (below its low for PE). Off = the signal is simply skipped.")]
+    [Setting("EMA strategy", "EMA period of the option premium chart used as the trailing exit (21 for EMA 21/50): the trade exits when the option candle closes below this EMA, for CE and PE alike (restart needed).", RestartRequired = true)]
+    public int EmaTrailPeriod { get; set; } = 21;
+    [Setting("EMA strategy", "Fallback entry: when the candle after the crossover does not close beyond the signal candle's high (low for PE), enter as soon as price breaks the previous completed candle's high (low for PE); the stop-loss is that candle's low (high). Off = the signal is simply skipped.")]
     public bool EmaPullbackEnabled { get; set; } = true;
-    [Setting("EMA strategy", "Pullback entry: give up after this many candles without a pullback / breakout.")]
-    public int EmaPullbackMaxWaitCandles { get; set; } = 12;
-    [Setting("EMA strategy", "The confirmation candle must itself be a bullish candle for CE (bearish for PE), not just close beyond the signal candle's close.")]
-    public bool EmaRequireBullishConfirmation { get; set; } = true;
+    [Setting("EMA strategy", "The confirmation candle must itself be a bullish candle for CE (bearish for PE), not just close beyond the signal candle's high / low. Off = only the close counts.")]
+    public bool EmaRequireBullishConfirmation { get; set; } = false;
+    [Setting("EMA strategy", "No new EMA 21/50 entry at or after this time (HH:mm, IST). Open trades are not affected.")]
+    public string EmaLastEntryTime { get; set; } = "15:15";
     [Setting("EMA strategy", "When the Nifty stop-loss is checked: Tick = on every index tick, CandleClose = only when a strategy candle closes (type Tick or CandleClose). The option's trailing EMA stop-loss is always checked at candle close.")]
     public string EmaSlTriggerMode { get; set; } = "Tick";
     [Setting("EMA strategy", "Carry open EMA 21/50 trades forward overnight (no end-of-day square-off). They exit only on the strategy's own rules: stop-loss / trailing, opposite crossover, EMA 50, ADX, or the option's expiry day. Off = close everything at market close.")]
@@ -120,6 +120,21 @@ public sealed class StrategyOptions : IEmaSettings, IReversalSettings
     /// <summary>Maximum number of ORB trades opened per day (re-entries after a stop-loss count). Signals beyond this are logged as skipped.</summary>
     [Setting("Breakout (ORB) strategy", "Maximum ORB trades opened per day (re-entries after a stop-loss count). Extra signals are logged as skipped.")]
     public int BreakoutMaxTradesPerDay { get; set; } = 3;
+
+    [Setting("Breakout (ORB) strategy", "No new ORB entry is taken at / after this time (HH:mm, IST). An open position keeps running until its stop-loss or the force-exit time.")]
+    public string BreakoutLastEntryTime { get; set; } = "15:15";
+
+    [Setting("Breakout (ORB) strategy", "Initial stop-loss = the option's previous 5-min candle low, but at least this many points below the entry premium.")]
+    public double BreakoutSlMinRiskPoints { get; set; } = 10.0;
+
+    [Setting("Breakout (ORB) strategy", "...and at most this many points below the entry premium (the stop is moved up to this limit when the candle low is further away).")]
+    public double BreakoutSlMaxRiskPoints { get; set; } = 20.0;
+
+    [Setting("Breakout (ORB) strategy", "Trailing: every completed step of this many premium points (measured on the highest completed option candle high since entry) raises the stop-loss.")]
+    public double BreakoutTrailStepPoints { get; set; } = 10.0;
+
+    [Setting("Breakout (ORB) strategy", "Trailing: the stop-loss rises by this many points per completed step.")]
+    public double BreakoutTrailStepSlPoints { get; set; } = 3.0;
 
 
     // =====================================================================

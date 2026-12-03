@@ -151,6 +151,46 @@ public sealed class ReversalPositionTracker
         _logger.LogInformation("Virtual liquidity-sweep position opened: {Symbol} @ {Premium} ({Mode}).", instrument.TradingSymbol, entryPremium, _active.Mode);
     }
 
+    /// <summary>
+    /// Startup after a restart inside today's session: continue the trade that is still Open in the DB. The Nifty stop-loss, the trailing
+    /// stop-loss and the peak premium are stored with the row. The hold mode is not stored: a trade whose trailing stop-loss has started is
+    /// in TrendHold; otherwise it resumes as Ema21Target and the next closed candle decides again (close above EMA 21 / EMA 9 above EMA 21
+    /// -> TrendHold). The EMA 21 target check stays idle until that candle has supplied the EMA values.
+    /// </summary>
+    public async Task RestoreAsync(SharedModels.PositionEntity row, CancellationToken ct)
+    {
+        if (_active is { IsOpen: true }) return;
+
+        var last = row.LastKnownPremium > 0m ? row.LastKnownPremium : row.EntryPremium;
+        var stopSpot = row.StopLossSpot ?? 0m;
+        var signal = new ReversalSignal(row.EntryTime, row.SpotAtEntry, stopSpot, row.BrokenLevel ?? 0m, 0m, 0m);
+        var instrument = new OptionInstrument(row.InstrumentKey, row.TradingSymbol, row.Strike, OptionType.Call, row.Expiry);
+        var trailing = row.StopLossPremium ?? 0m;
+
+        _active = new ReversalPosition
+        {
+            Id = row.Id,
+            Signal = signal,
+            Instrument = instrument,
+            LotSize = row.LotSize,
+            EntryPremium = row.EntryPremium,
+            OpenedAt = row.EntryTime,
+            LastKnownPremium = last,
+            LastUpdateSentAt = DateTimeOffset.UtcNow,
+            StopLossSpot = stopSpot,
+            LastSpot = row.SpotAtEntry,
+            Mode = trailing > 0m ? ReversalHoldMode.TrendHold : ReversalHoldMode.Ema21Target,
+            PeakPremium = Math.Max(row.PeakPremium ?? 0m, Math.Max(row.EntryPremium, last)),
+            TrailingStopPremium = trailing,
+            EntryCandleTime = row.EntryTime
+        };
+
+        await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
+        await BroadcastAsync(_active, "Open", null, ct);
+        await _telegram.SendStatusAsync($"{_target.Name} liquidity-sweep trade restored after the restart: {instrument.TradingSymbol} entry ₹{row.EntryPremium:N2}, {_target.Name} stop-loss {stopSpot:N2}.", ct);
+        _logger.LogInformation("Liquidity sweep: restored {Symbol} (entry {Entry}, spot stop-loss {Stop}, mode {Mode}) after the restart.", instrument.TradingSymbol, row.EntryPremium, stopSpot, _active.Mode);
+    }
+
     /// <summary>Index SPOT tick: the stop-loss and the "reached EMA 21" check are evaluated on every tick.</summary>
     public async Task OnSpotTick(decimal spot, CancellationToken ct)
     {
@@ -202,6 +242,7 @@ public sealed class ReversalPositionTracker
                 {
                     position.TrailingStopPremium = sl;
                     await _positionRepository.UpdateStopLossAsync(position.Id, sl, position.StopLossSpot, ct);
+                    await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
                 }
             }
 
@@ -227,6 +268,7 @@ public sealed class ReversalPositionTracker
 
         await _telegram.SendReversalPositionUpdateAsync(position, ct, _target.Name);
         await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+        await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
         position.LastUpdateSentAt = DateTimeOffset.UtcNow;
     }
 
@@ -272,6 +314,7 @@ public sealed class ReversalPositionTracker
         {
             await _telegram.SendReversalPositionUpdateAsync(position, ct, _target.Name);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+            await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
             await BroadcastAsync(position, "Open", null, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
         }

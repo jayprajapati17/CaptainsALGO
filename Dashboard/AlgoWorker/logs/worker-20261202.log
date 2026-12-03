@@ -1,0 +1,13 @@
+2026-12-02 11:38:51.857 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-02 11:38:54.166 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-02 11:38:54.900 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-02 11:41:42.144 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-02 11:41:46.752 IST [WRN] AlgoWorker.Worker: Waiting for a fresh Upstox access token to be configured...
+2026-12-02 11:42:14.304 IST [INF] Program: Upstox access token generated and saved via the dashboard OAuth flow.
+2026-12-02 11:43:44.517 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-02 11:43:46.338 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-02 11:43:46.965 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-02 13:36:07.742 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-02 13:36:17.687 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-02 13:38:54.470 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-02 13:39:00.728 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.

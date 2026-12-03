@@ -122,6 +122,41 @@ public sealed class MacdPositionTracker
             signal.Direction, instrument.TradingSymbol, entryPremium);
     }
 
+    /// <summary>Startup after a restart inside today's session: continue the trade that is still Open in the DB (peak and stop-loss are stored with the row).</summary>
+    public async Task RestoreAsync(SharedModels.PositionEntity row, CancellationToken ct)
+    {
+        if (_active is { IsOpen: true }) return;
+
+        var direction = string.Equals(row.Direction, "Bearish", StringComparison.OrdinalIgnoreCase) ? MacdDirection.Bearish : MacdDirection.Bullish;
+        var signal = new MacdSignal(direction, row.EntryTime, row.SpotAtEntry, 0.0, 0.0);
+        var instrument = new OptionInstrument(row.InstrumentKey, row.TradingSymbol, row.Strike,
+            row.OptionType == SharedModels.OptionType.CE ? OptionType.Call : OptionType.Put, row.Expiry);
+
+        var last = row.LastKnownPremium > 0m ? row.LastKnownPremium : row.EntryPremium;
+        var peak = Math.Max(row.PeakPremium ?? 0m, Math.Max(row.EntryPremium, last));
+        var computed = TrailingStopCalculator.ComputeStopLoss(row.EntryPremium, peak, _options);
+
+        _active = new MacdPosition
+        {
+            Id = row.Id,
+            Signal = signal,
+            Instrument = instrument,
+            LotSize = row.LotSize,
+            EntryPremium = row.EntryPremium,
+            OpenedAt = row.EntryTime,
+            LastKnownPremium = last,
+            LastUpdateSentAt = DateTimeOffset.UtcNow,
+            PeakPremium = peak,
+            CurrentStopLossPremium = Math.Max(row.StopLossPremium ?? 0m, computed),   // never lower than what was already active
+            TargetAlertSent = peak - row.EntryPremium >= (decimal)_options.TrailingTargetPoints   // the one-time target alert was already sent
+        };
+
+        await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
+        await BroadcastAsync(_active, "Open", null, ct);
+        await _telegram.SendStatusAsync($"{direction} MACD trade restored after the restart: {instrument.TradingSymbol} entry ₹{row.EntryPremium:N2}, stop-loss ₹{_active.CurrentStopLossPremium:N2}.", ct);
+        _logger.LogInformation("MACD: restored {Symbol} (entry {Entry}, stop-loss {Sl}, peak {Peak}) after the restart.", instrument.TradingSymbol, row.EntryPremium, _active.CurrentStopLossPremium, peak);
+    }
+
     /// <summary>
     /// Checked on every tick: updates PeakPremium, recomputes the stop-loss via
     /// the shared 3-phase "Final Updated Trailing Rule" (see
@@ -143,6 +178,7 @@ public sealed class MacdPositionTracker
         {
             position.CurrentStopLossPremium = newStopLoss;
             await _positionRepository.UpdateStopLossAsync(position.Id, newStopLoss, null, ct);   // persist the trailing SL
+            await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);   // ...and the peak it came from, for a restart
         }
 
         var pointsGained = position.PeakPremium - position.EntryPremium;
@@ -175,6 +211,7 @@ public sealed class MacdPositionTracker
 
         await _telegram.SendMacdPositionUpdateAsync(position, ct);
         await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+        await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
         position.LastUpdateSentAt = DateTimeOffset.UtcNow;
     }
 
@@ -206,6 +243,7 @@ public sealed class MacdPositionTracker
         {
             await _telegram.SendMacdPositionUpdateAsync(position, ct);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
+            await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
             await BroadcastAsync(position, "Open", null, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
         }

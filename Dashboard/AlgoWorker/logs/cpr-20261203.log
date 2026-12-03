@@ -1,0 +1,4 @@
+2026-12-03 09:14:16.929 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-03": Pivot=25673.55, TC=25671.775, BC=25675.325, Width%=0.014, Reading=Narrow CPR -- Trending day likely, bigger range moves expected
+2026-12-03 09:14:17.293 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: today's CPR saved (from "2026-12-02"'s OHLC).
+2026-12-03 09:37:54.521 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-03": Pivot=25673.55, TC=25671.775, BC=25675.325, Width%=0.014, Reading=Narrow CPR -- Trending day likely, bigger range moves expected
+2026-12-03 09:37:54.683 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: today's CPR saved (from "2026-12-02"'s OHLC).

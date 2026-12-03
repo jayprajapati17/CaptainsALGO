@@ -30,6 +30,14 @@ public sealed class BreakoutPosition
     /// <summary>Highest premium observed since entry -- the anchor the trailing stop is measured back from.</summary>
     public decimal PeakPremium { get; set; }
 
+    /// <summary>The initial stop-loss (option's previous 5-min candle low, clamped to the min / max risk). The trailing steps are added to this.</summary>
+    public decimal InitialStopLoss { get; set; }
+
+    /// <summary>Start (IST) of the last completed option 5-min candle already used for the trailing stop-loss.</summary>
+    public DateTime LastProcessedCandleStart { get; set; }
+
+    public DateTimeOffset LastTrailCheckAt { get; set; }
+
     /// <summary>The currently active stop-loss premium, per the shared 3-phase trailing
     /// rule (see TrailingStopCalculator.cs) -- never moves down.</summary>
     public decimal CurrentStopLossPremium { get; set; }

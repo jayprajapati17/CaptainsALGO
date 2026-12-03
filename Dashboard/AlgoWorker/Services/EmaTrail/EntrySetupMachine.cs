@@ -4,149 +4,181 @@ namespace AlgoWorker.Services.EmaTrail;
 public sealed record SetupCandle(DateTimeOffset Time, decimal Open, decimal High, decimal Low, decimal Close);
 
 /// <summary>The rules of the entry setup. FastName / SlowName are the EMA names used in messages ("EMA 9" / "EMA 21").</summary>
-public sealed record SetupRules(bool PullbackEnabled, bool RequireDirectionalConfirmation, int MaxWaitCandles, string FastName, string SlowName);
+public sealed record SetupRules(bool PullbackEnabled, bool RequireDirectionalConfirmation, string FastName, string SlowName);
 
 public enum SetupEventKind
 {
     /// <summary>An EMA crossover candle was recorded as the signal candle.</summary>
     CrossoverRecorded,
-    /// <summary>The next candle did not confirm and the pullback logic is off: the signal is skipped.</summary>
+    /// <summary>The next candle did not confirm and the fallback (previous-candle break) is off: the signal is skipped.</summary>
     NotConfirmed,
-    /// <summary>The next candle confirmed the crossover: enter now, initial stop-loss = the signal candle's low / high.</summary>
+    /// <summary>The next candle closed beyond the signal candle's High / Low: enter now, initial stop-loss = the signal candle's low / high.</summary>
     Confirmed,
-    /// <summary>The next candle did not confirm: wait for a pullback to the EMA instead of entering.</summary>
+    /// <summary>The next candle did not confirm: no entry yet, wait for the previous candle's High / Low to break.</summary>
     PullbackStarted,
-    /// <summary>The first candle that pulled back to the EMA and closed on the right side of it: its high / low are the reference.</summary>
-    PullbackCandleRecorded,
-    /// <summary>A candle closed beyond the pullback candle: enter now, initial stop-loss = the pullback candle's low / high.</summary>
+    /// <summary>Price broke the previous completed candle's High / Low: enter now, initial stop-loss = that previous candle's low / high.</summary>
     PullbackEntry,
-    /// <summary>The pullback setup was abandoned.</summary>
+    /// <summary>The setup was abandoned (crossover invalidated, replaced by a new crossover, or the session ended).</summary>
     PullbackCancelled
 }
 
 public sealed record SetupEvent(SetupEventKind Kind, SignalCandle Signal, SetupCandle? Pullback = null, string? Level = null, string? Detail = null);
 
 /// <summary>
-/// The common entry rule of the EMA strategies (EMA 21/50 and EMA 9/21), as a pure state machine fed one CLOSED candle at a time:
+/// The common entry rule of the EMA strategies (EMA 21/50 and EMA 9/21), as a state machine. Candles are fed when they CLOSE
+/// (<see cref="OnCandleClosed"/>); the fallback entry is triggered by live index ticks (<see cref="OnTick"/>).
 ///
 ///   1. crossover candle  -> SIGNAL candle (high / low / close recorded)
-///   2. the NEXT candle:  bullish: closes above the signal close (and, if required, is itself a bullish candle) -> CONFIRMED, enter.
-///                        Otherwise -> PULLBACK mode (no entry yet). Bearish is the mirror image.
-///   3. pullback mode:    the first later candle that touches (wick or body) the fast EMA, else the slow EMA, and closes on the
-///                        right side of it (bullish: above) is the PULLBACK candle; its high / low are recorded and kept.
-///   4. entry:            a later candle that closes above the pullback candle's high (bearish: below its low). Candle close only.
-///   cancel:              an opposite crossover, a close beyond the slow EMA, or no pullback / breakout within MaxWaitCandles.
+///   2. the NEXT candle:  bullish: closes above the signal candle's HIGH -> CONFIRMED, enter, stop-loss = signal candle low.
+///                        Otherwise (a wick above it is not enough) -> FALLBACK mode. Bearish is the mirror image (below the LOW).
+///   3. fallback mode:    the reference is the immediately previous COMPLETED candle (it moves forward with every new candle).
+///                        As soon as price breaks that candle's High (bearish: Low) -> enter, stop-loss = that candle's low (high).
+///                        There is no wait for an EMA pullback and no time limit.
+///   cancel:              the crossover is invalidated (a candle closes beyond the SLOW EMA against the trade), an opposite crossover
+///                        happens, a new crossover replaces it, or the session ends while the fallback is still waiting.
 ///
 /// Nothing here depends on the broker, the option or the clock. Bullish = buy CE, bearish = buy PE.
 /// </summary>
 public sealed class EntrySetupMachine
 {
-    private enum Phase { Idle, AwaitConfirm, AwaitPullback, AwaitBreakout }
+    private static readonly TimeSpan IstOffset = TimeSpan.FromHours(5.5);
 
+    private enum Phase { Idle, AwaitConfirm, AwaitBreak }
+
+    private readonly object _lock = new();
     private Phase _phase = Phase.Idle;
     private SignalCandle? _signal;
-    private SetupCandle? _pullback;
-    private int _waited;
+    private SetupCandle? _reference;   // fallback: the immediately previous completed candle
 
-    public bool IsActive => _phase != Phase.Idle;
-    public bool InPullbackMode => _phase is Phase.AwaitPullback or Phase.AwaitBreakout;
+    public bool IsActive { get { lock (_lock) return _phase != Phase.Idle; } }
+    public bool InPullbackMode { get { lock (_lock) return _phase == Phase.AwaitBreak; } }
 
     public void Reset()
     {
+        lock (_lock) ResetUnlocked();
+    }
+
+    private void ResetUnlocked()
+    {
         _phase = Phase.Idle;
         _signal = null;
-        _pullback = null;
-        _waited = 0;
+        _reference = null;
     }
 
     /// <summary>
     /// Feed every CLOSED candle, in time order. <paramref name="fastLevel"/> / <paramref name="slowLevel"/> are the EMAs of THIS
     /// candle (Nifty chart). <paramref name="crossedUp"/>: true = bullish crossover on this candle, false = bearish, null = none
-    /// (pass null too when an entry filter rejected the crossover).
+    /// (pass null too when an entry filter rejected the crossover). <paramref name="breakOnCandleData"/>: true only while
+    /// replaying history (no live ticks exist then), so a break of the reference candle is detected from the candle's own high / low.
     /// </summary>
-    public List<SetupEvent> OnCandleClosed(SetupCandle c, decimal fastLevel, decimal slowLevel, bool? crossedUp, SetupRules rules)
+    public List<SetupEvent> OnCandleClosed(SetupCandle c, decimal fastLevel, decimal slowLevel, bool? crossedUp, SetupRules rules, bool breakOnCandleData = false)
     {
-        var events = new List<SetupEvent>();
-
-        // 1) what this candle means for the setup that is already running
-        if (_phase == Phase.AwaitConfirm && _signal is { } sig)
+        lock (_lock)
         {
-            var bull = sig.Bullish;
-            var beyond = bull ? c.Close > sig.Close : c.Close < sig.Close;
-            var rightColour = !rules.RequireDirectionalConfirmation || (bull ? c.Close > c.Open : c.Close < c.Open);
+            var events = new List<SetupEvent>();
 
-            if (beyond && rightColour)
+            // The fallback never survives the end of the session.
+            if (_phase == Phase.AwaitBreak && _signal is { } stale && _reference is { } lastSeen && SessionDate(c.Time) != SessionDate(lastSeen.Time))
             {
-                events.Add(new SetupEvent(SetupEventKind.Confirmed, sig));
-                Reset();
+                events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, stale, Detail: "the session ended before the previous candle's level broke"));
+                ResetUnlocked();
             }
-            else if (rules.PullbackEnabled)
-            {
-                _phase = Phase.AwaitPullback;
-                _waited = 0;
-                events.Add(new SetupEvent(SetupEventKind.PullbackStarted, sig, Detail: !beyond
-                    ? $"the next candle closed {(bull ? "below" : "above")} the signal candle's close"
-                    : "the next candle was not a clean confirmation candle"));
-            }
-            else
-            {
-                events.Add(new SetupEvent(SetupEventKind.NotConfirmed, sig));
-                Reset();
-            }
-        }
-        else if (InPullbackMode && _signal is { } s2)
-        {
-            _waited++;
-            var bull = s2.Bullish;
-            string? cancel = null;
-            if (crossedUp is bool x && x != bull) cancel = "an opposite crossover happened";
-            else if (bull ? c.Close < slowLevel : c.Close > slowLevel) cancel = $"a candle closed {(bull ? "below" : "above")} {rules.SlowName}";
-            else if (_waited > rules.MaxWaitCandles)
-                cancel = $"no {(_phase == Phase.AwaitPullback ? "pullback" : "breakout")} within {rules.MaxWaitCandles} candles";
 
-            if (cancel is not null)
+            // 1) what this candle means for the setup that is already running
+            if (_phase == Phase.AwaitConfirm && _signal is { } sig)
             {
-                events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, s2, Detail: cancel));
-                Reset();
-            }
-            else if (_phase == Phase.AwaitPullback)
-            {
-                string? level = null;
-                if (Touches(bull, c, fastLevel)) level = rules.FastName;          // first preference
-                else if (Touches(bull, c, slowLevel)) level = rules.SlowName;     // then the slower EMA
+                var bull = sig.Bullish;
+                var beyond = bull ? c.Close > sig.High : c.Close < sig.Low;
+                var rightColour = !rules.RequireDirectionalConfirmation || (bull ? c.Close > c.Open : c.Close < c.Open);
 
-                if (level is not null)
+                if (beyond && rightColour)
                 {
-                    _pullback = c;
-                    _phase = Phase.AwaitBreakout;
-                    events.Add(new SetupEvent(SetupEventKind.PullbackCandleRecorded, s2, c, level));
+                    events.Add(new SetupEvent(SetupEventKind.Confirmed, sig));
+                    ResetUnlocked();
+                }
+                else if (Invalidated(bull, c, slowLevel))
+                {
+                    events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, sig, Detail: InvalidationText(bull, rules)));
+                    ResetUnlocked();
+                }
+                else if (rules.PullbackEnabled)
+                {
+                    _phase = Phase.AwaitBreak;
+                    _reference = c;
+                    events.Add(new SetupEvent(SetupEventKind.PullbackStarted, sig, c, Detail: !beyond
+                        ? $"the next candle did not close {(bull ? "above the signal candle's high" : "below the signal candle's low")}"
+                        : "the next candle was not a clean confirmation candle"));
+                }
+                else
+                {
+                    events.Add(new SetupEvent(SetupEventKind.NotConfirmed, sig));
+                    ResetUnlocked();
                 }
             }
-            else if (_pullback is { } pb && (bull ? c.Close > pb.High : c.Close < pb.Low))
+            else if (_phase == Phase.AwaitBreak && _signal is { } s2)
             {
-                events.Add(new SetupEvent(SetupEventKind.PullbackEntry, s2, pb));
-                Reset();
-            }
-        }
+                var bull = s2.Bullish;
+                string? cancel = null;
+                if (crossedUp is bool x && x != bull) cancel = "an opposite crossover happened";
+                else if (Invalidated(bull, c, slowLevel)) cancel = InvalidationText(bull, rules);
 
-        // 2) a crossover on this candle starts a new setup (and replaces one still waiting for its pullback)
-        if (crossedUp is bool up)
-        {
-            if (InPullbackMode && _signal is { } old)
+                if (cancel is not null)
+                {
+                    events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, s2, Detail: cancel));
+                    ResetUnlocked();
+                }
+                else if (breakOnCandleData && _reference is { } r && (bull ? c.High > r.High : c.Low < r.Low))
+                {
+                    events.Add(new SetupEvent(SetupEventKind.PullbackEntry, s2, r));   // history replay only: the break happened inside this candle
+                    ResetUnlocked();
+                }
+                else
+                {
+                    _reference = c;   // the reference always is the immediately previous completed candle
+                }
+            }
+
+            // 2) a crossover on this candle starts a new setup (and replaces one still waiting for its break)
+            if (crossedUp is bool up)
             {
-                events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, old, Detail: "a new crossover replaced it"));
-                Reset();
+                if (_phase == Phase.AwaitBreak && _signal is { } old)
+                {
+                    events.Add(new SetupEvent(SetupEventKind.PullbackCancelled, old, Detail: "a new crossover replaced it"));
+                    ResetUnlocked();
+                }
+
+                _signal = new SignalCandle(c.Time, c.High, c.Low, c.Close, up);
+                _phase = Phase.AwaitConfirm;
+                events.Add(new SetupEvent(SetupEventKind.CrossoverRecorded, _signal));
             }
 
-            _signal = new SignalCandle(c.Time, c.High, c.Low, c.Close, up);
-            _phase = Phase.AwaitConfirm;
-            events.Add(new SetupEvent(SetupEventKind.CrossoverRecorded, _signal));
+            return events;
         }
-
-        return events;
     }
 
-    /// <summary>Wick or body touch: the candle reached the EMA (bullish: low at / below it) and closed on the right side of it.</summary>
-    private static bool Touches(bool bullish, SetupCandle c, decimal level) =>
-        bullish ? c.Low <= level && c.Close > level : c.High >= level && c.Close < level;
+    /// <summary>
+    /// Feed every live index tick. In fallback mode, the first tick beyond the previous completed candle's High (bearish: Low) is the
+    /// entry. Returns null when nothing happens. Safe to call from another thread than <see cref="OnCandleClosed"/>.
+    /// </summary>
+    public SetupEvent? OnTick(decimal price)
+    {
+        lock (_lock)
+        {
+            if (_phase != Phase.AwaitBreak || _signal is not { } sig || _reference is not { } r) return null;
+
+            var broke = sig.Bullish ? price > r.High : price < r.Low;
+            if (!broke) return null;
+
+            var ev = new SetupEvent(SetupEventKind.PullbackEntry, sig, r);
+            ResetUnlocked();
+            return ev;
+        }
+    }
+
+    /// <summary>The crossover is invalid once a candle closes beyond the slow EMA against the trade (bullish: below it).</summary>
+    private static bool Invalidated(bool bullish, SetupCandle c, decimal slowLevel) => bullish ? c.Close < slowLevel : c.Close > slowLevel;
+
+    private static string InvalidationText(bool bullish, SetupRules rules) => $"a candle closed {(bullish ? "below" : "above")} {rules.SlowName}";
+
+    private static DateOnly SessionDate(DateTimeOffset t) => DateOnly.FromDateTime(t.ToOffset(IstOffset).DateTime);
 }

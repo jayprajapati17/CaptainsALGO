@@ -1,0 +1,9 @@
+2026-12-03 09:14:16.634 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-03 09:15:19.462 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2305 closed 15-min candles to warm up the EMAs.
+2026-12-03 09:15:21.966 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-03 09:15:22.146 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-03 09:37:53.991 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-03 09:37:55.176 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2306 closed 15-min candles to warm up the EMAs.
+2026-12-03 09:37:55.229 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-03 09:37:55.233 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-03 10:00:05.872 IST [INF] AlgoWorker.EmaCross.A: EMA 9/21 A: bullish crossover at 09:45. Skipped: the entry filter (CPR) did not allow this crossover.

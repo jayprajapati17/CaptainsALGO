@@ -21,13 +21,21 @@ public interface ITrailingSettings
 /// </summary>
 public interface IEmaSettings : ITrailingSettings
 {
-    bool EmaStrategyEnabled { get; }
-    bool EmaCarryForwardEnabled { get; }
-    string EmaSlMode { get; }
-    int EmaTrailPeriod { get; }
-    bool EmaPullbackEnabled { get; }
-    int EmaPullbackMaxWaitCandles { get; }
-    bool EmaRequireBullishConfirmation { get; }
+    bool EmaStrategyEnabled { get; }
+
+    bool EmaCarryForwardEnabled { get; }
+
+    string EmaSlMode { get; }
+
+    int EmaTrailPeriod { get; }
+
+    bool EmaPullbackEnabled { get; }
+
+    /// <summary>No new EMA entry at / after this time (HH:mm, IST).</summary>
+    string EmaLastEntryTime { get; }
+
+    bool EmaRequireBullishConfirmation { get; }
+
     string EmaSlTriggerMode { get; }
     int EmaFastPeriod { get; }
     int EmaMidPeriod { get; }

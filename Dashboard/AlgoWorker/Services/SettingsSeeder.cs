@@ -42,8 +42,24 @@ END";
         "Strategy:PositionUpdateIntervalMinutes",       // renamed TradeUpdateIntervalMinutes (new default: every 2 minutes)
         // Liquidity Sweep (CE): Setup A (double bottom), the fixed-target rules and the old EMA 21/50 settings were removed.
         "Strategy:ReversalSetupAEnabled", "Strategy:ReversalSetupCEnabled", "Strategy:ReversalDoubleBottomTolerancePoints",
-        "Strategy:ReversalMinBouncePoints", "Strategy:ReversalMinRiskReward", "Strategy:ReversalEmaFastPeriod", "Strategy:ReversalEmaSlowPeriod"
+        "Strategy:ReversalMinBouncePoints", "Strategy:ReversalMinRiskReward", "Strategy:ReversalEmaFastPeriod", "Strategy:ReversalEmaSlowPeriod",
+        // EMA entry rule changed: no EMA pullback and no time limit any more (previous-candle break instead).
+        "Strategy:EmaPullbackMaxWaitCandles", "EmaCross:PullbackMaxWaitCandles"
     };
+
+    /// <summary>
+    /// Default values that changed with the new EMA rules. A row still holding the OLD default and not edited since
+    /// <see cref="MigrationCutoff"/> is moved to the new one (a value you chose yourself is never touched).
+    /// </summary>
+    private static readonly (string Key, string OldValue, string NewValue)[] ValueMigrations =
+    {
+        ("Strategy:EmaTrailPeriod", "50", "21"),                        // EMA 21/50: trail on option EMA 21
+        ("EmaCross:EmaTrailPeriod", "21", "9"),                         // EMA 9/21: trail on option EMA 9
+        ("Strategy:EmaRequireBullishConfirmation", "true", "false"),     // confirmation = close beyond the signal candle's high / low only
+        ("EmaCross:RequireBullishConfirmation", "true", "false")
+    };
+
+    private static readonly DateTimeOffset MigrationCutoff = new(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
 
     /// <summary>Whole sections that no longer exist: all their rows are deleted at startup (the Bank Nifty pipeline was removed).</summary>
     private static readonly string[] ObsoleteSections = { "BankNifty" };
@@ -87,6 +103,18 @@ END";
         // Keep the text of existing rows in step with the code (group, description, restart flag, order); the VALUE is never touched.
         var rows = (await db.AppSettings.ToListAsync(ct)).ToDictionary(a => a.Section + ":" + a.Key, StringComparer.OrdinalIgnoreCase);
         var synced = 0;
+
+        foreach (var (key, oldValue, newValue) in ValueMigrations)
+        {
+            if (rows.TryGetValue(key, out var migrating) && migrating.UpdatedAt < MigrationCutoff
+                && string.Equals((migrating.Value ?? string.Empty).Trim(), oldValue, StringComparison.OrdinalIgnoreCase))
+            {
+                migrating.Value = newValue;
+                migrating.UpdatedAt = DateTimeOffset.UtcNow;
+                synced++;
+                logger.LogInformation("Settings: {Key} moved from the old default {Old} to {New}.", key, oldValue, newValue);
+            }
+        }
 
         var added = 0;
         var order = 0;

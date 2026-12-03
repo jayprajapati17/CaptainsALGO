@@ -1,0 +1,19 @@
+2026-12-02 11:38:51.922 IST  ℹ️ Bot starting up.
+2026-12-02 11:38:53.211 IST  ℹ️ EMA 9/21 strategies ready (A + B): warmed up on 2314 15-min candles. Only fresh crossovers trade; paper mode.
+2026-12-02 11:38:54.166 IST  ℹ️ Market open. Live tracking started.
+2026-12-02 11:41:42.216 IST  ℹ️ Bot starting up.
+2026-12-02 11:41:46.274 IST  ⚠️ Upstox access token expired/rejected (401). Please generate a new token and update it in appsettings.json (or your configured secret store) -- the bot will pick it up automatically without a restart.
+2026-12-02 11:43:44.601 IST  ℹ️ Bot starting up.
+2026-12-02 11:43:45.511 IST  ℹ️ EMA 9/21 strategies ready (A + B): warmed up on 2314 15-min candles. Only fresh crossovers trade; paper mode.
+2026-12-02 11:43:46.338 IST  ℹ️ Market open. Live tracking started.
+2026-12-02 12:15:04.994 IST  🔴 BUY PE · EMA 9/21 · 1h | Nifty 25,563.10 · 12:15 PM | 📌 25250 PE · Exp 15-Dec | Entry price  ₹144.70 | Lot          65  (₹9,406) | Index SL     Nifty ≥ 25,633.85 | Trailing SL  option EMA 21, not started | 💡 EMA 9 crossed below EMA 21 and the next candle was a bearish candle closing below the signal candle, so the crossover is confirmed. | 📝 Virtual trade · ADX 20.6
+2026-12-02 12:20:16.140 IST  📊 25250 PE · EMA 9/21 · 1h | 🟢 +₹270 (+2.9%) | LTP          ₹148.85 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 5m
+2026-12-02 12:25:17.576 IST  📊 25250 PE · EMA 9/21 · 1h | 🟢 +₹218 (+2.3%) | LTP          ₹148.05 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 10m
+2026-12-02 12:30:18.927 IST  📊 25250 PE · EMA 9/21 · 1h | 🟢 +₹283 (+3.0%) | LTP          ₹149.05 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 15m
+2026-12-02 12:35:20.484 IST  📊 25250 PE · EMA 9/21 · 1h | 🔴 -₹364 (-3.9%) | LTP          ₹139.10 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 20m
+2026-12-02 12:40:23.491 IST  📊 25250 PE · EMA 9/21 · 1h | 🔴 -₹826 (-8.8%) | LTP          ₹132.00 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 25m
+2026-12-02 12:45:05.535 IST  📍 PULLBACK CANDLE · EMA 9/21 · 15m | 🔴 Pulled back to EMA 9 · candle 12:30 PM | High   25,615.75 | Low    25,556.65 | Close  25,605.65 | 💡 Entry when a candle closes below 25,556.65. Initial stop-loss: high 25,615.75.
+2026-12-02 12:45:25.058 IST  📊 25250 PE · EMA 9/21 · 1h | 🔴 -₹920 (-9.8%) | LTP          ₹130.55 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 30m
+2026-12-02 12:50:25.689 IST  📊 25250 PE · EMA 9/21 · 1h | 🔴 -₹842 (-8.9%) | LTP          ₹131.75 | Entry        ₹144.70 | Index SL     Nifty ≥ 25,633.85 | Trailing SL  not started | Open since 12:15 PM · 35m
+2026-12-02 12:52:18.282 IST  🔴 EXIT · LOSS  -₹1,151 (-12.2%) | 25250 PE · EMA 9/21 · 1h | Entry  ₹144.70 | Exit   ₹127.00 | Held   37m  (12:15 PM → 12:52 PM) | 🛑 Why: Index stop-loss hit: Nifty 25,634.15 vs stop 25,633.85
+2026-12-02 13:00:03.982 IST  🚫 PULLBACK CANCELLED · EMA 9/21 · 15m | Bearish setup dropped: no breakout within 12 candles. | 💡 No trade.

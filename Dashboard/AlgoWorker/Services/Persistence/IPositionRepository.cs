@@ -50,6 +50,7 @@ public interface IPositionRepository
     /// </summary>
     /// <param name="underlying">Only rows of this underlying are touched ("NIFTY50" by default).</param>
     /// <param name="keepOpen">Strategies whose open rows are carried forward and must NOT be closed (they are restored instead).</param>
-    Task<int> CloseOrphanedOpenPositionsAsync(string reason, CancellationToken ct, string underlying = Underlyings.Nifty50, IReadOnlyCollection<StrategyType>? keepOpen = null);
+    /// <param name="keepWhen">Optional: an Open row for which this returns true is also kept open (it is restored, e.g. an intraday trade of today).</param>
+    Task<int> CloseOrphanedOpenPositionsAsync(string reason, CancellationToken ct, string underlying = Underlyings.Nifty50, IReadOnlyCollection<StrategyType>? keepOpen = null, Func<PositionEntity, bool>? keepWhen = null);
 
 }

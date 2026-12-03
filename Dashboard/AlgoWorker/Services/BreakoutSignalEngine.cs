@@ -1,50 +1,54 @@
+using AlgoWorker.Configuration;
 using AlgoWorker.Models;
+using Microsoft.Extensions.Options;
 
 namespace AlgoWorker.Services;
 
 /// <summary>
-/// Opening Range Breakout (ORB) strategy: the reference High/Low are
-/// TODAY's own first 5-min candle (09:15-09:20 IST) -- the very first candle
-/// of each trading day defines the range, and every candle after it is
-/// checked against that range's High/Low on CLOSE.
+/// Opening Range Breakout (ORB) entry rules, per the ORB specification. Fed with CLOSED 5-min Nifty candles.
 ///
-/// Re-entry: each side (UP / DOWN) can fire again after a candle has closed back inside the range
-/// and then closes outside it once more (see RE-ARM below). Late-start/restart catch-up is unchanged:
-/// a breakout already in progress at startup never trades.
+///   Opening range : the day's first 5-min candle (High / Low), fixed for the whole session.
+///   Breakout      : a candle closes above ORB High (CE) / below ORB Low (PE). Its close is stored.
+///   Direct entry  : the NEXT candle closes beyond the breakout candle's close -> entry.
+///   Pending       : the next candle breaks the breakout candle's High (Low) but fails the close test -> stay pending;
+///                   every following candle re-checks the close test until a candle closes back inside the range.
+///   Pullback      : otherwise (close test failed, breakout High / Low not broken) -> pullback mode. The reference is the
+///                   immediately previous completed candle (rolling, moves forward every candle). A candle that CLOSES
+///                   beyond that reference candle's High (Low) -> entry. A touch / intrabar break is not enough.
+///   Invalidation  : a candle closes inside the opening range -> the setup is cancelled; a fresh breakout is needed.
+///   Cutoff        : no new entry at / after BreakoutLastEntryTime (default 15:15).
 ///
-/// Day-boundary detection is automatic: whenever a candle's date differs from
-/// the last one seen, that candle becomes the new day's opening-range candle
-/// and all "already triggered today" flags reset. No external SetXxxLevels
-/// call is needed anymore.
+/// After a signal the machine is idle again; the position tracker ignores a signal while a trade is open or the daily cap
+/// is reached. A new candle close outside the range is a fresh breakout even when the index is already outside it.
+/// Day change is detected automatically: the first candle of a new date is that day's opening range.
 /// </summary>
 public sealed class BreakoutSignalEngine
 {
-    private readonly ILogger<BreakoutSignalEngine> _logger;
+    private enum Phase { Idle, AwaitConfirm, Pullback }
 
-    private decimal? _openingRangeHigh;
-    private decimal? _openingRangeLow;
-    private bool _upTriggeredToday;
-    private bool _downTriggeredToday;
+    private readonly ILogger<BreakoutSignalEngine> _logger;
+    private readonly StrategyOptions _options;
+
+    private decimal? _orbHigh;
+    private decimal? _orbLow;
     private DateOnly _currentDay;
 
-    /// <summary>
-    /// >>> NEW: set to true while today's already-elapsed 5-min candles are
-    /// being replayed at startup (see Worker.EnsureSeededForTodayAsync). While
-    /// true, the opening range is still captured correctly and trigger flags
-    /// still update, but BreakoutConfirmed is NOT raised for any breakout that
-    /// already happened earlier today -- instead it's stashed and can be
-    /// retrieved once, after seeding, via <see cref="ConsumeCatchUpSignal"/>.
-    /// This mirrors SignalEngine.IsSeeding/EvaluateCatchUpSignal for the EMA
-    /// strategy, so a mid-day bot restart behaves sensibly here too.
-    /// </summary>
-    public bool IsSeeding { get; set; }
+    private Phase _phase = Phase.Idle;
+    private bool _up;                    // direction of the running setup
+    private decimal _breakClose;
+    private decimal _breakHigh;
+    private decimal _breakLow;
+    private bool _pending;               // the edge case: breakout High / Low broken but the close test failed
+    private Candle? _reference;          // pullback: the previous completed candle
 
-    private BreakoutSignal? _catchUpSignal;
+    /// <summary>True while today's already-elapsed candles are replayed at startup: the setup state is kept, no signal is raised.</summary>
+    public bool IsSeeding { get; set; }
 
     public event Action<BreakoutSignal>? BreakoutConfirmed;
 
-    public BreakoutSignalEngine(ILogger<BreakoutSignalEngine> logger)
+    public BreakoutSignalEngine(IOptions<StrategyOptions> options, ILogger<BreakoutSignalEngine> logger)
     {
+        _options = options.Value;
         _logger = logger;
     }
 
@@ -55,76 +59,122 @@ public sealed class BreakoutSignalEngine
 
         if (_currentDay != candleDay)
         {
-            // First candle of a new trading day -- THIS candle IS the opening
-            // range. It can't be a breakout of its own range, so just capture
-            // it and reset the day's trigger flags.
+            // First candle of a new trading day: THIS candle is the opening range.
             _currentDay = candleDay;
-            _openingRangeHigh = candle.High;
-            _openingRangeLow = candle.Low;
-            _upTriggeredToday = false;
-            _downTriggeredToday = false;
-            _catchUpSignal = null;
-
-            _logger.LogInformation(
-                "Opening range captured for {Day} from first 5-min candle ({Time}): High={High}, Low={Low}",
+            _orbHigh = candle.High;
+            _orbLow = candle.Low;
+            ResetSetup();
+            _logger.LogInformation("Opening range captured for {Day} from the first 5-min candle ({Time}): High={High}, Low={Low}",
                 candleDay, candle.OpenTime, candle.High, candle.Low);
             return;
         }
 
-        if (_openingRangeHigh is null || _openingRangeLow is null)
+        if (_orbHigh is not { } high || _orbLow is not { } low) return;
+
+        var inside = candle.Close <= high && candle.Close >= low;
+        var closeUp = candle.Close > high;
+        var closeDown = candle.Close < low;
+
+        // 1) a setup that is already running
+        if (_phase == Phase.AwaitConfirm)
         {
-            _logger.LogDebug("Breakout check skipped -- opening range not captured yet for {Day}.", candleDay);
-            return;
+            if (inside)
+            {
+                _logger.LogInformation("ORB {Dir} setup cancelled: a candle closed inside the opening range.", Label(_up));
+                ResetSetup();
+            }
+            else if (_up ? closeDown : closeUp)
+            {
+                _logger.LogInformation("ORB {Dir} setup cancelled: price closed beyond the opposite side of the range.", Label(_up));
+                ResetSetup();
+            }
+            else if (_up ? candle.Close > _breakClose : candle.Close < _breakClose)
+            {
+                Raise(candle, "Direct", _up ? high : low);
+                ResetSetup();
+                return;
+            }
+            else if (_pending || (_up ? candle.High > _breakHigh : candle.Low < _breakLow))
+            {
+                if (!_pending) _logger.LogInformation("ORB {Dir}: the breakout candle's {Side} was broken but the close test failed -- setup stays pending.", Label(_up), _up ? "high" : "low");
+                _pending = true;   // conservative: no pullback mode from here, re-check the close test on every candle
+                return;
+            }
+            else
+            {
+                _phase = Phase.Pullback;
+                _reference = candle;
+                _logger.LogInformation("ORB {Dir}: direct confirmation failed -- pullback mode, waiting for a close beyond the previous candle's {Side} {Level}.",
+                    Label(_up), _up ? "high" : "low", _up ? candle.High : candle.Low);
+                return;
+            }
+        }
+        else if (_phase == Phase.Pullback && _reference is { } r)
+        {
+            if (inside)
+            {
+                _logger.LogInformation("ORB {Dir} pullback setup cancelled: a candle closed inside the opening range.", Label(_up));
+                ResetSetup();
+            }
+            else if (_up ? closeDown : closeUp)
+            {
+                _logger.LogInformation("ORB {Dir} pullback setup cancelled: price closed beyond the opposite side of the range.", Label(_up));
+                ResetSetup();
+            }
+            else if (_up ? candle.Close > r.High : candle.Close < r.Low)
+            {
+                Raise(candle, "Pullback", _up ? high : low);
+                ResetSetup();
+                return;
+            }
+            else
+            {
+                _reference = candle;   // rolling: always the immediately previous completed candle
+                return;
+            }
         }
 
-        // RE-ARM: a breakout side is "armed" again once a candle closes back inside the range
-        // (at/below High re-arms UP; at/above Low re-arms DOWN). So after a reversal / stop-loss,
-        // a NEW close outside the range is treated as a fresh breakout and can trade again.
-        // While price just stays outside the range without ever closing back inside, no repeat signal fires.
-        if (candle.Close <= _openingRangeHigh.Value) _upTriggeredToday = false;
-        if (candle.Close >= _openingRangeLow.Value) _downTriggeredToday = false;
-
-        if (!_upTriggeredToday && candle.Close > _openingRangeHigh.Value)
+        // 2) idle: a close outside the range is a (fresh) breakout candle
+        if (_phase == Phase.Idle && (closeUp || closeDown))
         {
-            _upTriggeredToday = true;
-            var signal = new BreakoutSignal(BreakoutDirection.Up, candle.OpenTime, candle.Close, _openingRangeHigh.Value);
-            RaiseOrStash(signal, "UP", _openingRangeHigh.Value);
-            return;
-        }
-
-        if (!_downTriggeredToday && candle.Close < _openingRangeLow.Value)
-        {
-            _downTriggeredToday = true;
-            var signal = new BreakoutSignal(BreakoutDirection.Down, candle.OpenTime, candle.Close, _openingRangeLow.Value);
-            RaiseOrStash(signal, "DOWN", _openingRangeLow.Value);
+            _phase = Phase.AwaitConfirm;
+            _up = closeUp;
+            _breakClose = candle.Close;
+            _breakHigh = candle.High;
+            _breakLow = candle.Low;
+            _pending = false;
+            _logger.LogInformation("ORB breakout candle {Dir} at {Time}: close {Close} vs ORB {Level}. The next candle must close {Rel} {Close}.",
+                Label(_up), candle.OpenTime, candle.Close, _up ? high : low, _up ? "above" : "below", candle.Close);
         }
     }
 
-    private void RaiseOrStash(BreakoutSignal signal, string label, decimal level)
+    private void Raise(Candle candle, string entryType, decimal level)
     {
         if (IsSeeding)
         {
-            _catchUpSignal = signal;
-            _logger.LogDebug("(seeding) Opening-range BREAKOUT {Label} at {Time}: close vs level {Level} -- not alerting yet, historical replay only.",
-                label, signal.ConfirmedAtCandleTime, level);
+            _logger.LogDebug("(seeding) ORB {Dir} {Type} entry at {Time} -- not traded, historical replay only.", Label(_up), entryType, candle.OpenTime);
             return;
         }
 
-        _logger.LogInformation("Opening-range BREAKOUT {Label} confirmed at {Time}: close {Close} vs level {Level}",
-            label, signal.ConfirmedAtCandleTime, signal.NiftySpotAtConfirmation, level);
+        var closeTime = candle.OpenTime.AddMinutes(5);
+        if (TimeOfDay.TryParse(_options.BreakoutLastEntryTime, out var cutoff) && TimeOfDay.Of(closeTime) >= cutoff)
+        {
+            _logger.LogInformation("ORB {Dir} {Type} entry condition met at {Time} but it is at/after the last entry time {Cutoff} -- no trade.",
+                Label(_up), entryType, TimeOfDay.Of(closeTime), _options.BreakoutLastEntryTime);
+            return;
+        }
+
+        var signal = new BreakoutSignal(_up ? BreakoutDirection.Up : BreakoutDirection.Down, candle.OpenTime, candle.Close, level, entryType);
+        _logger.LogInformation("ORB {Dir} {Type} entry confirmed at {Time}: close {Close}, ORB level {Level}.", Label(_up), entryType, candle.OpenTime, candle.Close, level);
         BreakoutConfirmed?.Invoke(signal);
     }
 
-    /// <summary>
-    /// >>> NEW: call once, right after replaying today's already-elapsed 5-min
-    /// candles at startup. Returns a signal if a breakout ALREADY happened
-    /// earlier today (and hasn't been alerted on yet), so a mid-day restart
-    /// doesn't silently miss it. Returns null if nothing triggered yet today.
-    /// </summary>
-    public BreakoutSignal? ConsumeCatchUpSignal()
+    private void ResetSetup()
     {
-        var signal = _catchUpSignal;
-        _catchUpSignal = null;
-        return signal;
+        _phase = Phase.Idle;
+        _pending = false;
+        _reference = null;
     }
+
+    private static string Label(bool up) => up ? "UP" : "DOWN";
 }

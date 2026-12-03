@@ -1,0 +1,13 @@
+2026-12-03 09:14:16.201 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-03 09:14:53.806 IST [INF] Program: Upstox access token generated and saved via the dashboard OAuth flow.
+2026-12-03 09:15:24.000 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-03 09:15:25.167 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-03 09:37:53.070 IST [INF] AlgoWorker.Startup.Settings: Settings: removed 2 obsolete row(s).
+2026-12-03 09:37:53.130 IST [INF] AlgoWorker.Startup.Settings: Settings: Strategy:EmaTrailPeriod moved from the old default 50 to 21.
+2026-12-03 09:37:53.131 IST [INF] AlgoWorker.Startup.Settings: Settings: EmaCross:EmaTrailPeriod moved from the old default 21 to 9.
+2026-12-03 09:37:53.131 IST [INF] AlgoWorker.Startup.Settings: Settings: Strategy:EmaRequireBullishConfirmation moved from the old default true to false.
+2026-12-03 09:37:53.131 IST [INF] AlgoWorker.Startup.Settings: Settings: EmaCross:RequireBullishConfirmation moved from the old default true to false.
+2026-12-03 09:37:53.248 IST [INF] AlgoWorker.Startup.Settings: Settings: seeded 7 new row(s), refreshed the text of 10 existing row(s).
+2026-12-03 09:37:53.740 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-03 09:37:56.323 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-03 09:37:57.256 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.

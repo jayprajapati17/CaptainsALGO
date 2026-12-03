@@ -189,13 +189,14 @@ public sealed class PositionRepository : IPositionRepository
         }
     }
 
-    public async Task<int> CloseOrphanedOpenPositionsAsync(string reason, CancellationToken ct, string underlying = Underlyings.Nifty50, IReadOnlyCollection<StrategyType>? keepOpen = null)
+    public async Task<int> CloseOrphanedOpenPositionsAsync(string reason, CancellationToken ct, string underlying = Underlyings.Nifty50, IReadOnlyCollection<StrategyType>? keepOpen = null, Func<PositionEntity, bool>? keepWhen = null)
     {
         try
         {
             await using var db = await _dbContextFactory.CreateDbContextAsync(ct);
             var keep = keepOpen?.ToArray() ?? Array.Empty<StrategyType>();
             var orphans = await db.Positions.Where(p => p.Status == PositionStatus.Open && p.Underlying == underlying && !keep.Contains(p.Strategy)).ToListAsync(ct);
+            if (keepWhen is not null) orphans = orphans.Where(p => !keepWhen(p)).ToList();
             if (orphans.Count == 0)
                 return 0;
 
