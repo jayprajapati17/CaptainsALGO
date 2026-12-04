@@ -1,0 +1,69 @@
+2026-12-04 09:24:56.646 IST [WRN] AlgoWorker.Services.HistoricalSeederService: Configured SeedLookbackTradingDays (20) implies a 40-day window, which exceeds Upstox's 1-month limit for 15-min candles. Clamping to 27 days.
+2026-12-04 09:24:56.661 IST [INF] AlgoWorker.Services.HistoricalSeederService: Seeding historical candles from "2026-11-06" to "2026-12-03"...
+2026-12-04 09:24:56.804 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-06T09:30:00.0000000+05:30": signal candle H 24582.05 L 24500.5 C 24573.35.
+2026-12-04 09:24:56.810 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-06T09:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.825 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-13T12:00:00.0000000+05:30": signal candle H 25159.0 L 25096.95 C 25097.1.
+2026-12-04 09:24:56.825 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-13T12:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 09:24:56.826 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-13T12:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.826 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-16T10:00:00.0000000+05:30": signal candle H 25328.15 L 25275.6 C 25302.0.
+2026-12-04 09:24:56.826 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-16T10:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 09:24:56.826 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-16T11:00:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.827 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-18T11:30:00.0000000+05:30": signal candle H 25281.9 L 25249.75 C 25258.5.
+2026-12-04 09:24:56.827 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-18T11:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.828 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-19T12:00:00.0000000+05:30": signal candle H 25373.65 L 25334.0 C 25356.1.
+2026-12-04 09:24:56.828 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-19T12:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 09:24:56.828 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-19T12:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.829 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-23T14:00:00.0000000+05:30": signal candle H 25472.85 L 25401.2 C 25414.35.
+2026-12-04 09:24:56.829 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-23T14:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 09:24:56.829 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-23T14:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.829 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-25T09:45:00.0000000+05:30": signal candle H 25794.3 L 25718.2 C 25773.1.
+2026-12-04 09:24:56.829 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-25T09:45:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 09:24:56.829 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-25T10:15:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.831 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-27T12:00:00.0000000+05:30": signal candle H 25743.2 L 25701.4 C 25721.0.
+2026-12-04 09:24:56.831 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-27T12:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 09:24:56.831 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-27T12:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.831 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-30T11:00:00.0000000+05:30": signal candle H 25859.4 L 25828.95 C 25859.05.
+2026-12-04 09:24:56.832 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-30T11:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 09:24:56.832 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-30T12:00:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.833 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-12-02T09:30:00.0000000+05:30": signal candle H 25684.85 L 25645.95 C 25658.55.
+2026-12-04 09:24:56.833 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-12-02T09:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 09:24:56.834 IST [INF] AlgoWorker.Services.HistoricalSeederService: Seeding complete -- 456 candles replayed through the indicator pipeline (455 historical + 1 today).
+2026-12-04 11:02:39.450 IST [WRN] AlgoWorker.Services.HistoricalSeederService: Configured SeedLookbackTradingDays (20) implies a 40-day window, which exceeds Upstox's 1-month limit for 15-min candles. Clamping to 27 days.
+2026-12-04 11:02:39.456 IST [INF] AlgoWorker.Services.HistoricalSeederService: Seeding historical candles from "2026-11-06" to "2026-12-03"...
+2026-12-04 11:02:39.608 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-06T09:30:00.0000000+05:30": signal candle H 24582.05 L 24500.5 C 24573.35.
+2026-12-04 11:02:39.612 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-06T09:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.621 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-13T12:00:00.0000000+05:30": signal candle H 25159.0 L 25096.95 C 25097.1.
+2026-12-04 11:02:39.622 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-13T12:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 11:02:39.622 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-13T12:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.623 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-16T10:00:00.0000000+05:30": signal candle H 25328.15 L 25275.6 C 25302.0.
+2026-12-04 11:02:39.623 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-16T10:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 11:02:39.623 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-16T11:00:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.624 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-18T11:30:00.0000000+05:30": signal candle H 25281.9 L 25249.75 C 25258.5.
+2026-12-04 11:02:39.624 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-18T11:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.624 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-19T12:00:00.0000000+05:30": signal candle H 25373.65 L 25334.0 C 25356.1.
+2026-12-04 11:02:39.624 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-19T12:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 11:02:39.624 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-19T12:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.625 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-23T14:00:00.0000000+05:30": signal candle H 25472.85 L 25401.2 C 25414.35.
+2026-12-04 11:02:39.625 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-23T14:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 11:02:39.625 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-23T14:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.625 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-25T09:45:00.0000000+05:30": signal candle H 25794.3 L 25718.2 C 25773.1.
+2026-12-04 11:02:39.625 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-25T09:45:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 11:02:39.625 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-25T10:15:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.626 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-11-27T12:00:00.0000000+05:30": signal candle H 25743.2 L 25701.4 C 25721.0.
+2026-12-04 11:02:39.626 IST [INF] AlgoWorker.Services.SignalEngine: "DeathCross" crossover of "2026-11-27T12:00:00.0000000+05:30": waiting for the previous candle's low to break (the next candle did not close below the signal candle's low).
+2026-12-04 11:02:39.627 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-11-27T12:30:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.627 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-11-30T11:00:00.0000000+05:30": signal candle H 25859.4 L 25828.95 C 25859.05.
+2026-12-04 11:02:39.627 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-11-30T11:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 11:02:39.627 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "GoldenCross" confirmed at "2026-11-30T12:00:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.628 IST [INF] AlgoWorker.Services.SignalEngine: New "DeathCross" crossover at "2026-12-02T09:30:00.0000000+05:30": signal candle H 25684.85 L 25645.95 C 25658.55.
+2026-12-04 11:02:39.628 IST [DBG] AlgoWorker.Services.SignalEngine: (seeding) "DeathCross" confirmed at "2026-12-02T09:45:00.0000000+05:30" -- not alerting, historical replay only.
+2026-12-04 11:02:39.629 IST [INF] AlgoWorker.Services.HistoricalSeederService: Seeding complete -- 463 candles replayed through the indicator pipeline (455 historical + 8 today).
+2026-12-04 11:15:00.058 IST [INF] AlgoWorker.Services.SignalEngine: New "GoldenCross" crossover at "2026-12-04T11:00:00.0000000+05:30": signal candle H 25800.5 L 25739.95 C 25788.4.
+2026-12-04 11:30:00.053 IST [INF] AlgoWorker.Services.SignalEngine: "GoldenCross" crossover of "2026-12-04T11:00:00.0000000+05:30": waiting for the previous candle's high to break (the next candle did not close above the signal candle's high).
+2026-12-04 11:31:25.359 IST [INF] AlgoWorker.Services.SignalEngine: CONFIRMED "GoldenCross" ("High" confidence) at "2026-12-04T11:15:00.0000000+05:30", spot 25792.1; initial SL = previous candle low 25772.25.
+2026-12-04 11:31:25.718 IST [INF] AlgoWorker.Services.VirtualPositionTracker: EMA trail: NSE_FO|42752 warmed up on 454 15-min candle(s), EMA 155.50.
+2026-12-04 11:31:27.006 IST [INF] AlgoWorker.Services.VirtualPositionTracker: Virtual "GoldenCross" position opened ["CurrentWeekItm"]: NIFTY 25750 CE 08 DEC 26 @ 196.75
+2026-12-04 11:31:27.166 IST [INF] AlgoWorker.Services.VirtualPositionTracker: EMA trail: NSE_FO|52802 warmed up on 407 15-min candle(s), EMA 248.25.
+2026-12-04 11:31:27.613 IST [INF] AlgoWorker.Services.VirtualPositionTracker: Virtual "GoldenCross" position opened ["NextWeekAtm"]: NIFTY 25800 CE 15 DEC 26 @ 300.85
+2026-12-04 11:36:39.935 IST [INF] AlgoWorker.Services.VirtualPositionTracker: Virtual "GoldenCross" position closed ["CurrentWeekItm"]. Reason: Initial stop-loss hit: Nifty 25,772.05 reached the signal candle's low (25,772.25). P&L: -825.50 (-6.5%)
+2026-12-04 11:36:40.479 IST [INF] AlgoWorker.Services.VirtualPositionTracker: Virtual "GoldenCross" position closed ["NextWeekAtm"]. Reason: Initial stop-loss hit: Nifty 25,771.90 reached the signal candle's low (25,772.25). P&L: -965.25 (-4.9%)

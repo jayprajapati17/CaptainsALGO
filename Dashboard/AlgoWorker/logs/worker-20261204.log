@@ -1,0 +1,31 @@
+2026-12-04 09:22:50.919 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-04 09:22:56.589 IST [WRN] AlgoWorker.Worker: Waiting for a fresh Upstox access token to be configured...
+2026-12-04 09:23:48.142 IST [INF] Program: Upstox access token generated and saved via the dashboard OAuth flow.
+2026-12-04 09:24:57.157 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-04 09:24:57.751 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-04 10:24:17.047 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-04 10:24:22.468 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:24:32.727 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:24:53.024 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:25:33.271 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:26:33.497 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:27:33.730 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:28:33.957 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:29:34.179 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:30:34.403 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:31:34.626 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:32:34.865 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:33:35.094 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:34:35.319 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:35:35.557 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:36:35.781 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:37:35.986 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:38:36.212 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:39:36.426 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:40:36.653 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:41:36.913 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-04 10:42:37.098 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-04 11:01:58.721 IST [INF] Program: Settings reloaded from the AppSettings table (triggered by the Dashboard).
+2026-12-04 11:02:36.897 IST [INF] AlgoWorker.Worker: Nifty EMA Alert Bot starting up...
+2026-12-04 11:02:40.019 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-04 11:02:41.101 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
