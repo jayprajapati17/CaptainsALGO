@@ -522,3 +522,21 @@ System.Net.Http.HttpRequestException: No such host is known. (api.upstox.com:443
 2026-12-04 12:00:03.905 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
 2026-12-04 12:15:05.090 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
 2026-12-04 12:30:04.076 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-04 15:26:10.590 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-03", High=25820.0, Low=25480.75, Close=25648.5
+2026-12-04 15:26:10.674 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 430 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-07" to "2026-12-03")
+2026-12-04 15:26:10.760 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-11" to "2026-11-06")
+2026-12-04 15:26:10.856 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-14" to "2026-10-10")
+2026-12-04 15:26:10.942 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-18" to "2026-09-13")
+2026-12-04 15:26:11.008 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2094 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-04 15:26:11.022 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-04 15:26:11.027 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-22" to "2026-08-17")
+2026-12-04 15:26:11.066 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 25 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-04 15:26:11.111 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":3433.4,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25741.5,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3665.15,"volume":0,"oi":325.0,"close_price":3665.15,"bid_price":3664.45,"bid_qty":65,"ask_price":3729.9,"ask_qty":65,"prev_oi":260.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.55,"volume":1380535,"oi":1115855.0,"close_price":0.65,"bid_price":0.55,"bid_qty":113100,"ask_price":0.6,"ask_qty":73255,"prev_oi":1156025.0},"option_greeks":{"vega":0.1175,"theta":-0.7...
+2026-12-04 15:30:03.401 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 25 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-04 15:32:06.617 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-03", High=25820.0, Low=25480.75, Close=25648.5
+2026-12-04 15:34:09.337 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-03", High=25820.0, Low=25480.75, Close=25648.5
+2026-12-04 15:35:09.626 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 75 5-min intraday candles.
+2026-12-04 15:35:36.971 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-03", High=25820.0, Low=25480.75, Close=25648.5
+2026-12-04 15:35:37.345 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 75 5-min intraday candles.
+2026-12-04 15:38:26.014 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-03", High=25820.0, Low=25480.75, Close=25648.5
+2026-12-04 15:38:26.263 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 75 5-min intraday candles.

@@ -6,7 +6,7 @@
 /// trading day. Sent as an end-of-day (~15:30) Telegram alert.
 ///
 /// NOTE: the single source of truth for COMPUTING these levels is
-/// CprAnalysisService.Compute() (it reads thresholds from StrategyOptions /
+/// CprAnalysisService.Compute() (it reads thresholds from GlobalOptions /
 /// appsettings.json). This record intentionally has NO factory method of its
 /// own anymore -- an earlier draft had a FromPreviousDayOhlc(...) method here
 /// with its own HARDCODED thresholds (0.4 / 0.8) that silently diverged from

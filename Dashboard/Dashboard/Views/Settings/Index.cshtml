@@ -16,7 +16,7 @@
     bool InParamList(SettingItem i) =>
         SettingsUi.TabOf(i) == SettingsUi.TabStrategies && !SettingsUi.IsTrailing(i) && !toggleKeys.Contains(SettingsUi.Key(i));
 
-    var niftyTrail = items.Where(x => x.Item.Section == "Strategy" && SettingsUi.IsTrailing(x.Item)).Select(x => x.Item).ToList();
+    var niftyTrail = items.Where(x => SettingsUi.IsTrailing(x.Item)).Select(x => x.Item).ToList();
 }
 
 <header class="ct-head">
@@ -79,6 +79,13 @@
         @* ===================== STRATEGIES ===================== *@
         <div data-st-panel="Strategies" @(activeTab == "Strategies" ? "" : "hidden") class="st-panel">
 
+            @if (SettingsUi.Cards.Any(c => c.ToggleKey is not null && !byKey.ContainsKey(c.ToggleKey)))
+            {
+                <div class="ct-notice" style="margin-bottom:12px">
+                    The strategy settings are not in the database yet. Start the new AlgoWorker once (it moves your old values into the new
+                    sections), then reload this page &mdash; the on/off switches and numbers appear after that.
+                </div>
+            }
             <div>
                 <div class="st-kicker">Strategies &middot; on/off switch and the key numbers of each</div>
                 <div class="st-cards" id="stCards">
@@ -114,7 +121,7 @@
             <div class="st-split">
                 <div class="st-col-main">
                     <div class="ct-card st-set-card">
-                        <div class="ct-set-head">Trailing stop-loss <span class="st-sub">common rule &middot; every strategy</span></div>
+                        <div class="ct-set-head">SUDARSHAN trailing stop-loss <span class="st-sub">premium step-trailing rule &middot; SUDARSHAN only</span></div>
                         @{
                             var trailGroups = new (string Title, string Help, string[] Keys)[]
                             {
@@ -129,9 +136,15 @@
                             var trailRows = niftyTrail.Where(x => tg.Keys.Contains(x.Key)).ToList();
                             if (trailRows.Count == 0) { continue; }
                             <div class="st-trail-group"><b>@tg.Title</b><span>@tg.Help</span></div>
-                            @foreach (var tp in SettingsUi.Pair(trailRows)) { <partial name="_PairRow" model="tp" /> }
+                            @foreach (var tp in SettingsUi.Pair(trailRows))
+                            {
+                                <partial name="_PairRow" model="tp" />
+                            }
                         }
-                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key))))) { <partial name="_PairRow" model="tp" /> }
+                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key)))))
+                        {
+                            <partial name="_PairRow" model="tp" />
+                        }
                     </div>
                 </div>
 
@@ -158,30 +171,19 @@
             </div>
 
             <div>
-                <div class="st-kicker">All strategy parameters</div>
+                <div class="st-kicker">Each strategy's own settings</div>
                 <div class="st-details-list">
-                    @{
-                        var paramGroups = Model.Sections.Where(sx => sx.Name == "Strategy")
-                            .SelectMany(sx => sx.Groups.Select(g => (Section: sx.Name, Group: g)))
-                            .GroupBy(x => x.Group.Name)
-                            .ToList();
-                    }
-                    @foreach (var grp in Model.Sections.Where(sx => sx.Name == "EmaCross").SelectMany(sx => sx.Groups).GroupBy(g => "EMA 9/21 (A &amp; B) &middot; " + g.Name))
+                    @foreach (var (sectionName, strategyName, _) in SettingsUi.StrategySections)
                     {
-                        <details class="ct-card st-details">
-                            <summary><span>@Html.Raw(grp.Key)</span><span class="st-sub">@grp.Sum(g => g.Items.Count) settings</span></summary>
-                            @foreach (var item in grp.SelectMany(g => g.Items).Where(i => !toggleKeys.Contains(SettingsUi.Key(i)))) { <partial name="_Row" model="item" /> }
-                        </details>
-                    }
-                    @foreach (var grp in paramGroups)
-                    {
-                        var niftyRows = grp.Where(x => x.Section == "Strategy").SelectMany(x => x.Group.Items).Where(InParamList);
-                        var pairs = SettingsUi.Pair(niftyRows);
-                        if (pairs.Count == 0) continue;
-                        var hasError = pairs.Any(p => p.Nifty.Error is not null);
+                        var rows = items.Where(x => x.Item.Section == sectionName).Select(x => x.Item).Where(InParamList).ToList();
+                        if (rows.Count == 0) continue;
+                        var hasError = rows.Any(r => r.Error is not null);
                         <details class="ct-card st-details" @(hasError ? "open" : "")>
-                            <summary><span>@grp.Key</span><span class="st-sub">@pairs.Count settings</span></summary>
-                            @foreach (var p in pairs) { <partial name="_PairRow" model="p" /> }
+                            <summary><span>@strategyName</span><span class="st-sub">@rows.Count settings</span></summary>
+                            @foreach (var item in rows)
+                            {
+                                <partial name="_Row" model="item" />
+                            }
                         </details>
                     }
                 </div>
@@ -193,7 +195,10 @@
             <div class="st-col-main">
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">Telegram alerts</div>
-                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram")) { <partial name="_Row" model="x.Item" /> }
+                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram"))
+                    {
+                        <partial name="_Row" model="x.Item" />
+                    }
                 </div>
             </div>
             <div class="st-col-side">
@@ -210,7 +215,7 @@
 
         @* ===================== UPSTOX (read-only) ===================== *@
         <div data-st-panel="Upstox" @(activeTab == "Upstox" ? "" : "hidden") class="st-panel">
-            <div class="ct-notice">Upstox settings are read-only here. Only Telegram, Strategy and EMA 9/21 settings can be changed from the dashboard.</div>
+            <div class="ct-notice">Upstox settings are read-only here. Telegram, Global and the five strategies' settings can be changed from the dashboard.</div>
             <div class="st-split">
                 <div class="st-col-side st-col-first">
                     <div class="ct-card st-box" id="stTokenCard"
@@ -224,21 +229,30 @@
                 <div class="st-col-main">
                     <div class="ct-card st-set-card">
                         <div class="ct-set-head">Connection</div>
-                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox")) { <partial name="_Row" model="x.Item" /> }
+                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox"))
+                        {
+                            <partial name="_Row" model="x.Item" />
+                        }
                     </div>
                 </div>
             </div>
         </div>
 
-        @* ===================== SESSION & TIMING ===================== *@
-        <div data-st-panel="Session" @(activeTab == "Session" ? "" : "hidden") class="st-panel st-grid2">
-            @{
-                var niftySession = items.Where(x => x.Item.Section == "Strategy" && SettingsUi.IsSession(x.Item)).Select(x => x.Item);
+        @* ===================== GLOBAL ===================== *@
+        <div data-st-panel="Global" @(activeTab == "Global" ? "" : "hidden") class="st-panel">
+            <div class="ct-notice">These settings are shared by <b>all five strategies</b> (lot size, market session, update interval, CPR / PCR). A strategy never keeps its own copy.</div>
+            @foreach (var sectionName in new[] { "Global", "Pcr" })
+            {
+                var rows = items.Where(x => x.Item.Section == sectionName).ToList();
+                if (rows.Count == 0) continue;
+                <div class="ct-card st-set-card">
+                    <div class="ct-set-head">@(sectionName == "Global" ? "Global settings" : "PCR (put-call ratio)")</div>
+                    @foreach (var x in rows)
+                    {
+                        <partial name="_Row" model="x.Item" />
+                    }
+                </div>
             }
-            <div class="ct-card st-set-card" style="grid-column:1/-1">
-                <div class="ct-set-head">Session &amp; timing</div>
-                @foreach (var p in SettingsUi.Pair(niftySession)) { <partial name="_PairRow" model="p" /> }
-            </div>
         </div>
 
         @* ===================== REVIEW ===================== *@

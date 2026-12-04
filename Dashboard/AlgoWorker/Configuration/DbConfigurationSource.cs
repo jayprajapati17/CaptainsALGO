@@ -8,7 +8,7 @@ namespace AlgoWorker.Configuration;
 /// Configuration layer backed by the `AppSettings` table. Added AFTER appsettings.json /
 /// environment variables / user-secrets in Program.cs, so any value saved from the Dashboard's
 /// Settings page overrides the file. Each row becomes a "Section:Key" entry, so the existing
-/// Configure&lt;UpstoxOptions&gt;/&lt;TelegramOptions&gt;/&lt;StrategyOptions&gt; bindings keep working unchanged.
+/// Configure&lt;UpstoxOptions&gt;/&lt;TelegramOptions&gt;/&lt;GlobalOptions&gt; bindings keep working unchanged.
 /// </summary>
 public sealed class DbConfigurationSource : IConfigurationSource
 {

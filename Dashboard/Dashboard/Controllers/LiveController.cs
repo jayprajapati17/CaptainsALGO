@@ -94,8 +94,8 @@ public sealed class LiveController : Controller
         }
     }
 
-    /// <summary>A numeric Strategy:* value from the AppSettings table (falls back to the given default).</summary>
-    private async Task<double> LoadStrategyNumberAsync(string key, double fallback, CancellationToken ct, string section = "Strategy")
+    /// <summary>A numeric Sudarshan:* value (the premium trailing rule) from the AppSettings table (falls back to the given default).</summary>
+    private async Task<double> LoadStrategyNumberAsync(string key, double fallback, CancellationToken ct, string section = "Sudarshan")
     {
         try
         {
@@ -108,7 +108,7 @@ public sealed class LiveController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogDebug(ex, "Could not read Strategy:{Key} from AppSettings; using {Fallback}.", key, fallback);
+            _logger.LogDebug(ex, "Could not read {Key} from AppSettings; using {Fallback}.", key, fallback);
         }
         return fallback;
     }

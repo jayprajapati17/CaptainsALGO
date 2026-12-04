@@ -12,20 +12,23 @@ public sealed class OptionInstrumentResolver
 {
     private readonly UpstoxRestClient _restClient;
     private readonly ExpiryProvider _expiries;
-    private readonly StrategyOptions _strategy;
+    private readonly GlobalOptions _global;
+    private readonly DhruvaOptions _dhruva;
     private readonly UpstoxOptions _upstox;
     private readonly ILogger<OptionInstrumentResolver> _logger;
 
     public OptionInstrumentResolver(
         UpstoxRestClient restClient,
         ExpiryProvider expiries,
-        IOptions<StrategyOptions> strategy,
+        IOptions<GlobalOptions> global,
+        IOptions<DhruvaOptions> dhruva,
         IOptions<UpstoxOptions> upstox,
         ILogger<OptionInstrumentResolver> logger)
     {
         _restClient = restClient;
         _expiries = expiries;
-        _strategy = strategy.Value;
+        _global = global.Value;
+        _dhruva = dhruva.Value;
         _upstox = upstox.Value;
         _logger = logger;
     }
@@ -34,13 +37,13 @@ public sealed class OptionInstrumentResolver
     // Per the user's request, every signal now needs TWO legs:
     //   1) Current-week expiry, ITM strike (ItmStrikeDepth strikes deep)
     //   2) Next-week expiry, ATM strike
-    // Both are resolved and returned; the caller (VirtualPositionTracker)
+    // Both are resolved and returned; the caller (DhruvaTracker)
     // opens a separate tracked position for each one that resolves successfully.
-    public Task<List<ResolvedLeg>> ResolveAllLegsAsync(TradeSignal signal, CancellationToken ct) =>
-        ResolveAllLegsAsync(signal, _upstox.NiftyInstrumentKey, _strategy.StrikeStepPoints, _strategy.ItmStrikeDepth, ct);
+    public Task<List<ResolvedLeg>> ResolveAllLegsAsync(DhruvaSignal signal, CancellationToken ct) =>
+        ResolveAllLegsAsync(signal, _upstox.NiftyInstrumentKey, _global.StrikeStepPoints, _dhruva.ItmStrikeDepth, ct);
 
     /// <summary>Same two legs for ANY index (underlying key, strike spacing and ITM depth come from that index's settings).</summary>
-    public async Task<List<ResolvedLeg>> ResolveAllLegsAsync(TradeSignal signal, string underlyingKey, int strikeStep, int itmDepth, CancellationToken ct)
+    public async Task<List<ResolvedLeg>> ResolveAllLegsAsync(DhruvaSignal signal, string underlyingKey, int strikeStep, int itmDepth, CancellationToken ct)
     {
         var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
         var optionType = signal.Direction == SignalDirection.GoldenCross ? OptionType.Call : OptionType.Put;
@@ -89,7 +92,7 @@ public sealed class OptionInstrumentResolver
     // just one current-expiry ATM contract, no ITM leg.
     public Task<OptionInstrument?> ResolveCurrentWeekAtmAsync(
         decimal spot, OptionType optionType, DateOnly today, CancellationToken ct) =>
-        ResolveCurrentAtmAsync(_upstox.NiftyInstrumentKey, spot, optionType, _strategy.StrikeStepPoints, today, ct);
+        ResolveCurrentAtmAsync(_upstox.NiftyInstrumentKey, spot, optionType, _global.StrikeStepPoints, today, ct);
 
     /// <summary>
     /// Current-expiry ATM contract for ANY index (Nifty): the nearest listed expiry on/after today

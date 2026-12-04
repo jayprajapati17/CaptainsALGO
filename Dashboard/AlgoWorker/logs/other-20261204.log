@@ -1,0 +1,67 @@
+2026-12-04 15:26:08.805 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.<>c__DisplayClass2_0.<Instances>b__0(ValueTuple`2 a) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at System.Linq.Enumerable.SelectArrayIterator`2.Fill(ReadOnlySpan`1 source, Span`1 destination, Func`2 func)
+   at System.Linq.Enumerable.SelectArrayIterator`2.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AlgoWorker.Configuration.OptionSections.Instances(IServiceProvider sp) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 28
+2026-12-04 15:32:00.038 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.<>c__DisplayClass2_0.<Instances>b__0(ValueTuple`2 a) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at System.Linq.Enumerable.SelectArrayIterator`2.Fill(ReadOnlySpan`1 source, Span`1 destination, Func`2 func)
+   at System.Linq.Enumerable.SelectArrayIterator`2.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AlgoWorker.Configuration.OptionSections.Instances(IServiceProvider sp) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 28
+2026-12-04 15:34:08.299 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.<>c__DisplayClass2_0.<Instances>b__0(ValueTuple`2 a) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at System.Linq.Enumerable.SelectArrayIterator`2.Fill(ReadOnlySpan`1 source, Span`1 destination, Func`2 func)
+   at System.Linq.Enumerable.SelectArrayIterator`2.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AlgoWorker.Configuration.OptionSections.Instances(IServiceProvider sp) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 28
+2026-12-04 15:35:35.901 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.<>c__DisplayClass2_0.<Instances>b__0(ValueTuple`2 a) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at System.Linq.Enumerable.SelectArrayIterator`2.Fill(ReadOnlySpan`1 source, Span`1 destination, Func`2 func)
+   at System.Linq.Enumerable.SelectArrayIterator`2.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AlgoWorker.Configuration.OptionSections.Instances(IServiceProvider sp) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 28
+2026-12-04 15:38:23.709 IST [WRN] : Settings: could not create/seed the AppSettings table -- continuing with appsettings.json values.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.<>c__DisplayClass2_0.<Instances>b__0(ValueTuple`2 a) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at System.Linq.Enumerable.SelectArrayIterator`2.Fill(ReadOnlySpan`1 source, Span`1 destination, Func`2 func)
+   at System.Linq.Enumerable.SelectArrayIterator`2.ToList()
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at AlgoWorker.Configuration.OptionSections.Instances(IServiceProvider sp) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 36
+   at AlgoWorker.Startup.StartupTasks.SeedSettingsAsync(WebApplication app, DbConfigurationSource dbConfigSource) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 28
+2026-12-04 15:50:26.625 IST [ERR] Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware: An unhandled exception has occurred while executing the request.
+Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'object' does not contain a definition for 'Value'
+   at CallSite.Target(Closure, CallSite, Object)
+   at AlgoWorker.Configuration.OptionSections.Live(IServiceProvider sp, Type type) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 46
+   at AlgoWorker.Configuration.OptionSections.Rebind(IServiceProvider sp, IConfiguration config) in C:\CaptainsALGO\Dashboard\AlgoWorker\Configuration\OptionSections.cs:line 42
+   at AlgoWorker.Startup.StartupTasks.RebindOptions(IServiceProvider sp, IConfiguration config) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\StartupTasks.cs:line 91
+   at AlgoWorker.Startup.EndpointMapping.<>c__DisplayClass4_0.<MapSettingsEndpoints>b__0(IServiceProvider sp, IConfiguration config, ILogger`1 logger) in C:\CaptainsALGO\Dashboard\AlgoWorker\Startup\EndpointMapping.cs:line 157
+   at lambda_method74(Closure, Object, HttpContext)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.Invoke(HttpContext httpContext)
+   at Microsoft.AspNetCore.Cors.Infrastructure.CorsMiddleware.Invoke(HttpContext context, ICorsPolicyProvider corsPolicyProvider)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)

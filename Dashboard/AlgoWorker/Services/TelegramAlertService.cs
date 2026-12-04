@@ -290,20 +290,9 @@ public sealed class TelegramAlertService
             $"<b>Action:</b> none needed.", ct);
 
     // ------------------------------------------------------------------
-    // EMA 21/50 strategy
-    // (Same message for Current-Week and Next-Week legs; the leg parameter is
-    //  kept so existing callers don't break, only its instrument is used.)
+    // DHRUVA (EMA 21/50) -- the entry / update alerts of the EMA strategies share SendEmaTrail*Async below
     // ------------------------------------------------------------------
-    private const string EmaTitle = "EMA 21/50";
-
-    public Task SendEntryAlertAsync(TradeSignal signal, ResolvedLeg leg, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct, string indexName = "Nifty")
-    {
-        var golden = signal.Direction == SignalDirection.GoldenCross;
-        var catchUp = signal.IsCatchUp ? $" (crossed earlier, at {DateTimeFull(signal.ConfirmedAtCandleTime)})" : string.Empty;
-        var why = (golden ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50") + $", {signal.Confidence} confidence{catchUp}.";
-        return SendEntryAsync(EmaTitle, golden, indexName, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, leg.Instrument, entryPremium, lotSize,
-            new[] { ("Stop-loss", Rs(initialStopLoss)) }, why, $"<i>📝 Virtual trade · ADX {Num(signal.AdxAtConfirmation, "N1")}</i>", ct);
-    }
+    private const string EmaTitle = "DHRUVA · EMA 21/50";
 
     /// <summary>EMA-trail rules: entry alert showing the Nifty-level initial stop-loss and the option-EMA trailing plan.</summary>
     public Task SendEmaTrailEntryAlertAsync(string strategyTitle, bool bullish, OptionInstrument instrument, decimal spot, DateTimeOffset when, decimal entryPremium,
@@ -315,7 +304,7 @@ public sealed class TelegramAlertService
                 ("Trailing exit", $"option closes below its EMA {trailPeriod}")
             }, why, footer, ct);
 
-    public Task SendEmaTrailUpdateAsync(string strategyTitle, VirtualPosition position, string indexName = "Nifty", CancellationToken ct = default) =>
+    public Task SendEmaTrailUpdateAsync(string strategyTitle, DhruvaPosition position, string indexName = "Nifty", CancellationToken ct = default) =>
         SendTradeUpdateAsync(strategyTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
             position.OpenedAt,
             new[]
@@ -324,11 +313,7 @@ public sealed class TelegramAlertService
                 ("Trailing exit", position.TrailingActive ? $"option closes below its EMA {Rs(position.CurrentStopLossPremium)}" : "first option candle pending")
             }, ct, indexName);
 
-    public Task SendPositionUpdateAsync(VirtualPosition position, CancellationToken ct, string indexName = "Nifty") =>
-        SendTradeUpdateAsync(EmaTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
-            position.OpenedAt, new[] { ("Stop-loss", Rs(position.CurrentStopLossPremium) + (position.TrailingActive ? "  ▲ trailing" : "")) }, ct, indexName);
-
-    public Task SendExitAlertAsync(VirtualPosition position, string reason, CancellationToken ct, string indexName = "Nifty") =>
+    public Task SendExitAlertAsync(DhruvaPosition position, string reason, CancellationToken ct, string indexName = "Nifty") =>
         SendTradeExitAsync(EmaTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
             position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct, indexName);
 
@@ -345,9 +330,9 @@ public sealed class TelegramAlertService
     // ------------------------------------------------------------------
     // Opening Range Breakout (ORB) strategy
     // ------------------------------------------------------------------
-    private const string OrbTitle = "ORB";
+    private const string OrbTitle = "VAJRA · ORB";
 
-    public Task SendBreakoutEntryAlertAsync(BreakoutSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct)
+    public Task SendBreakoutEntryAlertAsync(VajraSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct)
     {
         var up = signal.Direction == BreakoutDirection.Up;
         return SendEntryAsync(OrbTitle, up, "Nifty", signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
@@ -357,20 +342,20 @@ public sealed class TelegramAlertService
             "<i>Intraday only · 📝 Virtual trade</i>", ct);
     }
 
-    public Task SendBreakoutPositionUpdateAsync(BreakoutPosition position, CancellationToken ct) =>
+    public Task SendBreakoutPositionUpdateAsync(VajraPosition position, CancellationToken ct) =>
         SendTradeUpdateAsync(OrbTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
             position.OpenedAt, new[] { ("Stop-loss", Rs(position.CurrentStopLossPremium) + (position.TrailingActive ? "  ▲ trailing" : "")) }, ct);
 
-    public Task SendBreakoutExitAlertAsync(BreakoutPosition position, string reason, CancellationToken ct) =>
+    public Task SendBreakoutExitAlertAsync(VajraPosition position, string reason, CancellationToken ct) =>
         SendTradeExitAsync(OrbTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
             position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct);
 
     // ------------------------------------------------------------------
     // Liquidity Sweep (CE) strategy (levels are Nifty SPOT levels)
     // ------------------------------------------------------------------
-    private const string SweepTitle = "Liquidity sweep (CE)";
+    private const string SweepTitle = "SUDARSHAN · Liquidity sweep CE";
 
-    public Task SendReversalEntryAlertAsync(ReversalSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, CancellationToken ct, string indexName = "Nifty")
+    public Task SendReversalEntryAlertAsync(SudarshanSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, CancellationToken ct, string indexName = "Nifty")
     {
         var plan = signal.HoldWithTrailing
             ? "EMA 9 is above EMA 21: hold with the trailing stop-loss, no fixed target."
@@ -383,10 +368,10 @@ public sealed class TelegramAlertService
             }, "Price swept the previous red candle's low and closed back above it. " + plan, "<i>Intraday only · 📝 Virtual trade</i>", ct);
     }
 
-    public Task SendReversalNoteAsync(ReversalPosition p, string html, CancellationToken ct, string indexName = "Nifty") =>
+    public Task SendReversalNoteAsync(SudarshanPosition p, string html, CancellationToken ct, string indexName = "Nifty") =>
         SendAsync($"ℹ️ <b>{Enc(SweepTitle)}</b>\n{html}", ct);
 
-    public Task SendReversalPositionUpdateAsync(ReversalPosition p, CancellationToken ct, string indexName = "Nifty") =>
+    public Task SendReversalPositionUpdateAsync(SudarshanPosition p, CancellationToken ct, string indexName = "Nifty") =>
         SendTradeUpdateAsync(SweepTitle, p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt,
             new[]
             {
@@ -395,35 +380,6 @@ public sealed class TelegramAlertService
                 (p.Mode == ReversalHoldMode.Ema21Target ? "Target" : "Target", p.Mode == ReversalHoldMode.Ema21Target ? $"EMA 21 {Num(p.EmaLong, "N2")}" : "none (trailing)")
             }, ct, indexName);
 
-    public Task SendReversalExitAlertAsync(ReversalPosition p, string reason, CancellationToken ct, string indexName = "Nifty") =>
+    public Task SendReversalExitAlertAsync(SudarshanPosition p, string reason, CancellationToken ct, string indexName = "Nifty") =>
         SendTradeExitAsync(SweepTitle, p.Instrument, reason, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt, ct, indexName);
-
-    // ------------------------------------------------------------------
-    // 3-Minute MACD strategy
-    // ------------------------------------------------------------------
-    private const string MacdTitle = "3-min MACD";
-
-    public Task SendMacdEntryAlertAsync(MacdSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct)
-    {
-        var bullish = signal.Direction == MacdDirection.Bullish;
-        return SendEntryAsync(MacdTitle, bullish, "Nifty", signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
-            new[] { ("Stop-loss", Rs(initialStopLoss)) },
-            $"MACD line crossed {(bullish ? "above" : "below")} the signal line (MACD {Num(signal.MacdLine, "F2")}, signal {Num(signal.SignalLine, "F2")}).",
-            "<i>Intraday only · 📝 Virtual trade</i>", ct);
-    }
-
-    public Task SendMacdPositionUpdateAsync(MacdPosition position, CancellationToken ct) =>
-        SendTradeUpdateAsync(MacdTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
-            position.OpenedAt, new[] { ("Stop-loss", Rs(position.CurrentStopLossPremium)) }, ct);
-
-    public Task SendMacdTargetHitAlertAsync(MacdPosition position, CancellationToken ct) =>
-        SendAsync(
-            $"🎯 <b>TARGET HIT · {Enc(MacdTitle)}</b>\n" +
-            $"<i>{position.Instrument.Strike} {OptType(position.Instrument)}</i>\n" +
-            Block(("Peak", Rs(position.PeakPremium)), ("Stop-loss now", Rs(position.CurrentStopLossPremium) + "  🔒")) + "\n" +
-            "💡 <i>The stop-loss moved up to lock in profit.</i>", ct);
-
-    public Task SendMacdExitAlertAsync(MacdPosition position, string reason, CancellationToken ct) =>
-        SendTradeExitAsync(MacdTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
-            position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct);
 }

@@ -1,135 +1,59 @@
-using AlgoWorker.Configuration;
-using AlgoWorker.Hubs;
-using AlgoWorker.Models;
-using AlgoWorker.Services;
-using AlgoWorker.Services.Indicators;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 
 namespace AlgoWorker;
 
+/// <summary>
+/// Owns only what every strategy shares: the market-hours loop, the Upstox WebSocket, the 5-min candle stream and the live-spot
+/// broadcast. Everything strategy-specific (candles, indicators, signals, option selection, positions, alerts) lives in the
+/// strategy classes under /Strategies; the Worker calls each of them through <see cref="IStrategy"/>.
+/// </summary>
 public sealed class Worker : BackgroundService
 {
-    private readonly UpstoxRestClient _restClient;
     private readonly UpstoxWebSocketClient _webSocketClient;
-    private readonly HistoricalSeederService _seeder;
-    private readonly CandleAggregatorService _aggregator;
-    private readonly IndicatorEngine _indicatorEngine;
-    private readonly SignalEngine _signalEngine;
-    private readonly VirtualPositionTracker _positionTracker;
     private readonly MarketHoursService _marketHours;
     private readonly TelegramAlertService _telegram;
-    private readonly ExpiryResolver _expiryResolver;
     private readonly UpstoxOptions _upstoxOptions;
-    private readonly IEnumerable<IMarketFeedConsumer> _feedConsumers; // other pipelines (e.g. EMA 9/21) that share this feed
-    private HashSet<string> _foreignFeedKeys = new();   // index keys owned by those pipelines -- their ticks are not ours
-    // Opening Range Breakout (ORB) strategy pipeline (5-min, intraday).
-    private readonly FiveMinCandleAggregatorService _fiveMinAggregator;
-    private readonly BreakoutSignalEngine _breakoutEngine;
-    private readonly BreakoutPositionTracker _breakoutPositionTracker;
-    private readonly ReversalSignalEngine _reversalEngine;
-    private readonly ReversalPositionTracker _reversalPositionTracker;
+    private readonly IReadOnlyList<IStrategy> _strategies;
+    private readonly FiveMinCandleAggregatorService _fiveMinCandles;   // shared by VAJRA and SUDARSHAN; fed from the Nifty ticks here
     private readonly FiveMinHistoricalSeederService _fiveMinSeeder;
-    // >>> NEW: 3-Minute MACD strategy pipeline (own 3-min candles, own MACD engine).
-    private readonly ThreeMinCandleAggregatorService _threeMinAggregator;
-    private readonly MacdEngine _macdEngine;
-    private readonly MacdSignalEngine _macdSignalEngine;
-    private readonly MacdPositionTracker _macdPositionTracker;
-    private readonly MacdHistoricalSeederService _macdSeeder;
-    // >>> NEW (Task 8): used to push the live Nifty spot to the Dashboard header.
     private readonly IHubContext<PositionHub> _hub;
-    private DateTimeOffset _lastSpotBroadcast = DateTimeOffset.MinValue;
     private readonly ILogger<Worker> _logger;
 
+    private DateTimeOffset _lastSpotBroadcast = DateTimeOffset.MinValue;
     private bool _seededToday;
     private bool _tokenWarningSentToday;
     private DateOnly _lastSeededDate;
 
     public Worker(
-        UpstoxRestClient restClient,
         UpstoxWebSocketClient webSocketClient,
-        HistoricalSeederService seeder,
-        CandleAggregatorService aggregator,
-        IndicatorEngine indicatorEngine,
-        SignalEngine signalEngine,
-        VirtualPositionTracker positionTracker,
         MarketHoursService marketHours,
         TelegramAlertService telegram,
-        ExpiryResolver expiryResolver,
-        FiveMinCandleAggregatorService fiveMinAggregator,
-        BreakoutSignalEngine breakoutEngine,
-        BreakoutPositionTracker breakoutPositionTracker,
-        ReversalSignalEngine reversalEngine,
-        ReversalPositionTracker reversalPositionTracker,
+        IEnumerable<IStrategy> strategies,
+        FiveMinCandleAggregatorService fiveMinCandles,
         FiveMinHistoricalSeederService fiveMinSeeder,
-        ThreeMinCandleAggregatorService threeMinAggregator,
-        MacdEngine macdEngine,
-        MacdSignalEngine macdSignalEngine,
-        MacdPositionTracker macdPositionTracker,
-        MacdHistoricalSeederService macdSeeder,
         IHubContext<PositionHub> hub,
         IOptions<UpstoxOptions> upstoxOptions,
-        IEnumerable<IMarketFeedConsumer> feedConsumers,
         ILogger<Worker> logger)
     {
-        _restClient = restClient;
         _webSocketClient = webSocketClient;
-        _seeder = seeder;
-        _aggregator = aggregator;
-        _indicatorEngine = indicatorEngine;
-        _signalEngine = signalEngine;
-        _positionTracker = positionTracker;
         _marketHours = marketHours;
         _telegram = telegram;
-        _expiryResolver = expiryResolver;
-        _fiveMinAggregator = fiveMinAggregator;
-        _breakoutEngine = breakoutEngine;
-        _breakoutPositionTracker = breakoutPositionTracker;
-        _reversalEngine = reversalEngine;
-        _reversalPositionTracker = reversalPositionTracker;
+        _strategies = strategies.ToList();
+        _fiveMinCandles = fiveMinCandles;
         _fiveMinSeeder = fiveMinSeeder;
-        _threeMinAggregator = threeMinAggregator;
-        _macdEngine = macdEngine;
-        _macdSignalEngine = macdSignalEngine;
-        _macdPositionTracker = macdPositionTracker;
-        _macdSeeder = macdSeeder;
         _hub = hub;
         _upstoxOptions = upstoxOptions.Value;
-        _feedConsumers = feedConsumers;
         _logger = logger;
 
-        WireEvents();
-    }
-
-    private void WireEvents()
-    {
-        _aggregator.CandleClosed += OnCandleClosedSync;
         _webSocketClient.TickReceived += OnTickReceived;
         _webSocketClient.Connected += () => _logger.LogInformation("WebSocket connected event fired.");
         _webSocketClient.Disconnected += ex => _logger.LogWarning("WebSocket disconnected: {Message}", ex?.Message);
-        _signalEngine.SignalConfirmed += signal => _ = SafeAsync(ct => _positionTracker.OnSignalConfirmedAsync(signal, ct), "OnSignalConfirmedAsync");
-        _signalEngine.CrossoverDetected += c => _ = SafeAsync(ct => _telegram.SendCrossoverAlertAsync("EMA 21/50", c.Bullish,
-            c.Bullish ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50", "Nifty", c.High, c.Low, c.Close, c.Time,
-            $"Waiting for the next candle to close {(c.Bullish ? $"above the signal candle's high {c.High:N2}" : $"below the signal candle's low {c.Low:N2}")} to confirm.", ct), "CrossoverAlert");
-        _signalEngine.PullbackStarted += p => _ = SafeAsync(ct => _telegram.SendPullbackStartedAsync("EMA 21/50", p.Bullish, p.ReferenceHigh, p.ReferenceLow, p.Reason, ct), "PullbackStartedAlert");
-        _signalEngine.PullbackCancelled += p => _ = SafeAsync(ct => _telegram.SendPullbackCancelledAsync("EMA 21/50", p.Bullish, p.Reason, ct), "PullbackCancelledAlert");
-        _signalEngine.CrossoverNotConfirmed += c => _ = SafeAsync(ct => _telegram.SendCrossoverNotConfirmedAsync("EMA 21/50", c.Bullish, c.NextClose, c.SignalLevel, ct), "CrossoverNotConfirmedAlert");
-
-        // >>> NEW: breakout strategy wiring -- own 5-min candle stream, own signal engine, own position tracker.
-        _fiveMinAggregator.CandleClosed += OnFiveMinCandleClosed;
-        _breakoutEngine.BreakoutConfirmed += signal => _ = SafeAsync(ct => _breakoutPositionTracker.OnBreakoutConfirmedAsync(signal, ct), "OnBreakoutConfirmedAsync");
-
-        // Liquidity Sweep (CE) strategy -- same 5-min candle stream.
-        _reversalEngine.ReversalConfirmed += signal => _ = SafeAsync(ct => _reversalPositionTracker.OnReversalConfirmedAsync(signal, ct), "OnReversalConfirmedAsync");
-
-        // >>> NEW: MACD strategy wiring -- own 3-min candle stream, own MACD engine, own signal/position pipeline.
-        _threeMinAggregator.CandleClosed += OnThreeMinCandleClosed;
-        _macdSignalEngine.MacdSignalConfirmed += signal => _ = SafeAsync(ct => _macdPositionTracker.OnMacdConfirmedAsync(signal, ct), "OnMacdConfirmedAsync");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Nifty EMA Alert Bot starting up...");
+        _logger.LogInformation("Bot starting up with {Strategies}.", string.Join(", ", _strategies.Select(s => s.Name)));
         await _telegram.SendStatusAsync("Bot starting up.", stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
@@ -153,13 +77,10 @@ public sealed class Worker : BackgroundService
             }
         }
 
-        _logger.LogInformation("Nifty EMA Alert Bot stopping.");
+        _logger.LogInformation("Bot stopping.");
     }
 
-    /// <summary>
-    /// One pass: check market hours (cheap local check first, then the live
-    /// Exchange Status API), and either idle or run the live pipeline.
-    /// </summary>
+    /// <summary>One pass: check market hours (cheap local check first, then the live Exchange Status API), and either idle or run the live feed.</summary>
     private async Task RunOneCycleAsync(CancellationToken ct)
     {
         if (!_marketHours.IsWithinConfiguredWindow(DateTimeOffset.UtcNow))
@@ -168,8 +89,7 @@ public sealed class Worker : BackgroundService
             return;
         }
 
-        var isOpen = await _marketHours.IsMarketOpenAsync(ct);
-        if (!isOpen)
+        if (!await _marketHours.IsMarketOpenAsync(ct))
         {
             _logger.LogInformation("Within configured time window but Upstox reports market not open (holiday?). Idling 5 min.");
             await Task.Delay(TimeSpan.FromMinutes(5), ct);
@@ -181,15 +101,9 @@ public sealed class Worker : BackgroundService
         _logger.LogInformation("Market is open -- starting live WebSocket feed.");
         await _telegram.SendStatusAsync("Market open. Live tracking started.", ct);
 
-        // One shared WebSocket for every pipeline: the other pipelines' index keys (if any) are subscribed here too;
-        // they consume their own ticks from the same TickReceived event.
-        _foreignFeedKeys = _feedConsumers.SelectMany(c => c.FeedInstrumentKeys).ToHashSet();
-        var instrumentKeys = new[] { _upstoxOptions.NiftyInstrumentKey }.Concat(_foreignFeedKeys).Distinct().ToArray();
-        await _webSocketClient.RunAsync(instrumentKeys, ct);
-
-        // RunAsync only returns when `ct` is cancelled or after exhausting retries;
-        // if we get here mid-day it means the outer loop will just re-evaluate
-        // market hours and reconnect on the next pass.
+        // RunAsync only returns when `ct` is cancelled or after exhausting retries; if we get here mid-day the outer loop
+        // re-evaluates market hours and reconnects on the next pass. Option contracts are subscribed by the strategies when a trade opens.
+        await _webSocketClient.RunAsync(new[] { _upstoxOptions.NiftyInstrumentKey }, ct);
     }
 
     private async Task EnsureSeededForTodayAsync(CancellationToken ct)
@@ -197,101 +111,23 @@ public sealed class Worker : BackgroundService
         var today = AlgoData.Models.MarketTime.Today;
         if (_seededToday && _lastSeededDate == today) return;
 
-        // >>> NEW: tell the SignalEngine we're replaying history, not live data,
-        // so it doesn't fire real alerts / open virtual positions for crossovers
-        // that already happened before the bot even started today.
-        _signalEngine.IsSeeding = true;
-        try
-        {
-            await _seeder.SeedAsync(ct);
-        }
-        finally
-        {
-            _signalEngine.IsSeeding = false;
-        }
-
-        // >>> CHANGED (per your request): a crossover found already-active right after
-        // seeding is now INFORMATIONAL ONLY -- it does NOT open a trade anymore. Only a
-        // FRESH crossover detected live, during market hours, opens a position. This just
-        // tells you what's currently active so you're not caught by surprise; act on it
-        // yourself if you want to.
-        var catchUpSignal = _signalEngine.EvaluateCatchUpSignal(_indicatorEngine);
-        if (catchUpSignal is not null)
-        {
-            await _telegram.SendStatusAsync(
-                $"{catchUpSignal.Direction} is already active (originally crossed at {catchUpSignal.ConfirmedAtCandleTime:dd-MMM-yyyy hh:mm tt}). " +
-                "This is an older crossover found at startup -- NO trade was taken on it. Only the next FRESH crossover will trigger a trade.", ct);
-        }
-
-        // The ORB engine captures its own reference range from TODAY's first 5-min candle
-        // (see BreakoutSignalEngine.OnCandleClosed), so no external level-setting call is needed here.
-        //
-        // NOTE: today's already-elapsed 5-min candles are NOT currently
-        // replayed at startup, so a mid-session restart will miss the
-        // 09:15-09:20 opening-range candle and the breakout strategy simply
-        // won't fire for the rest of that day. Flagging this as a known gap --
-        // say the word if you'd like a proper catch-up seed added here (same
-        // shape as the EMA/MACD seeders), similar to how BreakoutSignalEngine's
-        // own IsSeeding/ConsumeCatchUpSignal are already built to support it.
-
-        // (Today's / tomorrow's CPR for Nifty is published by CprPublisherService.)
+        foreach (var strategy in _strategies)
+            await strategy.SeedAsync(ct);
 
         _seededToday = true;
         _lastSeededDate = today;
         _tokenWarningSentToday = false;
-
-        // >>> NEW: seed the MACD strategy's 3-min candles (previous 2 trading
-        // days + today so far). Non-fatal on failure -- MACD will just warm up
-        // live over the next ~1h45m instead, EMA/Breakout are unaffected.
-        _macdSignalEngine.IsSeeding = true;
-        try
-        {
-            await _macdSeeder.SeedAsync(ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "MACD 3-min seeding failed -- strategy will warm up live instead.");
-            await _telegram.SendWarningAsync("Could not seed MACD 3-min history -- it will warm up live over the next ~1h45m instead of trading from market open.", ct);
-        }
-        finally
-        {
-            _macdSignalEngine.IsSeeding = false;
-        }
-
-        // >>> NEW: replay 5-min candles (previous days + today so far) into the ORB and Liquidity-sweep engines.
-        // Fixes the mid-day-restart gap for ORB (the real 09:15 range is restored, and a breakout that already
-        // happened never trades) and warms up EMA 9/21/50 + previous-day low for the Liquidity-sweep strategy.
-        _breakoutEngine.IsSeeding = true;
-        _reversalEngine.IsSeeding = true;
-        try
-        {
-            await _fiveMinSeeder.SeedAsync(ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "5-min seeding failed -- ORB / Liquidity sweep will build their state from live candles instead.");
-            await _telegram.SendWarningAsync("Could not seed 5-min history -- ORB and Liquidity-sweep strategies will build their state live (Liquidity sweep needs ~1 hour of live candles before it can trade).", ct);
-        }
-        finally
-        {
-            _breakoutEngine.IsSeeding = false;
-            _reversalEngine.IsSeeding = false;
-        }
     }
 
     private async Task IdleUntilNextWindowAsync(CancellationToken ct)
     {
-        // If the session just ended, make sure the last candle + any open
-        // virtual positions are closed out cleanly before going idle.
+        // The session just ended: close the last candles and square off (or carry forward) open trades before idling.
         if (_seededToday)
         {
-            _aggregator.ForceCloseCurrentCandle();
-            _fiveMinAggregator.ForceCloseCurrentCandle(); // >>> NEW
-            _threeMinAggregator.ForceCloseCurrentCandle(); // >>> NEW
-            await _positionTracker.CloseAllForMarketCloseAsync(ct);
-            await _breakoutPositionTracker.CloseForMarketCloseAsync(ct); // >>> NEW
-            await _reversalPositionTracker.CloseForMarketCloseAsync(ct);
-            await _macdPositionTracker.CloseForMarketCloseAsync(ct); // >>> NEW
+            _fiveMinCandles.ForceCloseCurrentCandle();
+            foreach (var strategy in _strategies)
+                await Safe(() => strategy.CloseForMarketCloseAsync(ct), strategy.Name);
+            _fiveMinSeeder.ResetDay();
             _seededToday = false;
             await _telegram.SendStatusAsync("Market closed for the day. Bot going idle until next session.", ct);
         }
@@ -299,135 +135,42 @@ public sealed class Worker : BackgroundService
         await Task.Delay(TimeSpan.FromMinutes(1), ct);
     }
 
-    // >>> NEW (Task 8): pushes the live Nifty spot to the Dashboard header over
-    // PositionHub's "SpotChanged" event, throttled to ~1/sec so the tick stream
-    // doesn't flood the hub. Non-fatal on failure -- never interrupts tick handling.
+    /// <summary>Pushes the live Nifty spot to the Dashboard header (throttled to ~1/sec). Never interrupts tick handling.</summary>
     private async Task BroadcastSpotAsync(decimal price)
     {
-        // Throttle only: DateTimeOffset subtraction compares absolute instants, so UTC is fine here.
         var now = DateTimeOffset.UtcNow;
-        if (now - _lastSpotBroadcast < TimeSpan.FromSeconds(1))
-            return;
-
+        if (now - _lastSpotBroadcast < TimeSpan.FromSeconds(1)) return;
         _lastSpotBroadcast = now;
-        await PositionBroadcast.PublishSpotAsync(_hub, price, DateTimeOffset.UtcNow, underlying: null, _logger);
+        await PositionBroadcast.PublishSpotAsync(_hub, price, now, underlying: null, _logger);
     }
 
-    // >>> CHANGED: async void (same pattern as OnFiveMinCandleClosed below) so we
-    // can await the breakout tracker's per-tick stop-loss/trailing-stop check --
-    // it may need to fire an immediate exit (Telegram alert + DB write), not just
-    // record the price.
+    // async void: top-level event handler with its own try/catch; the strategies' per-tick stop-loss checks may need to exit at once.
     private async void OnTickReceived(MarketTick tick)
     {
         try
         {
-            if (tick.InstrumentKey == _upstoxOptions.NiftyInstrumentKey)
+            var isSpot = tick.InstrumentKey == _upstoxOptions.NiftyInstrumentKey;
+            if (isSpot) _fiveMinCandles.OnTick(tick);
+
+            foreach (var strategy in _strategies)
             {
-                _aggregator.OnTick(tick);
-                _fiveMinAggregator.OnTick(tick); // same Nifty ticks also feed the breakout strategy's 5-min candles
-                _threeMinAggregator.OnTick(tick); // >>> NEW: same Nifty ticks also feed the MACD strategy's 3-min candles
-                _signalEngine.OnSpotTick(tick.LastTradedPrice); // EMA 21/50 fallback entry: price breaking the previous completed candle's high / low
-                await _positionTracker.OnSpotTick(tick.LastTradedPrice, CancellationToken.None); // EMA 21/50 (EmaTrail rules): initial stop-loss = signal candle low / high
-                await _reversalPositionTracker.OnSpotTick(tick.LastTradedPrice, CancellationToken.None); // Liquidity-sweep stop-loss / EMA 21 target are Nifty spot levels
-                await BroadcastSpotAsync(tick.LastTradedPrice); // >>> NEW (Task 8): Dashboard header spot
+                try
+                {
+                    if (isSpot) await strategy.OnSpotTickAsync(tick, CancellationToken.None);
+                    else await strategy.OnOptionTickAsync(tick, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "{Strategy}: error handling tick for {Instrument}", strategy.Name, tick.InstrumentKey);
+                }
             }
-            else if (_foreignFeedKeys.Contains(tick.InstrumentKey))
-            {
-                // An index owned by another pipeline -- that pipeline handles it through its own TickReceived subscription.
-            }
-            else
-            {
-                // Any other subscribed instrument is an option contract being virtually
-                // tracked by one of the two strategies -- harmless no-op for whichever
-                // tracker doesn't own that instrument key.
-                await _positionTracker.OnOptionTick(tick, CancellationToken.None); // >>> CHANGED: now checks per-leg SL/trailing-SL per tick
-                await _breakoutPositionTracker.OnOptionTick(tick, CancellationToken.None); // >>> CHANGED: now checks SL/trailing-SL per tick
-                await _reversalPositionTracker.OnOptionTick(tick, CancellationToken.None);
-                await _macdPositionTracker.OnOptionTick(tick, CancellationToken.None); // >>> NEW: MACD step-trailing SL per tick
-            }
+
+            if (isSpot) await BroadcastSpotAsync(tick.LastTradedPrice);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error handling tick for {Instrument}", tick.InstrumentKey);
         }
-    }
-
-    // >>> NEW: drives the breakout strategy off the 5-min candle stream --
-    // independent of, and running alongside, the EMA strategy's 15-min pipeline.
-    private async void OnFiveMinCandleClosed(Candle candle)
-    {
-        try
-        {
-            _breakoutEngine.OnCandleClosed(candle);
-            await _breakoutPositionTracker.OnCandleClosedAsync(candle.OpenTime, CancellationToken.None);
-            _reversalEngine.OnCandleClosed(candle);
-            await _reversalPositionTracker.OnCandleClosedAsync(candle.OpenTime, candle.Close, _reversalEngine.EmaShort, _reversalEngine.EmaLong, CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error handling closed 5-min candle at {Time}", candle.OpenTime);
-        }
-    }
-
-    // >>> NEW: drives the 3-Minute MACD strategy -- independent 3-min candle
-    // stream, own MACD(12,26,9) engine. MacdEngine.OnCandleClosed returns null
-    // while it's still warming up (needs ~35 candles for the Signal line), so
-    // the signal engine and position tracker are only fed once it has a value.
-    private async void OnThreeMinCandleClosed(Candle candle)
-    {
-        try
-        {
-            var snapshot = _macdEngine.OnCandleClosed(candle);
-            if (snapshot is null)
-                return;
-
-            // 1) Check/close any existing MACD position first (opposite crossover, cutoff, updates).
-            await _macdPositionTracker.OnCandleClosedAsync(_macdEngine, snapshot, CancellationToken.None);
-
-            // 2) THEN let the signal engine possibly raise a fresh confirmed signal for the freed slot.
-            _macdSignalEngine.OnMacdSnapshot(snapshot);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error handling closed 3-min candle at {Time}", candle.OpenTime);
-        }
-    }
-
-    // >>> CHANGED: was `void OnCandleClosedSync` firing both steps as separate
-    // fire-and-forget tasks with no guaranteed order. Now `async void` (safe
-    // here -- it's a top-level event handler with its own try/catch) so we can
-    // AWAIT the exit-check BEFORE letting the SignalEngine possibly open a new
-    // position on the same candle. This matters because we only allow ONE
-    // active virtual position at a time: if a Death Cross confirms on the same
-    // candle where an open Golden Cross position's "opposite crossover" exit
-    // also fires, we need that exit to free the slot FIRST, so the new signal
-    // can immediately take the newly-freed slot instead of being ignored.
-    private async void OnCandleClosedSync(Candle candle)
-    {
-        try
-        {
-            var snapshot = _indicatorEngine.OnCandleClosed(candle);
-            var isExpiryDay = IsAnyTrackedExpiryToday(candle.OpenTime);
-
-            // 1) Evaluate/close any existing position first (frees the single slot).
-            await _positionTracker.OnCandleClosedAsync(_indicatorEngine, snapshot, isExpiryDay, CancellationToken.None);
-
-            // 2) THEN let the SignalEngine possibly raise a new confirmed signal,
-            //    which (via the event wired in WireEvents) can now open into the freed slot.
-            _signalEngine.OnIndicatorSnapshot(_indicatorEngine, snapshot);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error handling closed candle at {Time}", candle.OpenTime);
-        }
-    }
-
-    private bool IsAnyTrackedExpiryToday(DateTimeOffset candleTime)
-    {
-        // Conservative check: is today itself a Tuesday (the only day any
-        // next-week-resolved expiry could ever land on)? Cheap and sufficient
-        // for the forced-exit safety net.
-        return AlgoData.Models.MarketTime.DayOfWeekOf(candleTime) == DayOfWeek.Tuesday;
     }
 
     private async Task HandleTokenExpiredAsync(CancellationToken ct)
@@ -444,15 +187,10 @@ public sealed class Worker : BackgroundService
         await Task.Delay(TimeSpan.FromMinutes(2), ct);
     }
 
-    private async Task SafeAsync(Func<CancellationToken, Task> action, string operationName)
+    private async Task Safe(Func<Task> action, string name)
     {
-        try
-        {
-            await action(CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error in fire-and-forget operation {Operation}", operationName);
-        }
+        try { await action(); }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { _logger.LogError(ex, "{Strategy}: error at market close", name); }
     }
 }

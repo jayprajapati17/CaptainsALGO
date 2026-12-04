@@ -25,8 +25,8 @@
     const nifTargetPoints = parseFloat(root.dataset.targetPoints) || 30;
 
     const inr = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const STRATEGY_LABELS = { Ema: 'EMA', Breakout: 'Breakout', Macd: 'MACD', Reversal: 'Liquidity sweep (CE)', EmaCrossA: 'EMA 9/21 · 15m', EmaCrossB: 'EMA 9/21 · 1h' };
-    const STRATEGY_CLASS = { Ema: 'st-ema', Breakout: 'st-breakout', Macd: 'st-macd', Reversal: 'st-reversal', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema' };
+    const STRATEGY_LABELS = { Ema: 'DHRUVA', EmaCrossA: 'PRAJNA', EmaCrossB: 'MAHAYOG', Breakout: 'VAJRA', Reversal: 'SUDARSHAN', Macd: 'MACD (retired)' };
+    const STRATEGY_CLASS = { Ema: 'st-ema', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema', Breakout: 'st-breakout', Reversal: 'st-reversal', Macd: 'st-macd' };
 
     let activeFilter = 'all';
 

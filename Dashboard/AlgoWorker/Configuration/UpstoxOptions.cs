@@ -30,22 +30,21 @@ public sealed class UpstoxOptions
     [Setting("General")]
     public string WebSocketAuthUrl { get; set; } = "https://api.upstox.com/v3/feed/market-data-feed/authorize";
     [Setting("General")]
-    public string HistoricalCandleUrlTemplate { get; set; } = string.Empty;
+    public string HistoricalCandleUrlTemplate { get; set; } = "https://api.upstox.com/v3/historical-candle/{0}/minutes/15/{1}/{2}";
     [Setting("General")]
-    public string IntradayCandleUrlTemplate { get; set; } = string.Empty;
+    public string IntradayCandleUrlTemplate { get; set; } = "https://api.upstox.com/v3/historical-candle/intraday/{0}/minutes/15";
     [Setting("General")]
-    public string DailyCandleUrlTemplate { get; set; } = string.Empty;
+    public string DailyCandleUrlTemplate { get; set; } = "https://api.upstox.com/v3/historical-candle/{0}/days/1/{1}/{2}";
     [Setting("General")]
-    public string MarketStatusUrl { get; set; } = string.Empty;
+    public string MarketStatusUrl { get; set; } = "https://api.upstox.com/v2/market/status/NSE";
     [Setting("General")]
-    public string OptionContractUrlTemplate { get; set; } = string.Empty;
+    public string OptionContractUrlTemplate { get; set; } = "https://api.upstox.com/v2/option/contract?instrument_key={0}&expiry_date={1}";
 
-    // >>> NEW: for the 3-Minute MACD strategy -- same shape as HistoricalCandleUrlTemplate /
-    // IntradayCandleUrlTemplate above, just a "3" interval instead of "15" baked in.
+    /// <summary>5-minute candles (ORB, Liquidity sweep): same shape as the 15-minute templates above, with "5" as the interval.</summary>
     [Setting("General")]
-    public string HistoricalCandleUrlTemplate3Min { get; set; } = string.Empty;
+    public string HistoricalCandleUrlTemplate5Min { get; set; } = "https://api.upstox.com/v3/historical-candle/{0}/minutes/5/{1}/{2}";
     [Setting("General")]
-    public string IntradayCandleUrlTemplate3Min { get; set; } = string.Empty;
+    public string IntradayCandleUrlTemplate5Min { get; set; } = "https://api.upstox.com/v3/historical-candle/intraday/{0}/minutes/5";
 
     // >>> NEW (Task 6): OAuth endpoints, used by /auth/upstox/authorize and
     // /auth/upstox/callback (mapped in Program.cs) -- the Dashboard's

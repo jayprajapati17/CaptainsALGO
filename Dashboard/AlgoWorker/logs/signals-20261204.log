@@ -25,3 +25,10 @@
 2026-12-04 11:36:39.478 IST  🔴 EXIT · LOSS  -₹826 (-6.5%) | 25750 CE · EMA 21/50 | Entry  ₹196.75 | Exit   ₹184.05 | Held   5m  (11:31 AM → 11:36 AM) | 🛑 Why: Initial stop-loss hit: Nifty 25,772.05 reached the signal candle's low (25,772.25)
 2026-12-04 11:36:39.508 IST  📊 25800 CE · EMA 21/50 | 🔴 -₹965 (-4.9%) | LTP            ₹286.00 | Entry          ₹300.85 | Index SL       Nifty ≤ 25,772.25 | Trailing exit  first option candle pending | Open since 11:31 AM · 5m
 2026-12-04 11:36:39.540 IST  🔴 EXIT · LOSS  -₹965 (-4.9%) | 25800 CE · EMA 21/50 | Entry  ₹300.85 | Exit   ₹286.00 | Held   5m  (11:31 AM → 11:36 AM) | 🛑 Why: Initial stop-loss hit: Nifty 25,771.90 reached the signal candle's low (25,772.25)
+2026-12-04 15:26:10.037 IST  ℹ️ Bot starting up.
+2026-12-04 15:26:11.114 IST  ℹ️ EMA 9/21 strategies ready (Prajna + Mahayog): warmed up on 2329 15-min candles. Only fresh crossovers trade; paper mode.
+2026-12-04 15:30:03.462 IST  ⏳ PREVIOUS-CANDLE BREAK · MAHAYOG · EMA 9/21 1h | 🟢 Bullish crossover not confirmed directly: the next candle did not close above the signal candle's high. | Candle high  25,741.50 | Candle low   25,741.50 | 💡 No entry yet. Entry as soon as price breaks the previous completed candle's high (it moves forward with every new candle). Initial stop-loss: that candle's low. Dropped if the crossover is invalidated.
+2026-12-04 15:32:05.185 IST  ℹ️ Bot starting up.
+2026-12-04 15:34:08.859 IST  ℹ️ Bot starting up.
+2026-12-04 15:35:36.535 IST  ℹ️ Bot starting up.
+2026-12-04 15:38:24.216 IST  ℹ️ Bot starting up.

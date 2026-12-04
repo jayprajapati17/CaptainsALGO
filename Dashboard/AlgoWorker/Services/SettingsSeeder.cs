@@ -9,7 +9,7 @@ namespace AlgoWorker.Services;
 
 /// <summary>
 /// Makes sure the `AppSettings` table exists and contains one row for every public setting of the options classes
-/// (Upstox, Telegram, Strategy, Pcr, EmaCross). Rows that already exist are NEVER touched (so values you edited on the
+/// (Upstox, Telegram, Global, Pcr and the five strategies). Rows that already exist are NEVER touched (so values you edited on the
 /// Dashboard survive restarts); only missing ones are inserted, using whatever the Worker currently resolved for them
 /// (appsettings.json value, else the class default). A new setting is just a new property: its group, description and
 /// secret / restart flags come from its <see cref="SettingAttribute"/>, so it appears on the Settings page automatically.
@@ -35,44 +35,67 @@ BEGIN
     );
 END";
 
-    /// <summary>Every "Section:Key" whose AppSettings row is deleted at startup because the setting no longer exists.</summary>
+    /// <summary>
+    /// The old layout had two big sections, "Strategy" and "EmaCross". Settings are now split into Global + one section per
+    /// strategy. Before anything is seeded, every old row's VALUE is copied to its new key(s) (when the new key does not exist yet),
+    /// so values you edited on the Dashboard survive the move. Afterwards the whole old sections are deleted (see ObsoleteSections).
+    /// </summary>
+    private static readonly (string Old, string[] New)[] KeyRenames = BuildKeyRenames();
+
+    private static (string, string[])[] BuildKeyRenames()
+    {
+        var m = new List<(string, string[])>();
+        void One(string old, string @new) => m.Add((old, new[] { @new }));
+
+        // EMA 21/50 -> Dhruva
+        One("Strategy:EmaStrategyEnabled", "Dhruva:Enabled");
+        One("Strategy:EmaMidPeriod", "Dhruva:FastPeriod");
+        One("Strategy:EmaSlowPeriod", "Dhruva:SlowPeriod");
+        foreach (var k in new[] { "AdxPeriod", "SeedLookbackTradingDays", "AlertBothSides", "ItmStrikeDepth" }) One("Strategy:" + k, "Dhruva:" + k);
+        One("Strategy:EmaCandleMinutes", "Dhruva:CandleMinutes");
+        One("Strategy:EmaTrailPeriod", "Dhruva:TrailPeriod");
+        foreach (var k in new[] { "PullbackEnabled", "RequireBullishConfirmation", "LastEntryTime", "SlTriggerMode", "CarryForwardEnabled" }) One("Strategy:Ema" + k, "Dhruva:" + k);
+
+        // shared by every strategy -> Global
+        foreach (var k in new[] { "LotSize", "StrikeStepPoints", "TradeUpdateIntervalMinutes", "SessionStartTime", "SessionEndTime", "CprNarrowThresholdPercent", "CprWideThresholdPercent" })
+            One("Strategy:" + k, "Global:" + k);
+
+        // ORB -> Vajra
+        One("Strategy:BreakoutStrategyEnabled", "Vajra:Enabled");
+        foreach (var k in new[] { "ForceExitTime", "MaxTradesPerDay", "LastEntryTime", "SlMinRiskPoints", "SlMaxRiskPoints", "TrailStepPoints", "TrailStepSlPoints" })
+            One("Strategy:Breakout" + k, "Vajra:" + k);
+
+        // Liquidity sweep -> Sudarshan (its premium trailing stop-loss moves with it)
+        One("Strategy:ReversalStrategyEnabled", "Sudarshan:Enabled");
+        foreach (var k in new[] { "EarliestEntryTime", "LastEntryTime", "ForceExitTime", "EmaShortPeriod", "EmaLongPeriod", "EmaTrendPeriod", "EmaTouchTolerancePoints",
+                                  "WaitForCandleCloseAtEma", "SeedLookbackTradingDays", "ConfirmCandles", "MinHigherLows", "SlBufferPoints", "SupportTolerancePoints",
+                                  "TrendDownPercent", "MaxTradesPerDay", "MaxConsecutiveLosses" })
+            One("Strategy:Reversal" + k, "Sudarshan:" + k);
+        foreach (var k in new[] { "InitialRiskPoints", "StepPoints", "StepSlPoints", "TargetPoints", "TargetLockPoints", "PostStepPoints", "PostStepSlPoints" })
+            One("Strategy:Trailing" + k, "Sudarshan:Trailing" + k);
+
+        // EMA 9/21 -> Prajna (15-min) and Mahayog (1-hour): the common settings are copied to both
+        One("EmaCross:StrategyAEnabled", "Prajna:Enabled");
+        One("EmaCross:StrategyBEnabled", "Mahayog:Enabled");
+        foreach (var k in new[] { "FastPeriod", "SlowPeriod", "HistoryCandles", "PullbackEnabled", "RequireBullishConfirmation", "LastEntryTime", "SlTriggerMode",
+                                  "PremiumMin", "PremiumMax", "PremiumTargetMid", "RollWhenDaysToExpiryAtMost" })
+            m.Add(("EmaCross:" + k, new[] { "Prajna:" + k, "Mahayog:" + k }));
+        m.Add(("EmaCross:EmaTrailPeriod", new[] { "Prajna:TrailPeriod", "Mahayog:TrailPeriod" }));
+        One("EmaCross:StrategyAUseCprFilter", "Prajna:UseCprFilter");
+        One("EmaCross:StrategyAMinTradingDaysToExpiry", "Prajna:MinDaysToExpiry");
+        One("EmaCross:StrategyBUseAdxRisingFilter", "Mahayog:UseAdxRisingFilter");
+        One("EmaCross:StrategyBAdxPeriod", "Mahayog:AdxPeriod");
+        One("EmaCross:StrategyBMinCalendarDaysToExpiry", "Mahayog:MinDaysToExpiry");
+        return m.ToArray();
+    }
+
+    /// <summary>Whole sections that no longer exist: all their rows are deleted at startup (after KeyRenames copied what is still used).</summary>
+    private static readonly string[] ObsoleteSections = { "BankNifty", "Strategy", "EmaCross" };
+
+    /// <summary>Single "Section:Key" rows that no longer exist inside a section that stays.</summary>
     private static readonly string[] ObsoleteRows =
     {
-        "Strategy:AdxRisingFilter",                      // never read by any strategy code
-        "Strategy:PositionUpdateIntervalMinutes",       // renamed TradeUpdateIntervalMinutes (new default: every 2 minutes)
-        // Liquidity Sweep (CE): Setup A (double bottom), the fixed-target rules and the old EMA 21/50 settings were removed.
-        "Strategy:ReversalSetupAEnabled", "Strategy:ReversalSetupCEnabled", "Strategy:ReversalDoubleBottomTolerancePoints",
-        "Strategy:ReversalMinBouncePoints", "Strategy:ReversalMinRiskReward", "Strategy:ReversalEmaFastPeriod", "Strategy:ReversalEmaSlowPeriod",
-        // EMA entry rule changed: no EMA pullback and no time limit any more (previous-candle break instead).
-        "Strategy:EmaPullbackMaxWaitCandles", "EmaCross:PullbackMaxWaitCandles"
-    };
-
-    /// <summary>
-    /// Default values that changed with the new EMA rules. A row still holding the OLD default and not edited since
-    /// <see cref="MigrationCutoff"/> is moved to the new one (a value you chose yourself is never touched).
-    /// </summary>
-    private static readonly (string Key, string OldValue, string NewValue)[] ValueMigrations =
-    {
-        ("Strategy:EmaTrailPeriod", "50", "21"),                        // EMA 21/50: trail on option EMA 21
-        ("EmaCross:EmaTrailPeriod", "21", "9"),                         // EMA 9/21: trail on option EMA 9
-        ("Strategy:EmaRequireBullishConfirmation", "true", "false"),     // confirmation = close beyond the signal candle's high / low only
-        ("EmaCross:RequireBullishConfirmation", "true", "false")
-    };
-
-    private static readonly DateTimeOffset MigrationCutoff = new(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
-
-    /// <summary>Whole sections that no longer exist: all their rows are deleted at startup (the Bank Nifty pipeline was removed).</summary>
-    private static readonly string[] ObsoleteSections = { "BankNifty" };
-
-    /// <summary>The (section name, live options instance) pairs that make up the Settings page, in display order.</summary>
-    public static IReadOnlyList<(string Section, object Options)> Sections(
-        UpstoxOptions upstox, TelegramOptions telegram, StrategyOptions strategy, PcrOptions pcr, EmaCrossOptions emaCross) => new (string, object)[]
-    {
-        (UpstoxOptions.SectionName, upstox),
-        (TelegramOptions.SectionName, telegram),
-        (StrategyOptions.SectionName, strategy),
-        (PcrOptions.SectionName, pcr),
-        (EmaCrossOptions.SectionName, emaCross)
+        "Upstox:HistoricalCandleUrlTemplate3Min", "Upstox:IntradayCandleUrlTemplate3Min"   // the 3-min MACD strategy was removed
     };
 
     public static async Task SeedAsync(
@@ -82,6 +105,36 @@ END";
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         await db.Database.ExecuteSqlRawAsync(CreateTableSql, ct);
+
+        // 0) Old "Strategy" / "EmaCross" rows -> new section / key (value copied; the old rows are deleted below).
+        {
+            var all = await db.AppSettings.ToListAsync(ct);
+            var byKey = all.ToDictionary(a => a.Section + ":" + a.Key, StringComparer.OrdinalIgnoreCase);
+            var copied = 0;
+            foreach (var (oldKey, newKeys) in KeyRenames)
+            {
+                if (!byKey.TryGetValue(oldKey, out var old)) continue;
+                foreach (var newKey in newKeys)
+                {
+                    if (byKey.ContainsKey(newKey)) continue;
+                    var parts = newKey.Split(':', 2);
+                    var copy = new AppSettingEntity
+                    {
+                        Section = parts[0], Key = parts[1], Value = old.Value, ValueType = old.ValueType, IsSecret = old.IsSecret,
+                        RequiresRestart = old.RequiresRestart, GroupName = old.GroupName, SortOrder = old.SortOrder,
+                        Description = old.Description, UpdatedAt = old.UpdatedAt
+                    };
+                    db.AppSettings.Add(copy);
+                    byKey[newKey] = copy;
+                    copied++;
+                }
+            }
+            if (copied > 0)
+            {
+                await db.SaveChangesAsync(ct);
+                logger.LogInformation("Settings: moved {Count} value(s) from the old Strategy / EmaCross sections to Global and the strategy sections.", copied);
+            }
+        }
 
         var existing = await db.AppSettings
             .Select(a => a.Section + ":" + a.Key)
@@ -103,18 +156,6 @@ END";
         // Keep the text of existing rows in step with the code (group, description, restart flag, order); the VALUE is never touched.
         var rows = (await db.AppSettings.ToListAsync(ct)).ToDictionary(a => a.Section + ":" + a.Key, StringComparer.OrdinalIgnoreCase);
         var synced = 0;
-
-        foreach (var (key, oldValue, newValue) in ValueMigrations)
-        {
-            if (rows.TryGetValue(key, out var migrating) && migrating.UpdatedAt < MigrationCutoff
-                && string.Equals((migrating.Value ?? string.Empty).Trim(), oldValue, StringComparison.OrdinalIgnoreCase))
-            {
-                migrating.Value = newValue;
-                migrating.UpdatedAt = DateTimeOffset.UtcNow;
-                synced++;
-                logger.LogInformation("Settings: {Key} moved from the old default {Old} to {New}.", key, oldValue, newValue);
-            }
-        }
 
         var added = 0;
         var order = 0;

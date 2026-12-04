@@ -17,7 +17,7 @@ public static class LoggingSetup
     ///   signals        every signal and every update of it: crossovers, entries, running-trade updates, exits, warnings
     ///                  (the exact Telegram messages, written even when Telegram alerts are switched off)
     ///   worker         the Nifty Worker, startup and settings
-    ///   ema-21-50 / orb / macd / liquidity-sweep / ema-9-21     one file per strategy
+    ///   dhruva / prajna / mahayog / vajra / sudarshan   one file per strategy (ema-9-21 = the shared PRAJNA + MAHAYOG candle feed, five-min = the shared 5-min feed)
     ///   cpr / pcr      the CPR and PCR publishers
     ///   upstox         REST, WebSocket, login, market status, option contracts
     ///   database       repositories and EF Core
@@ -28,11 +28,13 @@ public static class LoggingSetup
     public static void ConfigureSerilog(this WebApplicationBuilder builder)
     {
         var config = new LoggerConfiguration()
-            .ReadFrom.Configuration(builder.Configuration)
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("System", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .Enrich.With(new IstTimeEnricher())
             .WriteTo.Logger(lc => lc
-                .Filter.ByIncludingOnly(e => Source(e).StartsWith("AlgoWorker.EmaCross"))
+                .Filter.ByIncludingOnly(e => IsEma9x21(Source(e)))
                 .WriteTo.Console(outputTemplate: "{IstTime} [EMA9/21] [{Level:u3}] {Message:lj}{NewLine}{Exception}"));
 
         foreach (var file in Files)
@@ -56,9 +58,12 @@ public static class LoggingSetup
 
     private static readonly string[] Files =
     {
-        "signals", "worker", "ema-21-50", "orb", "macd", "liquidity-sweep", "ema-9-21", "cpr", "pcr",
+        "signals", "worker", "dhruva", "prajna", "mahayog", "vajra", "sudarshan", "ema-9-21", "five-min", "cpr", "pcr",
         "upstox", "database", "telegram", "trade-updates", "other"
     };
+
+    private static bool IsEma9x21(string source) =>
+        source.StartsWith("AlgoWorker.Strategies.Prajna") || source.StartsWith("AlgoWorker.Strategies.Mahayog") || source.StartsWith("AlgoWorker.Strategies.Shared.Ema9x21");
 
     private static string Source(LogEvent e) =>
         e.Properties.TryGetValue("SourceContext", out var v) && v is ScalarValue { Value: string s } ? s : string.Empty;
@@ -67,7 +72,13 @@ public static class LoggingSetup
     internal static string Route(string source)
     {
         if (source == "Signals") return "signals";
-        if (source.StartsWith("AlgoWorker.EmaCross")) return "ema-9-21";
+        if (source.StartsWith("AlgoWorker.Strategies.Dhruva")) return "dhruva";
+        if (source.StartsWith("AlgoWorker.Strategies.Prajna")) return "prajna";
+        if (source.StartsWith("AlgoWorker.Strategies.Mahayog")) return "mahayog";
+        if (source.StartsWith("AlgoWorker.Strategies.Vajra")) return "vajra";
+        if (source.StartsWith("AlgoWorker.Strategies.Sudarshan")) return "sudarshan";
+        if (source.StartsWith("AlgoWorker.Strategies.Shared.Ema9x21")) return "ema-9-21";
+        if (source.StartsWith("AlgoWorker.Strategies.Shared.FiveMin")) return "five-min";
         if (source.StartsWith("AlgoWorker.Startup")) return "worker";
         if (source.StartsWith("Microsoft.EntityFrameworkCore")) return "database";
 
@@ -75,10 +86,6 @@ public static class LoggingSetup
         return name switch
         {
             "Worker" or "Program" => "worker",
-            "SignalEngine" or "IndicatorEngine" or "VirtualPositionTracker" or "HistoricalSeederService" or "CandleAggregatorService" => "ema-21-50",
-            "BreakoutSignalEngine" or "BreakoutPositionTracker" or "FiveMinHistoricalSeederService" or "FiveMinCandleAggregatorService" => "orb",
-            "MacdSignalEngine" or "MacdPositionTracker" or "MacdHistoricalSeederService" or "ThreeMinCandleAggregatorService" => "macd",
-            "ReversalSignalEngine" or "ReversalPositionTracker" => "liquidity-sweep",
             "CprAnalysisService" or "CprPublisherService" => "cpr",
             "PcrPublisherService" => "pcr",
             "UpstoxRestClient" or "UpstoxWebSocketClient" or "UpstoxLoginService" or "ProtobufMarketDataDecoder"

@@ -53,31 +53,41 @@ public sealed record StrategyCardDef(string Id, string Name, string Tag, string 
 public static class SettingsUi
 {
     public const string TabStrategies = "Strategies";
+    public const string TabGlobal = "Global";
     public const string TabTelegram = "Telegram";
     public const string TabUpstox = "Upstox";
-    public const string TabSession = "Session";
 
-    public static readonly string[] Tabs = { TabStrategies, TabTelegram, TabUpstox, TabSession };
+    public static readonly string[] Tabs = { TabStrategies, TabGlobal, TabTelegram, TabUpstox };
 
-    public static string TabLabel(string tab) => tab == TabSession ? "Session & timing" : tab;
+    public static string TabLabel(string tab) => tab == TabGlobal ? "Global (all strategies)" : tab;
 
     public static string NormalizeTab(string? tab) => Tabs.Contains(tab) ? tab! : TabStrategies;
 
     public static string Key(SettingItem i) => i.Section + ":" + i.Key;
 
-    public static string Scope(string section) => section switch { "Strategy" => "Nifty", _ => section };
+    public static string Scope(string section) => section;
 
-    public static bool IsTrailing(SettingItem i) => i.Key.StartsWith("Trailing", StringComparison.Ordinal);
+    /// <summary>The five strategies: config section, display name and what it trades.</summary>
+    public static readonly (string Section, string Name, string Tag)[] StrategySections =
+    {
+        ("Dhruva",    "DHRUVA · EMA 21/50",             "NIFTY · 15 MIN"),
+        ("Prajna",    "PRAJNA · EMA 9/21 15m",          "NIFTY · 15 MIN"),
+        ("Mahayog",   "MAHAYOG · EMA 9/21 1h",          "NIFTY · 1 HOUR"),
+        ("Vajra",     "VAJRA · Opening Range Breakout", "NIFTY · 5 MIN"),
+        ("Sudarshan", "SUDARSHAN · Liquidity sweep CE", "NIFTY · 5 MIN"),
+    };
 
-    public static bool IsSession(SettingItem i) =>
-        (i.Section is "Strategy")
-        && (i.Key.EndsWith("Time", StringComparison.Ordinal) || i.Key == "TradeUpdateIntervalMinutes");
+    public static bool IsStrategySection(string section) => StrategySections.Any(x => x.Section == section);
+
+    /// <summary>The premium step-trailing rule is SUDARSHAN's; it has its own panel with a "what if" calculator.</summary>
+    public static bool IsTrailing(SettingItem i) => i.Section == "Sudarshan" && i.Key.StartsWith("Trailing", StringComparison.Ordinal);
 
     public static string TabOf(SettingItem i) => i.Section switch
     {
         "Telegram" => TabTelegram,
         "Upstox" => TabUpstox,
-        _ => IsSession(i) ? TabSession : TabStrategies
+        "Global" or "Pcr" => TabGlobal,
+        _ => TabStrategies
     };
 
     /// <summary>"TrailingInitialRiskPoints" -> "Trailing initial risk points"; acronyms (EMA, ADX, ORB) stay upper-case.</summary>
@@ -107,22 +117,21 @@ public static class SettingsUi
         return 1;
     }
 
-    /// <summary>Wraps the Nifty ("Strategy") rows for the _PairRow partial.</summary>
+    /// <summary>Wraps rows for the _PairRow partial.</summary>
     public static List<SettingPair> Pair(IEnumerable<SettingItem> nifty) => nifty.Select(x => new SettingPair(x)).ToList();
 
+    /// <summary>One card per strategy: on/off switch plus three key numbers (all read live from the form).</summary>
     public static readonly StrategyCardDef[] Cards =
     {
-        new("ema",  "EMA 21/50 + ADX",        "NIFTY · 15 MIN",    "nifty", "Strategy:EmaStrategyEnabled",
-            new[] { ("Candle", "Strategy:EmaCandleMinutes", " min"), ("Confirmation bars", "Strategy:ConfirmationBars", ""), ("Lot size", "Strategy:LotSize", "") }),
-        new("emaxa", "EMA 9/21 · A",           "NIFTY · 15 MIN",    "nifty", "EmaCross:StrategyAEnabled",
-            new[] { ("Stop-loss", "EmaCross:StrategyAStopPoints", " pts"), ("Premium cap", "EmaCross:StrategyAPremiumStopPercent", " %"), ("Lot size", "EmaCross:LotSize", "") }),
-        new("emaxb", "EMA 9/21 · B",           "NIFTY · 1 HOUR",    "nifty", "EmaCross:StrategyBEnabled",
-            new[] { ("Stop-loss", "EmaCross:StrategyBStopPoints", " pts"), ("Breakeven at", "EmaCross:StrategyBBreakevenAtR", " R"), ("Lot size", "EmaCross:LotSize", "") }),
-        new("orb",  "Opening Range Breakout", "NIFTY · 5 MIN",     "nifty", "Strategy:BreakoutStrategyEnabled",
-            new[] { ("Max trades / day", "Strategy:BreakoutMaxTradesPerDay", ""), ("Force exit", "Strategy:BreakoutForceExitTime", ""), ("Lot size", "Strategy:LotSize", "") }),
-        new("macd", "MACD",                   "NIFTY · 3 MIN",     "nifty", "Strategy:MacdStrategyEnabled",
-            new[] { ("Candle", "Strategy:MacdCandleMinutes", " min"), ("Force exit", "Strategy:MacdForceExitTime", ""), ("Lot size", "Strategy:MacdLotSize", "") }),
-        new("rev",  "Liquidity sweep (CE)",    "NIFTY · 5 MIN",     "nifty", "Strategy:ReversalStrategyEnabled",
-            new[] { ("Entries from", "Strategy:ReversalEarliestEntryTime", ""), ("Entries until", "Strategy:ReversalLastEntryTime", ""), ("Max trades / day", "Strategy:ReversalMaxTradesPerDay", "") })
+        new("dhruva",    "DHRUVA · EMA 21/50",        "NIFTY · 15 MIN", "nifty", "Dhruva:Enabled",
+            new[] { ("Fast / slow EMA", "Dhruva:FastPeriod", ""), ("Trail EMA", "Dhruva:TrailPeriod", ""), ("Last entry", "Dhruva:LastEntryTime", "") }),
+        new("prajna",    "PRAJNA · EMA 9/21 15m",     "NIFTY · 15 MIN", "nifty", "Prajna:Enabled",
+            new[] { ("Trail EMA", "Prajna:TrailPeriod", ""), ("Premium", "Prajna:PremiumTargetMid", ""), ("Last entry", "Prajna:LastEntryTime", "") }),
+        new("mahayog",   "MAHAYOG · EMA 9/21 1h",     "NIFTY · 1 HOUR", "nifty", "Mahayog:Enabled",
+            new[] { ("Trail EMA", "Mahayog:TrailPeriod", ""), ("Premium", "Mahayog:PremiumTargetMid", ""), ("Last entry", "Mahayog:LastEntryTime", "") }),
+        new("vajra",     "VAJRA · Opening Range Breakout", "NIFTY · 5 MIN", "nifty", "Vajra:Enabled",
+            new[] { ("Max trades / day", "Vajra:MaxTradesPerDay", ""), ("Last entry", "Vajra:LastEntryTime", ""), ("Force exit", "Vajra:ForceExitTime", "") }),
+        new("sudarshan", "SUDARSHAN · Liquidity sweep CE", "NIFTY · 5 MIN", "nifty", "Sudarshan:Enabled",
+            new[] { ("Entries from", "Sudarshan:EarliestEntryTime", ""), ("Entries until", "Sudarshan:LastEntryTime", ""), ("Max trades / day", "Sudarshan:MaxTradesPerDay", "") })
     };
 }

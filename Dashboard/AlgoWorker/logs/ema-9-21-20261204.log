@@ -539,3 +539,11 @@ System.Net.Http.HttpRequestException: No such host is known. (api.upstox.com:443
 2026-12-04 11:02:38.468 IST [INF] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: replaying 2312 closed 15-min candles to warm up the EMAs.
 2026-12-04 11:02:38.533 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
 2026-12-04 11:02:38.553 IST [WRN] AlgoWorker.EmaCross.EmaCrossService: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-04 15:26:10.312 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-04 15:26:11.066 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: replaying 2329 closed 15-min candles to warm up the EMAs.
+2026-12-04 15:26:11.108 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-04 15:26:11.110 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-04 15:32:05.370 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-04 15:34:09.089 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-04 15:35:36.681 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-04 15:38:24.452 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.

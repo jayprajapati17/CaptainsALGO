@@ -8,14 +8,15 @@ public static class Display
 {
     private static readonly CultureInfo In = CultureInfo.GetCultureInfo("en-IN");
 
+    /// <summary>Strategy names shown on the Dashboard. The enum values stay as stored in the DB; only the label changed.</summary>
     public static string Strategy(StrategyType s) => s switch
     {
-        StrategyType.Ema => "EMA",
-        StrategyType.Breakout => "Breakout",
-        StrategyType.Macd => "MACD",
-        StrategyType.Reversal => "Liquidity sweep (CE)",
-        StrategyType.EmaCrossA => "EMA 9/21 · 15m",
-        StrategyType.EmaCrossB => "EMA 9/21 · 1h",
+        StrategyType.Ema => "DHRUVA · EMA 21/50",
+        StrategyType.EmaCrossA => "PRAJNA · EMA 9/21 15m",
+        StrategyType.EmaCrossB => "MAHAYOG · EMA 9/21 1h",
+        StrategyType.Breakout => "VAJRA · ORB",
+        StrategyType.Reversal => "SUDARSHAN · Liquidity sweep",
+        StrategyType.Macd => "MACD (retired)",   // removed strategy; its old trades stay visible in History
         _ => s.ToString()
     };
 

@@ -6,7 +6,7 @@ namespace AlgoWorker.Services.Persistence;
 /// >>> NEW (Task 3): persists position lifecycle events to the shared
 /// database, alongside (not instead of) the existing Telegram alerts.
 /// Implementations use IDbContextFactory (not a directly-injected DbContext)
-/// because the callers (VirtualPositionTracker, BreakoutPositionTracker) are
+/// because the callers (DhruvaTracker, VajraTracker) are
 /// singletons, and EF Core's DbContext is not safe to hold long-lived inside one.
 /// </summary>
 public interface IPositionRepository

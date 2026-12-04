@@ -1,6 +1,5 @@
 using AlgoData.Models;
 using AlgoWorker.Configuration;
-using AlgoWorker.EmaCross;
 using Microsoft.Extensions.Options;
 
 namespace AlgoWorker.Services;
@@ -15,18 +14,13 @@ public sealed class TradeUpdateService : BackgroundService
     private static readonly TimeOnly MarketOpen = new(9, 15);
     private static readonly TimeOnly MarketClose = new(15, 30);
 
-    private readonly VirtualPositionTracker _ema;
-    private readonly BreakoutPositionTracker _breakout;
-    private readonly MacdPositionTracker _macd;
-    private readonly ReversalPositionTracker _sweep;
-    private readonly EmaCrossService _emaCross;
-    private readonly StrategyOptions _options;
+    private readonly IReadOnlyList<IStrategy> _strategies;
+    private readonly GlobalOptions _options;
     private readonly ILogger<TradeUpdateService> _logger;
 
-    public TradeUpdateService(VirtualPositionTracker ema, BreakoutPositionTracker breakout, MacdPositionTracker macd, ReversalPositionTracker sweep,
-        EmaCrossService emaCross, IOptions<StrategyOptions> options, ILogger<TradeUpdateService> logger)
+    public TradeUpdateService(IEnumerable<IStrategy> strategies, IOptions<GlobalOptions> options, ILogger<TradeUpdateService> logger)
     {
-        _ema = ema; _breakout = breakout; _macd = macd; _sweep = sweep; _emaCross = emaCross;
+        _strategies = strategies.ToList();
         _options = options.Value;
         _logger = logger;
     }
@@ -41,12 +35,11 @@ public sealed class TradeUpdateService : BackgroundService
 
             if (!IsMarketHours(MarketTime.Now)) continue;
 
-            var interval = TimeSpan.FromMinutes(Math.Max(1, _options.TradeUpdateIntervalMinutes));
-            await Safe(() => _ema.SendDueUpdatesAsync(stoppingToken), "EMA 21/50");
-            await Safe(() => _breakout.SendDueUpdatesAsync(stoppingToken), "ORB");
-            await Safe(() => _macd.SendDueUpdatesAsync(stoppingToken), "MACD");
-            await Safe(() => _sweep.SendDueUpdatesAsync(stoppingToken), "Liquidity sweep");
-            await Safe(() => _emaCross.SendDueUpdatesAsync(interval, stoppingToken), "EMA 9/21");
+            foreach (var strategy in _strategies)
+            {
+                var s = strategy;
+                await Safe(() => s.SendDueUpdatesAsync(stoppingToken), s.Name);
+            }
         }
     }
 

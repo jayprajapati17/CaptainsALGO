@@ -16,11 +16,11 @@ namespace AlgoWorker.Services;
 public sealed class MarketHoursService
 {
     private readonly UpstoxRestClient _restClient;
-    private readonly StrategyOptions _options;
+    private readonly GlobalOptions _options;
     private readonly IClock _clock;
     private readonly ILogger<MarketHoursService> _logger;
 
-    public MarketHoursService(UpstoxRestClient restClient, IOptions<StrategyOptions> options, IClock clock, ILogger<MarketHoursService> logger)
+    public MarketHoursService(UpstoxRestClient restClient, IOptions<GlobalOptions> options, IClock clock, ILogger<MarketHoursService> logger)
     {
         _restClient = restClient;
         _options = options.Value;

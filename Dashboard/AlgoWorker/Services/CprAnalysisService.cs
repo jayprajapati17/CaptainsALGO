@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using AlgoWorker.Configuration;
 using AlgoWorker.Models;
@@ -16,10 +16,10 @@ namespace AlgoWorker.Services;
 /// </summary>
 public sealed class CprAnalysisService
 {
-    private readonly StrategyOptions _options;
+    private readonly GlobalOptions _options;
     private readonly ILogger<CprAnalysisService> _logger;
 
-    public CprAnalysisService(IOptions<StrategyOptions> options, ILogger<CprAnalysisService> logger)
+    public CprAnalysisService(IOptions<GlobalOptions> options, ILogger<CprAnalysisService> logger)
     {
         _options = options.Value;
         _logger = logger;

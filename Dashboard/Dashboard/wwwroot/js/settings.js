@@ -239,7 +239,7 @@ import { slOffset } from './lib/trailing.js';
     }
 
     function params() {
-        const sec = 'Strategy';
+        const sec = 'Sudarshan';   // the premium step-trailing rule belongs to SUDARSHAN
         const p = {
             risk: num(sec + ':TrailingInitialRiskPoints', 15),
             step: num(sec + ':TrailingStepPoints', 5),
@@ -271,7 +271,7 @@ import { slOffset } from './lib/trailing.js';
 
         // what-if calculator: an illustrative entry premium (Rs 100)
         const entry = 100;
-        const lot = num('Strategy:LotSize', 65);
+        const lot = num('Global:LotSize', 65);
         const pnl = curOff * lot;
         const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
         set('stGainVal', '+' + gain);

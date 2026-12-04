@@ -1,4 +1,4 @@
-using AlgoWorker.EmaCross;
+using AlgoWorker.Strategies.Shared.Ema9x21;
 using AlgoData.Models;
 using AlgoWorker.Configuration;
 using AlgoWorker.Hubs;
@@ -32,38 +32,17 @@ public static class EndpointMapping
     // ---- Command API: manual close + open-position snapshot ----
     private static void MapPositionEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/positions/{id:int}/close", async (
-            int id, VirtualPositionTracker vpt, BreakoutPositionTracker bpt, MacdPositionTracker mpt,
-            ReversalPositionTracker rpt, EmaCrossService emaCross, CancellationToken ct) =>
+        app.MapPost("/api/positions/{id:int}/close", async (int id, IEnumerable<IStrategy> strategies, CancellationToken ct) =>
         {
-            if (await vpt.ForceCloseAsync(id, ct))
-                return Results.Ok(new { closed = true, strategy = "Ema" });
-
-            if (await bpt.ForceCloseAsync(id, ct))
-                return Results.Ok(new { closed = true, strategy = "Breakout" });
-
-            if (await mpt.ForceCloseAsync(id, ct))
-                return Results.Ok(new { closed = true, strategy = "Macd" });
-
-            if (await rpt.ForceCloseAsync(id, ct))
-                return Results.Ok(new { closed = true, strategy = "Reversal" });
-
-            if (await emaCross.ForceCloseAsync(id, ct))
-                return Results.Ok(new { closed = true, strategy = "EmaCross" });
+            foreach (var strategy in strategies)
+                if (await strategy.ForceCloseAsync(id, ct))
+                    return Results.Ok(new { closed = true, strategy = strategy.Name });
 
             return Results.NotFound(new { closed = false, message = $"No OPEN position found with Id {id}." });
         });
 
-        app.MapGet("/api/positions/open", (VirtualPositionTracker vpt, BreakoutPositionTracker bpt, MacdPositionTracker mpt,
-            ReversalPositionTracker rpt, EmaCrossService emaCross) =>
-        {
-            var all = vpt.GetOpenPositionsSnapshot()
-                .Concat(bpt.GetOpenPositionsSnapshot())
-                .Concat(mpt.GetOpenPositionsSnapshot())
-                .Concat(rpt.GetOpenPositionsSnapshot())
-                .Concat(emaCross.GetOpenPositionsSnapshot());
-            return Results.Ok(all);
-        });
+        app.MapGet("/api/positions/open", (IEnumerable<IStrategy> strategies) =>
+            Results.Ok(strategies.SelectMany(s => s.GetOpenPositionsSnapshot())));
     }
 
     // ---- Upstox OAuth: "Generate token" opens /authorize in a new tab; login/OTP happens at Upstox, which redirects to /callback ----
@@ -186,7 +165,7 @@ public static class EndpointMapping
     {
         app.MapGet("/health", async (
             UpstoxWebSocketClient feed, MarketHoursService marketHours, ITokenRepository tokens,
-            IOptions<UpstoxOptions> upstox, IEnumerable<IMarketFeedConsumer> consumers, CancellationToken ct) =>
+            IOptions<UpstoxOptions> upstox, CancellationToken ct) =>
         {
             var now = DateTimeOffset.UtcNow;
             var marketShouldBeOpen = marketHours.IsWithinConfiguredWindow(now);
@@ -200,8 +179,6 @@ public static class EndpointMapping
             }
 
             var indices = new List<IndexHealth> { Index("Nifty 50", upstox.Value.NiftyInstrumentKey) };
-            foreach (var key in consumers.SelectMany(c => c.FeedInstrumentKeys).Distinct())
-                indices.Add(Index(key, key));
 
             // "Stale" = no tick for 2 minutes while the market should be open (an index ticks several times a second).
             var stale = indices.Any(i => i.AgeSeconds is null || i.AgeSeconds > 120);
