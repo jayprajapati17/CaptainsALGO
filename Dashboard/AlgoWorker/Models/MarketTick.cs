@@ -10,4 +10,6 @@ public sealed record MarketTick(
     DateTimeOffset Timestamp,
     decimal LastTradedPrice,
     long LastTradedQuantity,
-    long TotalVolume);
+    long TotalVolume,
+    double OpenInterest = 0,
+    double? Delta = null);

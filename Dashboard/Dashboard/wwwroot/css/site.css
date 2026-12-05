@@ -3634,3 +3634,248 @@ h1, h2, h3, h4 {
         flex-wrap: wrap;
     }
 }
+
+
+/* ====================================================================
+   Live > Option chain tab (optionchain.js)
+   ==================================================================== */
+.oc {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.oc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 12px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+
+.oc-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.oc-k {
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+.oc-stat b {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.oc-spot {
+    font-size: 26px !important;
+}
+
+.oc-sel .form-select {
+    min-height: 40px;
+    width: 80px;
+}
+
+.oc-spacer {
+    flex: 1 1 auto;
+}
+
+.oc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: center;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+}
+
+.oc-pause {
+    align-self: center;
+    min-height: 44px;
+    padding: 0 18px;
+}
+
+.oc-scroll {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.oc-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+    .oc-table th, .oc-table td {
+        padding: 11px 12px;
+        text-align: right;
+        border-bottom: 1px solid var(--border-soft);
+        white-space: nowrap;
+    }
+
+.oc-group th {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: .12em;
+    font-weight: 700;
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 10px 0;
+}
+
+    .oc-group th:nth-child(2) {
+        background: var(--border);
+    }
+
+.oc-cols th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--border-strong);
+}
+
+    .oc-cols th:nth-child(5) {
+        text-align: center;
+        background: var(--surface-sunken);
+    }
+
+.oc-table td.oc-strike {
+    text-align: center;
+    font-weight: 600;
+    background: var(--surface-sunken);
+}
+
+.oc-table tr.oc-atm td {
+    outline: 0;
+    box-shadow: inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink);
+}
+
+    .oc-table tr.oc-atm td.oc-strike {
+        background: var(--amber-tint);
+        color: var(--amber-ink);
+    }
+
+.oc-table td.oc-itm {
+    background-color: var(--surface-sunken);
+}
+
+.oc-table td.oc-oi {
+    background-image: linear-gradient(to left, var(--border-strong) var(--w, 0%), transparent var(--w, 0%));
+}
+
+.oc-table td.oc-oi-pe {
+    background-image: linear-gradient(to right, var(--border-strong) var(--w, 0%), transparent var(--w, 0%));
+}
+
+.oc-table td.oc-ltp {
+    font-weight: 600;
+}
+
+.oc-table tfoot td {
+    background: var(--surface-sunken);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 0;
+    font-weight: 600;
+}
+
+    .oc-table tfoot td.oc-tl, .oc-table tfoot td.oc-tc {
+        font-size: 12px;
+        color: var(--ink-2);
+    }
+
+    .oc-table tfoot td.oc-tc {
+        text-align: center;
+    }
+
+@keyframes oc-flash-up {
+    from {
+        background-color: var(--gain-tint);
+        color: var(--gain-ink);
+    }
+
+    to {
+        background-color: transparent;
+    }
+}
+
+@keyframes oc-flash-down {
+    from {
+        background-color: var(--loss-tint);
+        color: var(--loss-ink);
+    }
+
+    to {
+        background-color: transparent;
+    }
+}
+
+.oc-table td.oc-up {
+    animation: oc-flash-up .6s ease-out;
+    color: var(--gain-ink);
+}
+
+.oc-table td.oc-down {
+    animation: oc-flash-down .6s ease-out;
+    color: var(--loss-ink);
+}
+
+.oc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    font-size: 13px;
+    color: var(--ink-2);
+}
+
+    .oc-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+.oc-sw {
+    display: inline-block;
+    width: 22px;
+    height: 14px;
+    border: 1px solid var(--border-strong);
+}
+
+.oc-sw-up {
+    background: var(--gain-tint);
+}
+
+.oc-sw-down {
+    background: var(--loss-tint);
+}
+
+.oc-sw-itm {
+    background: var(--surface-sunken);
+}
+
+.oc-sw-atm {
+    background: var(--amber-tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oc-table td.oc-up, .oc-table td.oc-down {
+        animation: none;
+    }
+}

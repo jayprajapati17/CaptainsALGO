@@ -22,6 +22,7 @@ public static class EndpointMapping
     {
         app.MapHub<PositionHub>("/hubs/positions");
         app.MapPositionEndpoints();
+        app.MapGet("/api/option-chain", (OptionChainService chain) => chain.Latest is { } snapshot ? Results.Ok(snapshot) : Results.NoContent());
         app.MapUpstoxAuthEndpoints();
         app.MapTelegramEndpoints();
         app.MapSettingsEndpoints(dbConfigSource);

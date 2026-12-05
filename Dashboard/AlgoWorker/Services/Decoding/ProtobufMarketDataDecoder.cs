@@ -71,13 +71,17 @@ public sealed class ProtobufMarketDataDecoder : IMarketDataDecoder
             }
 
             var volume = feed.FullFeed?.MarketFF?.Vtt ?? 0L; // indices don't carry a traded volume
+            var openInterest = feed.FullFeed?.MarketFF?.Oi ?? 0d;
+            double? delta = feed.FullFeed?.MarketFF?.OptionGreeks is { } greeks ? greeks.Delta : null;
 
             ticks.Add(new MarketTick(
                 InstrumentKey: instrumentKey,
                 Timestamp: DateTimeOffset.FromUnixTimeMilliseconds(response.CurrentTs),
                 LastTradedPrice: (decimal)ltpc.Ltp,
                 LastTradedQuantity: ltpc.Ltq,
-                TotalVolume: volume));
+                TotalVolume: volume,
+                OpenInterest: openInterest,
+                Delta: delta));
         }
 
         return ticks;

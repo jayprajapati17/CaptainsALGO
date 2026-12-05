@@ -404,6 +404,8 @@
         .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
         .build();
 
+    window.AlgoLiveHub = connection;   // shared with optionchain.js (same SignalR connection)
+
     connection.on('PositionChanged', p => { markTick(); upsert(p); });
     connection.on('PcrChanged', renderPcr);
 

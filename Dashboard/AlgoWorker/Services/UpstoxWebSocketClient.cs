@@ -20,6 +20,9 @@ public sealed class UpstoxWebSocketClient : IAsyncDisposable
 
     private ClientWebSocket? _socket;
     private readonly HashSet<string> _subscribedKeys = new();
+    private readonly HashSet<string> _pinnedKeys = new();   // kept subscribed for the option chain page
+    private readonly HashSet<string> _heldKeys = new();     // subscribed for an open position (strategies)
+    private readonly object _keysLock = new();
     private readonly SemaphoreSlim _sendLock = new(1, 1);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> _lastTickAt = new();
 
@@ -40,7 +43,7 @@ public sealed class UpstoxWebSocketClient : IAsyncDisposable
     public bool IsConnected => _socket?.State == WebSocketState.Open;
 
     /// <summary>How many instruments are currently subscribed (indices + any open option contracts).</summary>
-    public int SubscribedCount => _subscribedKeys.Count;
+    public int SubscribedCount { get { lock (_keysLock) return _subscribedKeys.Count; } }
 
     /// <summary>When the most recent tick arrived for an instrument, or null if none has arrived since the Worker started (used by /health).</summary>
     public DateTimeOffset? LastTickAt(string instrumentKey) =>
@@ -49,7 +52,7 @@ public sealed class UpstoxWebSocketClient : IAsyncDisposable
     /// <summary>Connects (or reconnects) and subscribes to the given instrument keys. Runs until <paramref name="ct"/> is cancelled.</summary>
     public async Task RunAsync(IReadOnlyCollection<string> instrumentKeys, CancellationToken ct)
     {
-        _subscribedKeys.UnionWith(instrumentKeys);
+        lock (_keysLock) _subscribedKeys.UnionWith(instrumentKeys);
         var backoff = TimeSpan.FromSeconds(5);
         var maxBackoff = TimeSpan.FromSeconds(60);
 
@@ -57,7 +60,8 @@ public sealed class UpstoxWebSocketClient : IAsyncDisposable
         {
             try
             {
-                await ConnectAndSubscribeAsync(_subscribedKeys.ToArray(), ct);
+                string[] keys; lock (_keysLock) keys = _subscribedKeys.ToArray();
+                await ConnectAndSubscribeAsync(keys, ct);
                 backoff = TimeSpan.FromSeconds(5); // reset after a clean connect
                 await ReceiveLoopAsync(ct);
             }
@@ -78,17 +82,51 @@ public sealed class UpstoxWebSocketClient : IAsyncDisposable
     /// <summary>Adds an instrument (e.g. the option contract for a freshly-opened virtual position) to the live subscription.</summary>
     public async Task SubscribeAsync(string instrumentKey, CancellationToken ct)
     {
-        _subscribedKeys.Add(instrumentKey);
+        lock (_keysLock) { _subscribedKeys.Add(instrumentKey); _heldKeys.Add(instrumentKey); }
         if (IsConnected)
             await SendSubMessageAsync("sub", new[] { instrumentKey }, ct);
     }
 
-    /// <summary>Removes an instrument from the live subscription (e.g. once a virtual position closes).</summary>
+    /// <summary>Removes an instrument from the live subscription (e.g. once a virtual position closes) -- unless the option chain page still needs it.</summary>
     public async Task UnsubscribeAsync(string instrumentKey, CancellationToken ct)
     {
-        _subscribedKeys.Remove(instrumentKey);
+        lock (_keysLock)
+        {
+            _heldKeys.Remove(instrumentKey);
+            if (_pinnedKeys.Contains(instrumentKey)) return;
+            _subscribedKeys.Remove(instrumentKey);
+        }
         if (IsConnected)
             await SendSubMessageAsync("unsub", new[] { instrumentKey }, ct);
+    }
+
+    /// <summary>Keeps these instruments subscribed for the live option chain (a position closing on one of them does not drop it).</summary>
+    public async Task PinAsync(IReadOnlyCollection<string> instrumentKeys, CancellationToken ct)
+    {
+        if (instrumentKeys.Count == 0) return;
+        string[] fresh;
+        lock (_keysLock)
+        {
+            fresh = instrumentKeys.Where(k => !_subscribedKeys.Contains(k)).ToArray();
+            foreach (var k in instrumentKeys) { _pinnedKeys.Add(k); _subscribedKeys.Add(k); }
+        }
+        if (fresh.Length > 0 && IsConnected)
+            await SendSubMessageAsync("sub", fresh, ct);
+    }
+
+    /// <summary>Releases option-chain instruments; those an open position still holds stay subscribed.</summary>
+    public async Task UnpinAsync(IReadOnlyCollection<string> instrumentKeys, CancellationToken ct)
+    {
+        if (instrumentKeys.Count == 0) return;
+        string[] drop;
+        lock (_keysLock)
+        {
+            foreach (var k in instrumentKeys) _pinnedKeys.Remove(k);
+            drop = instrumentKeys.Where(k => !_heldKeys.Contains(k)).ToArray();
+            foreach (var k in drop) _subscribedKeys.Remove(k);
+        }
+        if (drop.Length > 0 && IsConnected)
+            await SendSubMessageAsync("unsub", drop, ct);
     }
 
     private async Task ConnectAndSubscribeAsync(IReadOnlyCollection<string> instrumentKeys, CancellationToken ct)

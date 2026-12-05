@@ -28,4 +28,10 @@ public sealed class GlobalOptions
 
     [Setting("CPR", "CPR width above this % of the close reads as Wide (range-bound read).")]
     public double CprWideThresholdPercent { get; set; } = 0.40;
+
+    [Setting("Option chain", "Show the live Nifty option chain on the Live page (LTP, OI, Delta, Volume of the strikes around ATM, updated every second).")]
+    public bool OptionChainEnabled { get; set; } = true;
+
+    [Setting("Option chain", "Strikes shown on each side of the ATM strike (5 = 11 rows). The Worker keeps 2 x (2N+1) option contracts subscribed on the Upstox feed.")]
+    public int OptionChainStrikesEachSide { get; set; } = 5;
 }

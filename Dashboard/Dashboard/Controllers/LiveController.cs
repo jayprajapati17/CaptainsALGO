@@ -70,6 +70,25 @@ public sealed class LiveController : Controller
         }
     }
 
+    /// <summary>Option chain tab: the Worker's latest snapshot (first paint, and after hours when nothing is pushed). 204 = none yet.</summary>
+    [HttpGet]
+    public async Task<IActionResult> OptionChain(CancellationToken ct)
+    {
+        try
+        {
+            var client = _httpClientFactory.CreateClient("WorkerApi");
+            using var response = await client.GetAsync("/api/option-chain", ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return NoContent();
+            response.EnsureSuccessStatusCode();
+            return Content(await response.Content.ReadAsStringAsync(ct), "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Option chain fetch failed.");
+            return StatusCode(502, new { message = "Worker Service unreachable." });
+        }
+    }
+
     /// <summary>"Exit" button: forwards to the Worker's POST /api/positions/{id}/close.</summary>
     [HttpPost]
     public async Task<IActionResult> Close(int id, CancellationToken ct)

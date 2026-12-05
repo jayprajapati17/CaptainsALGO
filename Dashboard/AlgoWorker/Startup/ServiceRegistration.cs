@@ -80,6 +80,8 @@ public static class ServiceRegistration
         services.AddHostedService<CprPublisherService>();   // today's + tomorrow's CPR for Nifty -> DailyCpr table
         services.AddHostedService<TradeUpdateService>();    // running-trade Telegram updates every TradeUpdateIntervalMinutes
         services.AddHostedService<PcrPublisherService>();   // put/call ratio of Nifty every ~90 s in market hours -> PcrSnapshot table + Live page
+        services.AddSingleton<OptionChainService>();
+        services.AddHostedService(sp => sp.GetRequiredService<OptionChainService>());   // live Nifty option chain (ATM +/- N strikes) -> Live page, once a second
 
         services.AddHostedService<Worker>();
         return services;

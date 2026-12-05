@@ -7,6 +7,7 @@
      data-hub-url="@Model.PositionsHubUrl"
      data-close-url="@Url.Action("Close", "Live")"
      data-open-url="@Url.Action("Open", "Live")"
+     data-chain-url="@Url.Action("OptionChain", "Live")"
      data-initial-risk="@Model.InitialRiskPoints.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
      data-target-points="@Model.TargetPoints.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)">
 
@@ -30,49 +31,114 @@
         <div class="alert alert-warning py-2 mb-0" role="alert">@Model.WorkerError</div>
     }
 
-    @* ---------- Market band: one slim card for the index (live spot, PCR, CPR ranges) ---------- *@
-    <section class="ix-band">
-        <partial name="_IndexCard" model="Model.NiftyCpr" />
+    @* ---------- Sub tabs: Positions | Option chain (client-side switch; both stay live) ---------- *@
+    <div class="chip-group" id="liveTabs" role="tablist" aria-label="Live view">
+        <a href="#" class="chip chip-active" role="tab" aria-selected="true" data-live-tab="positions">Positions</a>
+        <a href="#" class="chip" role="tab" aria-selected="false" data-live-tab="chain">Option chain</a>
+    </div>
+
+    @* ---------- Option chain: ATM +/- N strikes, LTP / Delta / OI / Volume, pushed by the Worker every second (optionchain.js) ---------- *@
+    <section id="chainPanel" class="oc d-none" aria-label="Live Nifty option chain">
+        <div class="oc-bar">
+            <div class="oc-stat"><span class="oc-k">NIFTY 50 &middot; spot</span><b class="oc-spot num" id="ocSpot">&mdash;</b></div>
+            <div class="oc-stat"><span class="oc-k">Expiry</span><b class="num" id="ocExpiry">&mdash;</b></div>
+            <div class="oc-stat"><span class="oc-k">ATM strike</span><b class="num" id="ocAtm">&mdash;</b></div>
+            <div class="oc-stat"><span class="oc-k">PCR (OI, shown strikes)</span><b class="num" id="ocPcr">&mdash;</b></div>
+            <label class="oc-stat oc-sel">
+                <span class="oc-k">Strikes each side</span>
+                <select id="ocSides" class="form-select form-select-sm"></select>
+            </label>
+            <div class="oc-spacer"></div>
+            <span class="oc-pill" id="ocPill"><i class="status-dot status-connecting" id="ocDot"></i><span id="ocStatus">Waiting for data&hellip;</span></span>
+            <button type="button" class="btn btn-sm btn-dark oc-pause" id="ocPause">Pause</button>
+        </div>
+
+        <div class="oc-scroll">
+            <table class="oc-table" id="ocTable">
+                <thead>
+                    <tr class="oc-group"><th colspan="4">CALLS (CE)</th><th>STRIKE</th><th colspan="4">PUTS (PE)</th></tr>
+                    <tr class="oc-cols">
+                        <th>Volume</th>
+                        <th>OI</th>
+                        <th>Delta</th>
+                        <th>LTP</th>
+                        <th>Price</th>
+                        <th>LTP</th>
+                        <th>Delta</th>
+                        <th>OI</th>
+                        <th>Volume</th>
+                    </tr>
+                </thead>
+                <tbody id="ocBody"></tbody>
+                <tfoot>
+                    <tr>
+                        <td class="num" id="ocCeVol">&mdash;</td>
+                        <td class="num" id="ocCeOi">&mdash;</td>
+                        <td></td>
+                        <td class="oc-tl">Total CE</td>
+                        <td class="oc-tc">&Sigma; shown</td>
+                        <td class="oc-tl">Total PE</td>
+                        <td></td>
+                        <td class="num" id="ocPeOi">&mdash;</td>
+                        <td class="num" id="ocPeVol">&mdash;</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="oc-legend">
+            <span><i class="oc-sw oc-sw-up"></i>LTP up &#9650;</span>
+            <span><i class="oc-sw oc-sw-down"></i>LTP down &#9660;</span>
+            <span><i class="oc-sw oc-sw-itm"></i>ITM side</span>
+            <span><i class="oc-sw oc-sw-atm"></i>ATM row</span>
+            <span>Bar behind OI = share of the largest OI shown</span>
+        </div>
     </section>
 
-    @* ---------- Positions ---------- *@
-    <section class="d-flex flex-column gap-3">
-        <div class="ct-toolbar">
-            <div class="d-flex flex-column gap-1">
-                <h2 class="ct-section-title">Open positions</h2>
-                <div class="gauge-legend">
-                    <span><i style="background:var(--loss)"></i>Stop-loss</span>
-                    <span><i style="background:var(--ink)"></i>Entry</span>
-                    <span><i style="background:var(--amber)"></i>Target (+<span id="targetLegend">@Model.TargetPoints.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span>)</span>
+    <div id="positionsPanel" class="d-flex flex-column gap-4">
+        @* ---------- Market band: one slim card for the index (live spot, PCR, CPR ranges) ---------- *@
+        <section class="ix-band">
+            <partial name="_IndexCard" model="Model.NiftyCpr" />
+        </section>
+
+        @* ---------- Positions ---------- *@
+        <section class="d-flex flex-column gap-3">
+            <div class="ct-toolbar">
+                <div class="d-flex flex-column gap-1">
+                    <h2 class="ct-section-title">Open positions</h2>
+                    <div class="gauge-legend">
+                        <span><i style="background:var(--loss)"></i>Stop-loss</span>
+                        <span><i style="background:var(--ink)"></i>Entry</span>
+                        <span><i style="background:var(--amber)"></i>Target (+<span id="targetLegend">@Model.TargetPoints.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span>)</span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="pnl-pill pnl-up" id="pnlPill" title="Combined P&amp;L of all open positions">
+                        <span class="pnl-pill-label">Open P&amp;L</span>
+                        <span class="pnl-pill-value" id="totalPnl">&#8377;0.00</span>
+                        <span class="pnl-pill-sub"><span id="openCount">0</span> open &middot; 1 lot each</span>
+                    </div>
+                    <div class="chip-group" id="strategyFilter">
+                        <a href="#" class="chip chip-active" data-filter="all">All</a>
+                        <a href="#" class="chip" data-filter="Ema">DHRUVA</a>
+                        <a href="#" class="chip" data-filter="EmaCrossA">PRAJNA</a>
+                        <a href="#" class="chip" data-filter="EmaCrossB">MAHAYOG</a>
+                        <a href="#" class="chip" data-filter="Breakout">VAJRA</a>
+                        <a href="#" class="chip" data-filter="Reversal">SUDARSHAN</a>
+                    </div>
                 </div>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-3">
-            <div class="pnl-pill pnl-up" id="pnlPill" title="Combined P&amp;L of all open positions">
-                <span class="pnl-pill-label">Open P&amp;L</span>
-                <span class="pnl-pill-value" id="totalPnl">&#8377;0.00</span>
-                <span class="pnl-pill-sub"><span id="openCount">0</span> open &middot; 1 lot each</span>
-            </div>
-            <div class="chip-group" id="strategyFilter">
-                <a href="#" class="chip chip-active" data-filter="all">All</a>
-                <a href="#" class="chip" data-filter="Ema">DHRUVA</a>
-                <a href="#" class="chip" data-filter="EmaCrossA">PRAJNA</a>
-                <a href="#" class="chip" data-filter="EmaCrossB">MAHAYOG</a>
-                <a href="#" class="chip" data-filter="Breakout">VAJRA</a>
-                <a href="#" class="chip" data-filter="Reversal">SUDARSHAN</a>
-            </div>
-            </div>
-        </div>
 
-        <div id="emptyState" class="ct-card empty-state d-none">
-            No open positions right now. A new row will appear here automatically when a signal fires.
-        </div>
+            <div id="emptyState" class="ct-card empty-state d-none">
+                No open positions right now. A new row will appear here automatically when a signal fires.
+            </div>
 
-        @* One card per open position; live.js adds, updates and removes them. *@
-        <div id="positionTableWrap">
-            <div class="pcards" id="positionGrid"></div>
-        </div>
+            @* One card per open position; live.js adds, updates and removes them. *@
+            <div id="positionTableWrap">
+                <div class="pcards" id="positionGrid"></div>
+            </div>
 
-    </section>
+        </section>
+    </div>
 </div>
 
 <script type="application/json" id="initialPositions">@Html.Raw(Json.Serialize(Model.Positions))</script>
@@ -80,4 +146,5 @@
 @section Scripts {
     @* signalr.min.js is loaded once, globally, from _Layout.cshtml (the token widget needs it on every page). *@
     <script src="~/js/live.js" asp-append-version="true"></script>
+    <script src="~/js/optionchain.js" asp-append-version="true"></script>
 }
