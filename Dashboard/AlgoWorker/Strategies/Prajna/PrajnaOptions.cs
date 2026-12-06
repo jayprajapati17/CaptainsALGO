@@ -1,7 +1,7 @@
 namespace AlgoWorker.Strategies.Prajna;
 
 /// <summary>PRAJNA = EMA 9/21 crossover on Nifty 15-minute candles, bought CE/PE chosen by premium, held until its stop-losses. CPR entry filter.</summary>
-public sealed class PrajnaOptions : IEma9x21Settings
+public class PrajnaOptions : IEma9x21Settings
 {
     public const string SectionName = "Prajna";
     private const string G = "Prajna (EMA 9/21 · 15 min)";

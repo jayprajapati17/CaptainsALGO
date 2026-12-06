@@ -20,8 +20,7 @@ public sealed class Ema9x21Runner
 {
     private readonly Ema9x21Variant _v;
     private readonly IEma9x21Settings _opt;
-    private readonly GlobalOptions _global;
-    private readonly UpstoxOptions _upstox;
+    private readonly IndexProfile _profile;
     private readonly Ema9x21OptionSelector _selector;
     private readonly UpstoxRestClient _rest;
     private readonly UpstoxWebSocketClient _ws;
@@ -48,11 +47,11 @@ public sealed class Ema9x21Runner
 
     private Ema9x21Leg? _leg;
 
-    public Ema9x21Runner(Ema9x21Variant variant, GlobalOptions global, UpstoxOptions upstox, Ema9x21OptionSelector selector,
+    public Ema9x21Runner(Ema9x21Variant variant, IndexProfile profile, Ema9x21OptionSelector selector,
         UpstoxRestClient rest, UpstoxWebSocketClient ws, TelegramAlertService telegram, IPositionRepository positions,
         ISignalLogRepository signalLog, IHubContext<PositionHub> hub, IClock clock, ILogger logger)
     {
-        _v = variant; _opt = variant.Settings; _global = global; _upstox = upstox; _selector = selector; _rest = rest; _ws = ws; _telegram = telegram;
+        _v = variant; _opt = variant.Settings; _profile = profile; _selector = selector; _rest = rest; _ws = ws; _telegram = telegram;
         _positions = positions; _signalLog = signalLog; _hub = hub; _clock = clock; _logger = logger;
         _adx = new WilderAdx(variant.AdxPeriod);
         _filter = variant.CreateFilter();
@@ -77,11 +76,7 @@ public sealed class Ema9x21Runner
         await _gate.WaitAsync(ct);
         try
         {
-            if (_deferredSignal is { } deferred)
-            {
-                _deferredSignal = null;
-                if (_leg == null) await OpenLegAsync(deferred.Signal.Bullish ? Side.Long : Side.Short, null, ct, deferred.Signal, whyOverride: deferred.Why + " (entered at the next session open)");
-            }
+            await RunDeferredSignalAsync(ct);
 
             if (_leg is { } leg && leg.Instrument.Expiry.DayNumber - today.DayNumber <= _opt.RollWhenDaysToExpiryAtMost)
             {
@@ -92,6 +87,31 @@ public sealed class Ema9x21Runner
             }
         }
         finally { _gate.Release(); }
+    }
+
+    /// <summary>Carries out a signal that was kept for the next session (or for the opening of the entry window), once entries are allowed.</summary>
+    private async Task RunDeferredSignalAsync(CancellationToken ct)
+    {
+        if (_deferredSignal is not { } deferred) return;
+        if (!_profile.EntryAllowed(DateTimeOffset.UtcNow)) return;   // still before the window: tried again on the next cycle
+        _deferredSignal = null;
+        if (_leg == null) await OpenLegAsync(deferred.Signal.Bullish ? Side.Long : Side.Short, null, ct, deferred.Signal, whyOverride: deferred.Why + " (entered at the next session open)");
+    }
+
+    /// <summary>Called by the service loop every few seconds during the session.</summary>
+    public async Task OnCycleAsync(CancellationToken ct)
+    {
+        if (_deferredSignal is null) return;
+        await _gate.WaitAsync(ct);
+        try { await RunDeferredSignalAsync(ct); }
+        finally { _gate.Release(); }
+    }
+
+    private bool ClockBeforeEntryWindow()
+    {
+        // True while it is earlier than today's window start (a signal of yesterday's last candle waits for it).
+        var now = AlgoData.Models.MarketTime.ToIst(DateTimeOffset.UtcNow);
+        return now.TimeOfDay < new TimeSpan(12, 0, 0);
     }
 
     private async Task PersistLiveAsync(CancellationToken ct)
@@ -170,7 +190,7 @@ public sealed class Ema9x21Runner
                     ? $"Waiting for the next candle: a bullish candle closing {(isUp ? "above" : "below")} {bar.Close:N2} confirms it."
                     : "Skipped: the entry filter (" + (_v.Name == "Prajna" ? "CPR" : "ADX") + ") did not allow this crossover.";
                 _logger.LogInformation("EMA 9/21 {Name}: {Dir} crossover at {Time:HH:mm}. {Status}", _v.Name, isUp ? "bullish" : "bearish", bar.Time, status);
-                await _telegram.SendCrossoverAlertAsync(_v.Label, isUp, isUp ? "EMA 9 crossed above EMA 21" : "EMA 9 crossed below EMA 21", "Nifty",
+                await _telegram.SendCrossoverAlertAsync(_v.Label, isUp, isUp ? "EMA 9 crossed above EMA 21" : "EMA 9 crossed below EMA 21", _profile.Name,
                     (decimal)bar.High, (decimal)bar.Low, (decimal)bar.Close, time, status, ct);
             }
 
@@ -309,7 +329,7 @@ public sealed class Ema9x21Runner
         try
         {
             if (_leg is not { } l || l != leg) return;
-            await CloseLegAsync($"Index stop-loss hit: Nifty {price:N2} vs stop {l.IndexStop:N2}" + "", ct);
+            await CloseLegAsync($"Index stop-loss hit: {_profile.Name} {price:N2} vs stop {l.IndexStop:N2}" + "", ct);
         }
         finally { _gate.Release(); }
     }
@@ -333,15 +353,39 @@ public sealed class Ema9x21Runner
         var today = _clock.Today;
         var dir = side == Side.Long ? "Up" : "Down";
         decimal spot;
-        try { spot = await _rest.GetLastTradedPriceAsync(_upstox.NiftyInstrumentKey, ct); }
+        try { spot = await _rest.GetLastTradedPriceAsync(_profile.UnderlyingKey, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException and not UnauthorizedTokenException)
         {
             _logger.LogError(ex, "EMA 9/21 {Name}: could not read the Nifty spot -- {Side} entry skipped.", _v.Name, side);
-            await LogSignalAsync(dir, 0, opened: false, null, "Nifty spot unavailable", ct);
+            await LogSignalAsync(dir, 0, opened: false, null, $"{_profile.Name} spot unavailable", ct);
             return;
         }
 
-        var (choice, skip) = await _selector.SelectAsync(side, today, _v.ExpiryRule(), _opt, ct);
+        // A new entry must be inside the index's entry window (Bank Nifty: 09:20-15:15); a roll keeps an existing trade and is exempt.
+        var isRoll = carriedIndexStop is not null;
+        if (!isRoll && !_profile.EntryAllowed(DateTimeOffset.UtcNow))
+        {
+            if (signal is not null && ClockBeforeEntryWindow())
+            {
+                _deferredSignal = (signal, whyOverride ?? "entry waited for the opening of the entry window");
+                _logger.LogInformation("EMA 9/21 {Name}: {Side} entry waits until the {Index} entry window opens ({Window}).", _v.Name, side, _profile.Name, _profile.EntryWindowText);
+                return;
+            }
+            var why = $"Outside the {_profile.Name} entry window ({_profile.EntryWindowText})";
+            _logger.LogInformation("EMA 9/21 {Name}: {Side} signal skipped -- {Reason}", _v.Name, side, why);
+            await LogSignalAsync(dir, spot, opened: false, null, why, ct);
+            return;
+        }
+
+        OptionChoice? choice; string? skip;
+        if (_profile.Picker is { } picker)
+        {
+            var (pick, why) = await picker.PickAsync(side == Side.Long ? AlgoWorker.Models.OptionType.Call : AlgoWorker.Models.OptionType.Put, today, ct, skipCurrentExpiry: isRoll);
+            choice = pick is null ? null : new OptionChoice(pick.Instrument, pick.Premium);
+            skip = why;
+        }
+        else
+            (choice, skip) = await _selector.SelectAsync(side, today, _v.ExpiryRule(), _opt, ct);
         if (choice is null)
         {
             _logger.LogWarning("EMA 9/21 {Name}: {Side} signal skipped -- {Reason}", _v.Name, side, skip);
@@ -356,7 +400,7 @@ public sealed class Ema9x21Runner
         {
             Side = side,
             Instrument = choice.Instrument,
-            LotSize = _global.LotSize,
+            LotSize = _profile.LotSize,
             IndexEntry = spot,
             IndexStop = stop,
             InitialIndexStop = stop,
@@ -379,8 +423,8 @@ public sealed class Ema9x21Runner
                 whyOverride ?? (signalNote is null
                     ? (side == Side.Long ? "EMA 9 crossed above EMA 21 and the next candle closed above the signal candle, so the crossover is confirmed."
                                          : "EMA 9 crossed below EMA 21 and the next candle closed below the signal candle, so the crossover is confirmed.")
-                    : $"Rolled to the next expiry ({signalNote}); the Nifty stop-loss is unchanged."),
-                $"<i>📝 Virtual trade · ADX {(_lastSignalAdx is { } a ? a.ToString("0.0") : "n/a")}</i>", ct);
+                    : $"Rolled to the next expiry ({signalNote}); the index stop-loss is unchanged."),
+                $"<i>📝 Virtual trade · ADX {(_lastSignalAdx is { } a ? a.ToString("0.0") : "n/a")}</i>", ct, _profile.Name);
         await BroadcastAsync(leg, "Open", null, ct);
         _logger.LogInformation("EMA 9/21 {Name}: opened {Symbol} @ {Premium} (spot {Spot}, stop {Stop}).", _v.Name, choice.Instrument.TradingSymbol, choice.Premium, spot, stop);
     }
@@ -400,7 +444,7 @@ public sealed class Ema9x21Runner
         if (leg.Id >= 0)
             await _positions.CloseAsync(leg.Id, leg.LastPremium, DateTimeOffset.UtcNow, reason, leg.PnlRupees, leg.PnlPercent, ct);
         await BroadcastAsync(leg, "Closed", reason, ct);
-        await _telegram.SendTradeExitAsync(_v.Label, leg.Instrument, reason, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, ct);
+        await _telegram.SendTradeExitAsync(_v.Label, leg.Instrument, reason, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, ct, _profile.Name);
         _logger.LogInformation("EMA 9/21 {Name}: closed {Symbol} -- {Reason} -- P&L {Pnl:N2}.", _v.Name, leg.Instrument.TradingSymbol, reason, leg.PnlRupees);
     }
 
@@ -412,10 +456,10 @@ public sealed class Ema9x21Runner
 
         var extra = new[]
         {
-            ("Index SL", $"Nifty {(leg.Side == Side.Long ? "≤" : "≥")} {leg.IndexStop:N2}"),
+            ("Index SL", $"{_profile.Name} {(leg.Side == Side.Long ? "≤" : "≥")} {leg.IndexStop:N2}"),
             ("Trailing exit", leg.TrailLevel > 0m ? $"option closes below its EMA ₹{leg.TrailLevel:N2}" : "first option candle pending")
         };
-        await _telegram.SendTradeUpdateAsync(_v.Label, leg.Instrument, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, extra, ct);
+        await _telegram.SendTradeUpdateAsync(_v.Label, leg.Instrument, leg.EntryPremium, leg.LastPremium, leg.PnlRupees, (decimal)leg.PnlPercent, leg.OpenedAt, extra, ct, _profile.Name);
     }
 
     /// <summary>The open option (if any) as shown in the overnight message: entry price, LTP and current profit / loss.</summary>
@@ -517,7 +561,7 @@ public sealed class Ema9x21Runner
         StopLossPremium: p.TrailLevel,
         StopLossSpot: p.IndexStop,
         StopLossTrailing: p.TrailLevel > 0m,
-        Underlying: Underlyings.Nifty50);
+        Underlying: _profile.Underlying);
 
     private Task BroadcastAsync(Ema9x21Leg leg, string status, string? exitReason, CancellationToken ct) =>
         PositionBroadcast.PublishAsync(_hub, ToDto(leg, status, exitReason), _logger, ct);
@@ -527,7 +571,7 @@ public sealed class Ema9x21Runner
         Strategy = _v.Strategy,
         Direction = direction,
         Leg = null,
-        Underlying = Underlyings.Nifty50,
+        Underlying = _profile.Underlying,
         InstrumentKey = leg.Instrument.InstrumentKey,
         TradingSymbol = leg.Instrument.TradingSymbol,
         Strike = leg.Instrument.Strike,
@@ -550,7 +594,7 @@ public sealed class Ema9x21Runner
         _signalLog.LogAsync(new SharedModels.SignalLogEntity
         {
             Strategy = _v.Strategy,
-            Underlying = Underlyings.Nifty50,
+            Underlying = _profile.Underlying,
             Direction = direction,
             SignalTime = DateTimeOffset.UtcNow,
             SpotPrice = spot,

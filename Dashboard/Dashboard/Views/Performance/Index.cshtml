@@ -5,10 +5,11 @@
     var o = Model.Overall;
 }
 @functions {
-    string Link(string? strategy = null, string? period = null) =>
+    string Link(string? strategy = null, string? index = null, string? period = null) =>
         Url.Action("Index", "Performance", new
         {
             strategy = strategy ?? Model.StrategyFilter,
+            index = index ?? Model.IndexFilter,
             period = period ?? Model.Period
         })!;
 
@@ -56,14 +57,20 @@
 
 <div class="ct-toolbar">
     <div class="chip-group">
+        <span class="chip-label">Index</span>
+        <a class="@Chip(Model.IndexFilter == "all")" href="@Link(index: "all")">All</a>
+        <a class="@Chip(Model.IndexFilter == "nifty")" href="@Link(index: "nifty")">Nifty 50</a>
+        <a class="@Chip(Model.IndexFilter == "banknifty")" href="@Link(index: "banknifty")">Bank Nifty</a>
+    </div>
+    <div class="chip-group">
         <span class="chip-label">Strategy</span>
         <a class="@Chip(Model.StrategyFilter == "all")" href="@Link(strategy: "all")">All</a>
-        <a class="@Chip(Model.StrategyFilter == "ema")" href="@Link(strategy: "ema")">DHRUVA · EMA 21/50</a>
-        <a class="@Chip(Model.StrategyFilter == "emacrossa")" href="@Link(strategy: "emacrossa")">PRAJNA · EMA 9/21 15m</a>
-        <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">MAHAYOG · EMA 9/21 1h</a>
-        <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">VAJRA · ORB</a>
-        <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">SUDARSHAN · Liquidity sweep</a>
-        <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">MACD (retired)</a>
+        <a class="@Chip(Model.StrategyFilter == "ema")" href="@Link(strategy: "ema")">@Display.ChipLabel(AlgoData.Models.StrategyType.Ema, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "emacrossa")" href="@Link(strategy: "emacrossa")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossA, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossB, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">@Display.ChipLabel(AlgoData.Models.StrategyType.Breakout, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">@Display.ChipLabel(AlgoData.Models.StrategyType.Reversal, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">@Display.ChipLabel(AlgoData.Models.StrategyType.Macd, Model.IndexFilter)</a>
     </div>
 </div>
 

@@ -14,9 +14,11 @@
     // Rows already shown as a card toggle, or inside the trailing-SL panel, are not repeated in the parameter lists.
     var toggleKeys = SettingsUi.Cards.Where(c => c.ToggleKey is not null).Select(c => c.ToggleKey!).ToHashSet();
     bool InParamList(SettingItem i) =>
-        SettingsUi.TabOf(i) == SettingsUi.TabStrategies && !SettingsUi.IsTrailing(i) && !toggleKeys.Contains(SettingsUi.Key(i));
+        (SettingsUi.TabOf(i) == SettingsUi.TabStrategies || (SettingsUi.TabOf(i) == SettingsUi.TabBankNifty && i.Section != "BankNifty"))
+        && !SettingsUi.IsTrailing(i) && !SettingsUi.IsBankNiftyTrailing(i) && !toggleKeys.Contains(SettingsUi.Key(i));
 
     var niftyTrail = items.Where(x => SettingsUi.IsTrailing(x.Item)).Select(x => x.Item).ToList();
+    var bnTrail = items.Where(x => SettingsUi.IsBankNiftyTrailing(x.Item)).Select(x => x.Item).ToList();
 }
 
 <header class="ct-head">
@@ -87,9 +89,9 @@
                 </div>
             }
             <div>
-                <div class="st-kicker">Strategies &middot; on/off switch and the key numbers of each</div>
+                <div class="st-kicker">Nifty strategies &middot; on/off switch and the key numbers of each</div>
                 <div class="st-cards" id="stCards">
-                    @foreach (var c in SettingsUi.Cards)
+                    @foreach (var c in SettingsUi.Cards.Where(c => c.Profile != "bn"))
                     {
                         var toggle = c.ToggleKey is not null ? byKey.GetValueOrDefault(c.ToggleKey) : null;
                         <div class="st-card" data-card="@c.Id" data-profile="@c.Profile">
@@ -136,15 +138,9 @@
                             var trailRows = niftyTrail.Where(x => tg.Keys.Contains(x.Key)).ToList();
                             if (trailRows.Count == 0) { continue; }
                             <div class="st-trail-group"><b>@tg.Title</b><span>@tg.Help</span></div>
-                            @foreach (var tp in SettingsUi.Pair(trailRows))
-                            {
-                                <partial name="_PairRow" model="tp" />
-                            }
+                            @foreach (var tp in SettingsUi.Pair(trailRows)) { <partial name="_PairRow" model="tp" /> }
                         }
-                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key)))))
-                        {
-                            <partial name="_PairRow" model="tp" />
-                        }
+                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key))))) { <partial name="_PairRow" model="tp" /> }
                     </div>
                 </div>
 
@@ -180,10 +176,89 @@
                         var hasError = rows.Any(r => r.Error is not null);
                         <details class="ct-card st-details" @(hasError ? "open" : "")>
                             <summary><span>@strategyName</span><span class="st-sub">@rows.Count settings</span></summary>
-                            @foreach (var item in rows)
+                            @foreach (var item in rows) { <partial name="_Row" model="item" /> }
+                        </details>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ===================== BANK NIFTY ===================== *@
+        <div data-st-panel="BankNifty" @(activeTab == "BankNifty" ? "" : "hidden") class="st-panel">
+            <div class="ct-notice">
+                The same five strategies, run on <b>Bank Nifty</b> under their own names. Each has its own settings below (they start with the Nifty values;
+                only GANDIVA's stop-loss / trailing and BRAHMASTRA's trailing differ). The option itself is chosen by the monthly-expiry premium rule in
+                <b>Bank Nifty &middot; common</b>.
+            </div>
+
+            @if (!items.Any(x => x.Item.Section == "BankNifty"))
+            {
+                <div class="ct-notice" style="margin-bottom:12px">
+                    The Bank Nifty settings are not in the database yet. Start the new AlgoWorker once, then reload this page.
+                </div>
+            }
+
+            <div>
+                <div class="st-kicker">Bank Nifty strategies &middot; on/off switch and the key numbers of each</div>
+                <div class="st-cards">
+                    @foreach (var c in SettingsUi.Cards.Where(c => c.Profile == "bn"))
+                    {
+                        var toggle = c.ToggleKey is not null ? byKey.GetValueOrDefault(c.ToggleKey) : null;
+                        <div class="st-card" data-card="@c.Id" data-profile="@c.Profile">
+                            <div class="st-card-top">
+                                <button type="button" class="st-card-pick" data-pick="@c.Profile">
+                                    <span class="st-card-name">@c.Name</span>
+                                    <span class="st-tag st-tag-@c.Profile">@c.Tag</span>
+                                </button>
+                                @if (toggle is not null)
+                                {
+                                    <partial name="_Field" model="toggle" />
+                                }
+                            </div>
+                            @if (toggle is { RequiresRestart: true })
                             {
-                                <partial name="_Row" model="item" />
+                                <div><span class="ct-badge-restart" style="margin-left:0">restart required</span></div>
                             }
+                            <div class="st-card-stats">
+                                @foreach (var s in c.Stats)
+                                {
+                                    <div><span>@s.Label</span><span class="st-mono" data-stat="@s.Key" data-suffix="@s.Suffix">&ndash;</span></div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @foreach (var common in new[] { "BankNifty" })
+            {
+                var rows = items.Where(x => x.Item.Section == common).ToList();
+                if (rows.Count == 0) continue;
+                <div class="ct-card st-set-card">
+                    <div class="ct-set-head">Bank Nifty &middot; common <span class="st-sub">lot size, entry window and the monthly-expiry premium rule</span></div>
+                    @foreach (var x in rows) { <partial name="_Row" model="x.Item" /> }
+                </div>
+            }
+
+            @if (bnTrail.Count > 0)
+            {
+                <div class="ct-card st-set-card">
+                    <div class="ct-set-head">BRAHMASTRA trailing stop-loss <span class="st-sub">premium step-trailing rule &middot; BRAHMASTRA only</span></div>
+                    @foreach (var tp in SettingsUi.Pair(bnTrail)) { <partial name="_PairRow" model="tp" /> }
+                </div>
+            }
+
+            <div>
+                <div class="st-kicker">Each Bank Nifty strategy's own settings</div>
+                <div class="st-details-list">
+                    @foreach (var (sectionName, strategyName, _) in SettingsUi.BankNiftySections)
+                    {
+                        var rows = items.Where(x => x.Item.Section == sectionName).Select(x => x.Item).Where(InParamList).ToList();
+                        if (rows.Count == 0) continue;
+                        var hasError = rows.Any(r => r.Error is not null);
+                        <details class="ct-card st-details" @(hasError ? "open" : "")>
+                            <summary><span>@strategyName</span><span class="st-sub">@rows.Count settings</span></summary>
+                            @foreach (var item in rows) { <partial name="_Row" model="item" /> }
                         </details>
                     }
                 </div>
@@ -195,10 +270,7 @@
             <div class="st-col-main">
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">Telegram alerts</div>
-                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram"))
-                    {
-                        <partial name="_Row" model="x.Item" />
-                    }
+                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram")) { <partial name="_Row" model="x.Item" /> }
                 </div>
             </div>
             <div class="st-col-side">
@@ -229,10 +301,7 @@
                 <div class="st-col-main">
                     <div class="ct-card st-set-card">
                         <div class="ct-set-head">Connection</div>
-                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox"))
-                        {
-                            <partial name="_Row" model="x.Item" />
-                        }
+                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox")) { <partial name="_Row" model="x.Item" /> }
                     </div>
                 </div>
             </div>
@@ -240,17 +309,14 @@
 
         @* ===================== GLOBAL ===================== *@
         <div data-st-panel="Global" @(activeTab == "Global" ? "" : "hidden") class="st-panel">
-            <div class="ct-notice">These settings are shared by <b>all five strategies</b> (lot size, market session, update interval, CPR / PCR). A strategy never keeps its own copy.</div>
+            <div class="ct-notice">These settings are shared by <b>every strategy</b> (lot size, market session, update interval, CPR / PCR). A strategy never keeps its own copy.</div>
             @foreach (var sectionName in new[] { "Global", "Pcr" })
             {
                 var rows = items.Where(x => x.Item.Section == sectionName).ToList();
                 if (rows.Count == 0) continue;
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">@(sectionName == "Global" ? "Global settings" : "PCR (put-call ratio)")</div>
-                    @foreach (var x in rows)
-                    {
-                        <partial name="_Row" model="x.Item" />
-                    }
+                    @foreach (var x in rows) { <partial name="_Row" model="x.Item" /> }
                 </div>
             }
         </div>

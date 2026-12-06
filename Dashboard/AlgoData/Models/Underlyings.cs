@@ -7,6 +7,7 @@ namespace AlgoData.Models;
 public static class Underlyings
 {
     public const string Nifty50 = "NIFTY50";
+    public const string BankNifty = "BANKNIFTY";
 }
 
 /// <summary>Shared "filter by underlying" step, so every query spells it the same way.</summary>

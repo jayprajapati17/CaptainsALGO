@@ -15,12 +15,11 @@ public sealed class Worker : BackgroundService
     private readonly TelegramAlertService _telegram;
     private readonly UpstoxOptions _upstoxOptions;
     private readonly IReadOnlyList<IStrategy> _strategies;
-    private readonly FiveMinCandleAggregatorService _fiveMinCandles;   // shared by VAJRA and SUDARSHAN; fed from the Nifty ticks here
-    private readonly FiveMinHistoricalSeederService _fiveMinSeeder;
+    private readonly IReadOnlyList<IndexPipeline> _pipelines;   // one per index (Nifty, Bank Nifty): its 5-min stream and seeder
+    private readonly Dictionary<string, DateTimeOffset> _lastSpotBroadcast = new();
     private readonly IHubContext<PositionHub> _hub;
     private readonly ILogger<Worker> _logger;
 
-    private DateTimeOffset _lastSpotBroadcast = DateTimeOffset.MinValue;
     private bool _seededToday;
     private bool _tokenWarningSentToday;
     private DateOnly _lastSeededDate;
@@ -30,8 +29,7 @@ public sealed class Worker : BackgroundService
         MarketHoursService marketHours,
         TelegramAlertService telegram,
         IEnumerable<IStrategy> strategies,
-        FiveMinCandleAggregatorService fiveMinCandles,
-        FiveMinHistoricalSeederService fiveMinSeeder,
+        IEnumerable<IndexPipeline> pipelines,
         IHubContext<PositionHub> hub,
         IOptions<UpstoxOptions> upstoxOptions,
         ILogger<Worker> logger)
@@ -40,8 +38,7 @@ public sealed class Worker : BackgroundService
         _marketHours = marketHours;
         _telegram = telegram;
         _strategies = strategies.ToList();
-        _fiveMinCandles = fiveMinCandles;
-        _fiveMinSeeder = fiveMinSeeder;
+        _pipelines = pipelines.ToList();
         _hub = hub;
         _upstoxOptions = upstoxOptions.Value;
         _logger = logger;
@@ -103,7 +100,7 @@ public sealed class Worker : BackgroundService
 
         // RunAsync only returns when `ct` is cancelled or after exhausting retries; if we get here mid-day the outer loop
         // re-evaluates market hours and reconnects on the next pass. Option contracts are subscribed by the strategies when a trade opens.
-        await _webSocketClient.RunAsync(new[] { _upstoxOptions.NiftyInstrumentKey }, ct);
+        await _webSocketClient.RunAsync(_pipelines.Select(p => p.Profile.UnderlyingKey).Distinct().ToArray(), ct);
     }
 
     private async Task EnsureSeededForTodayAsync(CancellationToken ct)
@@ -124,10 +121,10 @@ public sealed class Worker : BackgroundService
         // The session just ended: close the last candles and square off (or carry forward) open trades before idling.
         if (_seededToday)
         {
-            _fiveMinCandles.ForceCloseCurrentCandle();
+            foreach (var p in _pipelines) p.FiveMin.ForceCloseCurrentCandle();
             foreach (var strategy in _strategies)
                 await Safe(() => strategy.CloseForMarketCloseAsync(ct), strategy.Name);
-            _fiveMinSeeder.ResetDay();
+            foreach (var p in _pipelines) p.FiveMinSeeder.ResetDay();
             _seededToday = false;
             await _telegram.SendStatusAsync("Market closed for the day. Bot going idle until next session.", ct);
         }
@@ -135,13 +132,13 @@ public sealed class Worker : BackgroundService
         await Task.Delay(TimeSpan.FromMinutes(1), ct);
     }
 
-    /// <summary>Pushes the live Nifty spot to the Dashboard header (throttled to ~1/sec). Never interrupts tick handling.</summary>
-    private async Task BroadcastSpotAsync(decimal price)
+    /// <summary>Pushes a live index spot to the Dashboard (throttled to ~1/sec per index). Never interrupts tick handling.</summary>
+    private async Task BroadcastSpotAsync(IndexProfile profile, decimal price)
     {
         var now = DateTimeOffset.UtcNow;
-        if (now - _lastSpotBroadcast < TimeSpan.FromSeconds(1)) return;
-        _lastSpotBroadcast = now;
-        await PositionBroadcast.PublishSpotAsync(_hub, price, now, underlying: null, _logger);
+        if (_lastSpotBroadcast.TryGetValue(profile.Underlying, out var last) && now - last < TimeSpan.FromSeconds(1)) return;
+        _lastSpotBroadcast[profile.Underlying] = now;
+        await PositionBroadcast.PublishSpotAsync(_hub, price, now, underlying: profile.Underlying, _logger);
     }
 
     // async void: top-level event handler with its own try/catch; the strategies' per-tick stop-loss checks may need to exit at once.
@@ -149,14 +146,17 @@ public sealed class Worker : BackgroundService
     {
         try
         {
-            var isSpot = tick.InstrumentKey == _upstoxOptions.NiftyInstrumentKey;
-            if (isSpot) _fiveMinCandles.OnTick(tick);
+            var pipeline = _pipelines.FirstOrDefault(p => p.Profile.UnderlyingKey == tick.InstrumentKey);
+            if (pipeline is not null) pipeline.FiveMin.OnTick(tick);
 
             foreach (var strategy in _strategies)
             {
                 try
                 {
-                    if (isSpot) await strategy.OnSpotTickAsync(tick, CancellationToken.None);
+                    if (pipeline is not null)
+                    {
+                        if (strategy.Index.UnderlyingKey == tick.InstrumentKey) await strategy.OnSpotTickAsync(tick, CancellationToken.None);
+                    }
                     else await strategy.OnOptionTickAsync(tick, CancellationToken.None);
                 }
                 catch (Exception ex)
@@ -165,7 +165,7 @@ public sealed class Worker : BackgroundService
                 }
             }
 
-            if (isSpot) await BroadcastSpotAsync(tick.LastTradedPrice);
+            if (pipeline is not null) await BroadcastSpotAsync(pipeline.Profile, tick.LastTradedPrice);
         }
         catch (Exception ex)
         {

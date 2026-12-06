@@ -11,19 +11,22 @@ public sealed class SudarshanStrategy : IStrategy
     private readonly FiveMinCandleAggregatorService _candles;
     private readonly FiveMinHistoricalSeederService _seeder;
     private readonly SudarshanOptions _options;
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brand;
     private readonly ILogger<SudarshanStrategy> _logger;
 
     public SudarshanStrategy(SudarshanSignalEngine engine, SudarshanTracker tracker, FiveMinCandleAggregatorService candles,
-        FiveMinHistoricalSeederService seeder, IOptions<SudarshanOptions> options, ILogger<SudarshanStrategy> logger)
+        FiveMinHistoricalSeederService seeder, IOptions<SudarshanOptions> options, IndexProfile profile, StrategyBrand brand, ILogger<SudarshanStrategy> logger)
     {
-        _engine = engine; _tracker = tracker; _candles = candles; _seeder = seeder; _options = options.Value; _logger = logger;
+        _engine = engine; _tracker = tracker; _candles = candles; _seeder = seeder; _options = options.Value; _profile = profile; _brand = brand; _logger = logger;
 
         _candles.CandleClosed += OnCandleClosed;
         _seeder.SeedingChanged += seeding => _engine.IsSeeding = seeding;   // history replay must never trade
         _engine.ReversalConfirmed += signal => _ = SafeAsync(ct => _tracker.OnReversalConfirmedAsync(signal, ct), "OnReversalConfirmedAsync");
     }
 
-    public string Name => "SUDARSHAN";
+    public string Name => _brand.Name;
+    public IndexTarget Index => _profile.Target;
     public IReadOnlyList<StrategyType> Owns { get; } = new[] { StrategyType.Reversal };
     public bool CarriesOvernight => false;
 

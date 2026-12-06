@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using AlgoWorker.Configuration;
 using AlgoWorker.Models;
+using AlgoWorker.Strategies.Shared;
 
 namespace AlgoWorker.Services;
 
@@ -113,6 +114,21 @@ public sealed class OptionInstrumentResolver
             _logger.LogWarning("Could not resolve breakout ATM contract on {Underlying} (strike {Strike}, expiry {Expiry}).", underlyingKey, atmStrike, expiry);
 
         return instrument;
+    }
+
+    /// <summary>
+    /// The single contract a one-leg strategy buys for <paramref name="profile"/>: Bank Nifty picks by premium band (monthly expiry rule),
+    /// Nifty takes the current-expiry ATM strike. Returns null (with the reason logged) when nothing suitable is listed.
+    /// </summary>
+    public async Task<OptionInstrument?> ResolveForProfileAsync(IndexProfile profile, decimal spot, OptionType optionType, DateOnly today, CancellationToken ct)
+    {
+        if (profile.Picker is null)
+            return await ResolveCurrentAtmAsync(profile.UnderlyingKey, spot, optionType, profile.StrikeStep, today, ct);
+
+        var (pick, skip) = await profile.Picker.PickAsync(optionType, today, ct);
+        if (pick is null)
+            _logger.LogWarning("{Index}: no option chosen -- {Reason}", profile.Name, skip ?? "nothing matched");
+        return pick?.Instrument;
     }
 
     /// <summary>

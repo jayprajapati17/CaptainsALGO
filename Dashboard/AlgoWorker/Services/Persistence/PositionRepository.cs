@@ -36,7 +36,7 @@ public sealed class PositionRepository : IPositionRepository
         }
     }
 
-    public async Task<int> CountBreakoutTradesOpenedOnAsync(DateOnly day, CancellationToken ct)
+    public async Task<int> CountBreakoutTradesOpenedOnAsync(DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50)
     {
         try
         {
@@ -44,7 +44,7 @@ public sealed class PositionRepository : IPositionRepository
             var start = AlgoData.Models.MarketTime.StartOfDay(day);
             var end = start.AddDays(1);
             return await db.Positions.AsNoTracking()
-                .CountAsync(p => p.Underlying == Underlyings.Nifty50 && p.Strategy == StrategyType.Breakout && p.EntryTime >= start && p.EntryTime < end, ct);
+                .CountAsync(p => p.Underlying == underlying && p.Strategy == StrategyType.Breakout && p.EntryTime >= start && p.EntryTime < end, ct);
         }
         catch (Exception ex)
         {

@@ -26,11 +26,15 @@ public sealed class HistoryController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index(string? strategy, string? from, string? to, string? sort, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? from, string? to, string? sort, int page = 1, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
             ? parsed
             : null;
+
+        var indexKey = (index ?? "all").ToLowerInvariant();
+        if (indexKey is not ("nifty" or "banknifty")) indexKey = "all";
+        string? underlyingFilter = indexKey == "nifty" ? Underlyings.Nifty50 : indexKey == "banknifty" ? Underlyings.BankNifty : null;
 
         DateOnly? fromDate = DateOnly.TryParse(from, System.Globalization.CultureInfo.InvariantCulture, out var f) ? f : null;
         DateOnly? toDate = DateOnly.TryParse(to, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : null;
@@ -44,6 +48,7 @@ public sealed class HistoryController : Controller
             StrategyFilter = strategyFilter?.ToString().ToLowerInvariant() ?? "all",
             From = fromDate?.ToString("yyyy-MM-dd") ?? "",
             To = toDate?.ToString("yyyy-MM-dd") ?? "",
+            IndexFilter = indexKey,
             Sort = sortKey,
             PageSize = PageSize
         };
@@ -55,7 +60,7 @@ public sealed class HistoryController : Controller
             if (strategyFilter is { } s)
                 q = q.Where(p => p.Strategy == s);
 
-            q = q.ForUnderlying(Underlyings.Nifty50);   // only Nifty rows are shown
+            q = q.ForUnderlying(underlyingFilter);
 
             if (fromDate is { } fd)
             {

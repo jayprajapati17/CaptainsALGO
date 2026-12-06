@@ -1,7 +1,7 @@
 namespace AlgoWorker.Strategies.Sudarshan;
 
 /// <summary>SUDARSHAN = Liquidity Sweep (CE) on the Nifty 5-min chart: bullish only, buys CE, intraday only.</summary>
-public sealed class SudarshanOptions : ITrailingSettings
+public class SudarshanOptions : ITrailingSettings
 {
     public const string SectionName = "Sudarshan";
     private const string G = "Sudarshan (Liquidity sweep CE)";

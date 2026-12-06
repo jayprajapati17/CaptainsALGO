@@ -4,10 +4,11 @@
 }
 @functions {
     // Builds a link that keeps the current filters and overrides only what's passed in.
-    string Link(string? strategy = null, string? sort = null, int page = 1) =>
+    string Link(string? strategy = null, string? index = null, string? sort = null, int page = 1) =>
         Url.Action("Index", "History", new
         {
             strategy = strategy ?? Model.StrategyFilter,
+            index = index ?? Model.IndexFilter,
             from = Model.From,
             to = Model.To,
             sort = sort ?? Model.Sort,
@@ -33,13 +34,14 @@
     </div>
     <form method="get" asp-controller="History" asp-action="Index" class="ct-daterange">
         <input type="hidden" name="strategy" value="@Model.StrategyFilter" />
+        <input type="hidden" name="index" value="@Model.IndexFilter" />
         <input type="hidden" name="sort" value="@Model.Sort" />
         <label>From <input type="date" class="ct-input" name="from" value="@Model.From" /></label>
         <label>To <input type="date" class="ct-input" name="to" value="@Model.To" /></label>
         <button type="submit" class="ct-btn ct-btn-primary border-0">Apply</button>
         @if (Model.From != "" || Model.To != "")
         {
-            <a class="ct-btn" href="@Url.Action("Index", "History", new { strategy = Model.StrategyFilter, sort = Model.Sort })">Clear</a>
+            <a class="ct-btn" href="@Url.Action("Index", "History", new { strategy = Model.StrategyFilter, index = Model.IndexFilter, sort = Model.Sort })">Clear</a>
         }
     </form>
 </header>
@@ -61,13 +63,19 @@
     <div class="ct-toolbar">
         <h2 class="ct-section-title">Trades</h2>
         <div class="chip-group">
+            <span class="chip-label">Index</span>
+            <a class="@Chip(Model.IndexFilter == "all")" href="@Link(index: "all")">All</a>
+            <a class="@Chip(Model.IndexFilter == "nifty")" href="@Link(index: "nifty")">Nifty 50</a>
+            <a class="@Chip(Model.IndexFilter == "banknifty")" href="@Link(index: "banknifty")">Bank Nifty</a>
+        </div>
+        <div class="chip-group">
             <a class="@Chip(Model.StrategyFilter == "all")" href="@Link(strategy: "all")">All</a>
-            <a class="@Chip(Model.StrategyFilter == "ema")" href="@Link(strategy: "ema")">DHRUVA · EMA 21/50</a>
-            <a class="@Chip(Model.StrategyFilter == "emacrossa")" href="@Link(strategy: "emacrossa")">PRAJNA · EMA 9/21 15m</a>
-            <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">MAHAYOG · EMA 9/21 1h</a>
-            <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">VAJRA · ORB</a>
-            <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">SUDARSHAN · Liquidity sweep</a>
-            <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">MACD (retired)</a>
+            <a class="@Chip(Model.StrategyFilter == "ema")" href="@Link(strategy: "ema")">@Display.ChipLabel(AlgoData.Models.StrategyType.Ema, Model.IndexFilter)</a>
+            <a class="@Chip(Model.StrategyFilter == "emacrossa")" href="@Link(strategy: "emacrossa")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossA, Model.IndexFilter)</a>
+            <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossB, Model.IndexFilter)</a>
+            <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">@Display.ChipLabel(AlgoData.Models.StrategyType.Breakout, Model.IndexFilter)</a>
+            <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">@Display.ChipLabel(AlgoData.Models.StrategyType.Reversal, Model.IndexFilter)</a>
+            <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">@Display.ChipLabel(AlgoData.Models.StrategyType.Macd, Model.IndexFilter)</a>
         </div>
     </div>
 
@@ -109,7 +117,7 @@
                                 <div class="ct-sub">#@r.Id</div>
                             </td>
                             <td data-label="Strategy">
-                                <span class="@StrategyClass(r.Strategy)">@Display.Strategy(r.Strategy)</span>
+                                <span class="@StrategyClass(r.Strategy)">@Display.Strategy(r.Strategy, r.Underlying)</span>
                                 @if (r.Leg is not null)
                                 {
                                     <div class="ct-sub mt-1">@Display.Leg(r.Leg)</div>

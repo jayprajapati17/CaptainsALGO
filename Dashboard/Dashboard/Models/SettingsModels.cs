@@ -53,13 +53,20 @@ public sealed record StrategyCardDef(string Id, string Name, string Tag, string 
 public static class SettingsUi
 {
     public const string TabStrategies = "Strategies";
+    public const string TabBankNifty = "BankNifty";
     public const string TabGlobal = "Global";
     public const string TabTelegram = "Telegram";
     public const string TabUpstox = "Upstox";
 
-    public static readonly string[] Tabs = { TabStrategies, TabGlobal, TabTelegram, TabUpstox };
+    public static readonly string[] Tabs = { TabStrategies, TabBankNifty, TabGlobal, TabTelegram, TabUpstox };
 
-    public static string TabLabel(string tab) => tab == TabGlobal ? "Global (all strategies)" : tab;
+    public static string TabLabel(string tab) => tab switch
+    {
+        TabGlobal => "Global (all strategies)",
+        TabStrategies => "Nifty strategies",
+        TabBankNifty => "Bank Nifty strategies",
+        _ => tab
+    };
 
     public static string NormalizeTab(string? tab) => Tabs.Contains(tab) ? tab! : TabStrategies;
 
@@ -77,16 +84,29 @@ public static class SettingsUi
         ("Sudarshan", "SUDARSHAN · Liquidity sweep CE", "NIFTY · 5 MIN"),
     };
 
-    public static bool IsStrategySection(string section) => StrategySections.Any(x => x.Section == section);
+    /// <summary>The same five strategies on Bank Nifty, each with its own settings section.</summary>
+    public static readonly (string Section, string Name, string Tag)[] BankNiftySections =
+    {
+        ("Achala",     "ACHALA · EMA 21/50",             "BANKNIFTY · 15 MIN"),
+        ("Garuda",     "GARUDA · EMA 9/21 15m",          "BANKNIFTY · 15 MIN"),
+        ("Kalki",      "KALKI · EMA 9/21 1h",            "BANKNIFTY · 1 HOUR"),
+        ("Gandiva",    "GANDIVA · Opening Range Breakout", "BANKNIFTY · 5 MIN"),
+        ("Brahmastra", "BRAHMASTRA · Liquidity sweep CE", "BANKNIFTY · 5 MIN"),
+    };
+
+    public static bool IsStrategySection(string section) => StrategySections.Any(x => x.Section == section) || BankNiftySections.Any(x => x.Section == section);
 
     /// <summary>The premium step-trailing rule is SUDARSHAN's; it has its own panel with a "what if" calculator.</summary>
     public static bool IsTrailing(SettingItem i) => i.Section == "Sudarshan" && i.Key.StartsWith("Trailing", StringComparison.Ordinal);
+
+    public static bool IsBankNiftyTrailing(SettingItem i) => i.Section == "Brahmastra" && i.Key.StartsWith("Trailing", StringComparison.Ordinal);
 
     public static string TabOf(SettingItem i) => i.Section switch
     {
         "Telegram" => TabTelegram,
         "Upstox" => TabUpstox,
         "Global" or "Pcr" => TabGlobal,
+        "BankNifty" or "Achala" or "Garuda" or "Kalki" or "Gandiva" or "Brahmastra" => TabBankNifty,
         _ => TabStrategies
     };
 
@@ -132,6 +152,18 @@ public static class SettingsUi
         new("vajra",     "VAJRA · Opening Range Breakout", "NIFTY · 5 MIN", "nifty", "Vajra:Enabled",
             new[] { ("Max trades / day", "Vajra:MaxTradesPerDay", ""), ("Last entry", "Vajra:LastEntryTime", ""), ("Force exit", "Vajra:ForceExitTime", "") }),
         new("sudarshan", "SUDARSHAN · Liquidity sweep CE", "NIFTY · 5 MIN", "nifty", "Sudarshan:Enabled",
-            new[] { ("Entries from", "Sudarshan:EarliestEntryTime", ""), ("Entries until", "Sudarshan:LastEntryTime", ""), ("Max trades / day", "Sudarshan:MaxTradesPerDay", "") })
+            new[] { ("Entries from", "Sudarshan:EarliestEntryTime", ""), ("Entries until", "Sudarshan:LastEntryTime", ""), ("Max trades / day", "Sudarshan:MaxTradesPerDay", "") }),
+
+        // ---- Bank Nifty (Profile "bn"): same five strategies under their own names ----
+        new("achala",     "ACHALA · EMA 21/50",        "BANKNIFTY · 15 MIN", "bn", "Achala:Enabled",
+            new[] { ("Fast / slow EMA", "Achala:FastPeriod", ""), ("Trail EMA", "Achala:TrailPeriod", ""), ("Last entry", "Achala:LastEntryTime", "") }),
+        new("garuda",     "GARUDA · EMA 9/21 15m",     "BANKNIFTY · 15 MIN", "bn", "Garuda:Enabled",
+            new[] { ("Trail EMA", "Garuda:TrailPeriod", ""), ("Roll at days left", "Garuda:RollWhenDaysToExpiryAtMost", ""), ("Last entry", "Garuda:LastEntryTime", "") }),
+        new("kalki",      "KALKI · EMA 9/21 1h",       "BANKNIFTY · 1 HOUR", "bn", "Kalki:Enabled",
+            new[] { ("Trail EMA", "Kalki:TrailPeriod", ""), ("Roll at days left", "Kalki:RollWhenDaysToExpiryAtMost", ""), ("Last entry", "Kalki:LastEntryTime", "") }),
+        new("gandiva",    "GANDIVA · Opening Range Breakout", "BANKNIFTY · 5 MIN", "bn", "Gandiva:Enabled",
+            new[] { ("SL min / max pts", "Gandiva:SlMinRiskPoints", ""), ("Trail step pts", "Gandiva:TrailStepPoints", ""), ("Max trades / day", "Gandiva:MaxTradesPerDay", "") }),
+        new("brahmastra", "BRAHMASTRA · Liquidity sweep CE", "BANKNIFTY · 5 MIN", "bn", "Brahmastra:Enabled",
+            new[] { ("Initial trail pts", "Brahmastra:TrailingInitialRiskPoints", ""), ("Target pts", "Brahmastra:TrailingTargetPoints", ""), ("Max trades / day", "Brahmastra:MaxTradesPerDay", "") })
     };
 }

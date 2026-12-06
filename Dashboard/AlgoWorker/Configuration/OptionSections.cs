@@ -1,3 +1,4 @@
+using AlgoWorker.Strategies.BankNifty;
 using Microsoft.Extensions.Options;
 
 namespace AlgoWorker.Configuration;
@@ -15,11 +16,17 @@ public static class OptionSections
         (TelegramOptions.SectionName, typeof(TelegramOptions)),
         (GlobalOptions.SectionName, typeof(GlobalOptions)),
         (PcrOptions.SectionName, typeof(PcrOptions)),
+        (BankNiftyOptions.SectionName, typeof(BankNiftyOptions)),
         (DhruvaOptions.SectionName, typeof(DhruvaOptions)),
         (PrajnaOptions.SectionName, typeof(PrajnaOptions)),
         (MahayogOptions.SectionName, typeof(MahayogOptions)),
         (VajraOptions.SectionName, typeof(VajraOptions)),
         (SudarshanOptions.SectionName, typeof(SudarshanOptions)),
+        (AchalaOptions.SectionName, typeof(AchalaOptions)),
+        (GarudaOptions.SectionName, typeof(GarudaOptions)),
+        (KalkiOptions.SectionName, typeof(KalkiOptions)),
+        (GandivaOptions.SectionName, typeof(GandivaOptions)),
+        (BrahmastraOptions.SectionName, typeof(BrahmastraOptions)),
     };
 
     public static IServiceCollection Register(IServiceCollection services, IConfiguration config)
@@ -42,6 +49,10 @@ public static class OptionSections
             config.GetSection(name).Bind(Live(sp, type));
     }
 
-    private static object Live(IServiceProvider sp, Type type) =>
-        ((dynamic)sp.GetRequiredService(typeof(IOptions<>).MakeGenericType(type))).Value;
+    // Reflection on the public IOptions<T> interface (not `dynamic`: the runtime type is an internal OptionsManager<T>, which the dynamic binder cannot read).
+    private static object Live(IServiceProvider sp, Type type)
+    {
+        var optionsType = typeof(IOptions<>).MakeGenericType(type);
+        return optionsType.GetProperty(nameof(IOptions<object>.Value))!.GetValue(sp.GetRequiredService(optionsType))!;
+    }
 }

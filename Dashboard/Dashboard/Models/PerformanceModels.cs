@@ -1,4 +1,4 @@
-﻿using AlgoData.Models;
+using AlgoData.Models;
 
 namespace Dashboard.Models;
 
@@ -31,6 +31,7 @@ public sealed class PerformanceViewModel
 {
     public string? Error { get; set; }
     public string StrategyFilter { get; set; } = "all";
+    public string IndexFilter { get; set; } = "all";   // all | nifty | banknifty
     public string Period { get; set; } = "90";            // 30 | 90 | all
 
     public PerfSlice Overall { get; set; } = new() { Label = "Overall" };

@@ -313,8 +313,8 @@ public sealed class TelegramAlertService
                 ("Trailing exit", position.TrailingActive ? $"option closes below its EMA {Rs(position.CurrentStopLossPremium)}" : "first option candle pending")
             }, ct, indexName);
 
-    public Task SendExitAlertAsync(DhruvaPosition position, string reason, CancellationToken ct, string indexName = "Nifty") =>
-        SendTradeExitAsync(EmaTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
+    public Task SendExitAlertAsync(DhruvaPosition position, string reason, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeExitAsync(title ?? EmaTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
             position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct, indexName);
 
     // ------------------------------------------------------------------
@@ -332,35 +332,35 @@ public sealed class TelegramAlertService
     // ------------------------------------------------------------------
     private const string OrbTitle = "VAJRA · ORB";
 
-    public Task SendBreakoutEntryAlertAsync(VajraSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct)
+    public Task SendBreakoutEntryAlertAsync(VajraSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct, string indexName = "Nifty", string? title = null, string? trailText = null)
     {
         var up = signal.Direction == BreakoutDirection.Up;
-        return SendEntryAsync(OrbTitle, up, "Nifty", signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
-            new[] { ("Stop-loss", Rs(initialStopLoss)), ("Trailing", "+3 for every 10 pts (option candle high)") },
-            (up ? "Nifty broke above the opening range" : "Nifty broke below the opening range")
+        return SendEntryAsync(title ?? OrbTitle, up, indexName, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
+            new[] { ("Stop-loss", Rs(initialStopLoss)), ("Trailing", trailText ?? "+3 for every 10 pts (option candle high)") },
+            (up ? $"{indexName} broke above the opening range" : $"{indexName} broke below the opening range")
                 + (signal.EntryType == "Pullback" ? ", then closed beyond the previous candle's " + (up ? "high." : "low.") : " and the next candle confirmed it."),
             "<i>Intraday only · 📝 Virtual trade</i>", ct);
     }
 
-    public Task SendBreakoutPositionUpdateAsync(VajraPosition position, CancellationToken ct) =>
-        SendTradeUpdateAsync(OrbTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
-            position.OpenedAt, new[] { ("Stop-loss", Rs(position.CurrentStopLossPremium) + (position.TrailingActive ? "  ▲ trailing" : "")) }, ct);
+    public Task SendBreakoutPositionUpdateAsync(VajraPosition position, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeUpdateAsync(title ?? OrbTitle, position.Instrument, position.EntryPremium, position.LastKnownPremium, position.PnlRupees, (decimal)position.PnlPercent,
+            position.OpenedAt, new[] { ("Stop-loss", Rs(position.CurrentStopLossPremium) + (position.TrailingActive ? "  ▲ trailing" : "")) }, ct, indexName);
 
-    public Task SendBreakoutExitAlertAsync(VajraPosition position, string reason, CancellationToken ct) =>
-        SendTradeExitAsync(OrbTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
-            position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct);
+    public Task SendBreakoutExitAlertAsync(VajraPosition position, string reason, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeExitAsync(title ?? OrbTitle, position.Instrument, reason, position.EntryPremium, position.LastKnownPremium,
+            position.PnlRupees, (decimal)position.PnlPercent, position.OpenedAt, ct, indexName);
 
     // ------------------------------------------------------------------
     // Liquidity Sweep (CE) strategy (levels are Nifty SPOT levels)
     // ------------------------------------------------------------------
     private const string SweepTitle = "SUDARSHAN · Liquidity sweep CE";
 
-    public Task SendReversalEntryAlertAsync(SudarshanSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, CancellationToken ct, string indexName = "Nifty")
+    public Task SendReversalEntryAlertAsync(SudarshanSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, CancellationToken ct, string indexName = "Nifty", string? title = null)
     {
         var plan = signal.HoldWithTrailing
             ? "EMA 9 is above EMA 21: hold with the trailing stop-loss, no fixed target."
             : $"EMA 9 is below EMA 21: hold until {indexName} reaches EMA 21 ({Num(signal.EmaLong, "N2")}); a candle close above it keeps the trade with the trailing stop-loss.";
-        return SendEntryAsync(SweepTitle, true, indexName, signal.EntrySpot, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
+        return SendEntryAsync(title ?? SweepTitle, true, indexName, signal.EntrySpot, signal.ConfirmedAtCandleTime, instrument, entryPremium, lotSize,
             new[]
             {
                 ("Index SL", $"{indexName} ≤ {Num(signal.StopLossSpot, "N2")}"),
@@ -368,11 +368,11 @@ public sealed class TelegramAlertService
             }, "Price swept the previous red candle's low and closed back above it. " + plan, "<i>Intraday only · 📝 Virtual trade</i>", ct);
     }
 
-    public Task SendReversalNoteAsync(SudarshanPosition p, string html, CancellationToken ct, string indexName = "Nifty") =>
-        SendAsync($"ℹ️ <b>{Enc(SweepTitle)}</b>\n{html}", ct);
+    public Task SendReversalNoteAsync(SudarshanPosition p, string html, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendAsync($"ℹ️ <b>{Enc(title ?? SweepTitle)}</b>\n{html}", ct);
 
-    public Task SendReversalPositionUpdateAsync(SudarshanPosition p, CancellationToken ct, string indexName = "Nifty") =>
-        SendTradeUpdateAsync(SweepTitle, p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt,
+    public Task SendReversalPositionUpdateAsync(SudarshanPosition p, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeUpdateAsync(title ?? SweepTitle, p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt,
             new[]
             {
                 ("Index SL", $"{indexName} ≤ {Num(p.StopLossSpot, "N2")}"),
@@ -380,6 +380,6 @@ public sealed class TelegramAlertService
                 (p.Mode == ReversalHoldMode.Ema21Target ? "Target" : "Target", p.Mode == ReversalHoldMode.Ema21Target ? $"EMA 21 {Num(p.EmaLong, "N2")}" : "none (trailing)")
             }, ct, indexName);
 
-    public Task SendReversalExitAlertAsync(SudarshanPosition p, string reason, CancellationToken ct, string indexName = "Nifty") =>
-        SendTradeExitAsync(SweepTitle, p.Instrument, reason, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt, ct, indexName);
+    public Task SendReversalExitAlertAsync(SudarshanPosition p, string reason, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeExitAsync(title ?? SweepTitle, p.Instrument, reason, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt, ct, indexName);
 }

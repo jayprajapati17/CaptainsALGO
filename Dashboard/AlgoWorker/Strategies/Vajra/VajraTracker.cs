@@ -23,6 +23,8 @@ public sealed class VajraTracker
     private readonly TelegramAlertService _telegram;
     private readonly VajraOptions _options;
     private readonly GlobalOptions _global;
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brand;
     private readonly IPositionRepository _positionRepository;
     private readonly ISignalLogRepository _signalLogRepository;
     private readonly IHubContext<PositionHub> _hub;
@@ -42,6 +44,8 @@ public sealed class VajraTracker
         TelegramAlertService telegram,
         IOptions<VajraOptions> options,
         IOptions<GlobalOptions> global,
+        IndexProfile profile,
+        StrategyBrand brand,
         IPositionRepository positionRepository,
         ISignalLogRepository signalLogRepository,
         IHubContext<PositionHub> hub,
@@ -54,6 +58,8 @@ public sealed class VajraTracker
         _telegram = telegram;
         _options = options.Value;
         _global = global.Value;
+        _profile = profile;
+        _brand = brand;
         _positionRepository = positionRepository;
         _signalLogRepository = signalLogRepository;
         _hub = hub;
@@ -72,10 +78,17 @@ public sealed class VajraTracker
 
         var today = AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime);
 
+        if (!_profile.EntryAllowed(DateTimeOffset.UtcNow))
+        {
+            _logger.LogInformation("{Brand}: {Direction} breakout outside the {Index} entry window ({Window}) -- not traded.", _brand.Name, signal.Direction, _profile.Name, _profile.EntryWindowText);
+            await LogSignalAsync(signal, positionOpened: false, positionId: null, skipReason: $"Outside the {_profile.Name} entry window ({_profile.EntryWindowText})", ct);
+            return;
+        }
+
         if (_tradeCountDay != today)
         {
             _tradeCountDay = today;
-            _tradesOpenedToday = await _positionRepository.CountBreakoutTradesOpenedOnAsync(today, ct);
+            _tradesOpenedToday = await _positionRepository.CountBreakoutTradesOpenedOnAsync(today, ct, _profile.Underlying);
         }
         if (_tradesOpenedToday >= _options.MaxTradesPerDay)
         {
@@ -85,7 +98,7 @@ public sealed class VajraTracker
         }
 
         var optionType = signal.Direction == BreakoutDirection.Up ? OptionType.Call : OptionType.Put;
-        var instrument = await _instrumentResolver.ResolveCurrentWeekAtmAsync(signal.NiftySpotAtConfirmation, optionType, today, ct);
+        var instrument = await _instrumentResolver.ResolveForProfileAsync(_profile, signal.NiftySpotAtConfirmation, optionType, today, ct);
         if (instrument is null)
         {
             await _telegram.SendWarningAsync($"Breakout {signal.Direction} confirmed but could not resolve an ATM option instrument. No position opened.", ct);
@@ -129,7 +142,7 @@ public sealed class VajraTracker
         {
             Signal = signal,
             Instrument = instrument,
-            LotSize = _global.LotSize,
+            LotSize = _profile.LotSize,
             EntryPremium = entryPremium,
             OpenedAt = DateTimeOffset.UtcNow,
             LastKnownPremium = entryPremium,
@@ -151,7 +164,7 @@ public sealed class VajraTracker
             skipReason: dbId < 0 ? "Position DB write failed (see logs)" : null, ct);
 
         await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
-        await _telegram.SendBreakoutEntryAlertAsync(signal, instrument, entryPremium, _global.LotSize, initialStopLoss, ct);
+        await _telegram.SendBreakoutEntryAlertAsync(signal, instrument, entryPremium, _profile.LotSize, initialStopLoss, ct, _profile.Name, _brand.Title, $"+{_options.TrailStepSlPoints:0.##} for every {_options.TrailStepPoints:0.##} pts (option candle high)");
         await BroadcastAsync(_active, "Open", null, ct);
 
         _logger.LogInformation("Virtual breakout {Direction} position opened: {Symbol} @ {Premium}",
@@ -262,7 +275,7 @@ public sealed class VajraTracker
         if (!position.IsOpen) return;
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes)) return;
 
-        await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
+        await _telegram.SendBreakoutPositionUpdateAsync(position, ct, _profile.Name, _brand.Title);
         await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
         position.LastUpdateSentAt = DateTimeOffset.UtcNow;
     }
@@ -285,7 +298,7 @@ public sealed class VajraTracker
 
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt >= TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes))
         {
-            await _telegram.SendBreakoutPositionUpdateAsync(position, ct);
+            await _telegram.SendBreakoutPositionUpdateAsync(position, ct, _profile.Name, _brand.Title);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
             await BroadcastAsync(position, "Open", null, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
@@ -341,7 +354,7 @@ public sealed class VajraTracker
     {
         position.IsOpen = false;
         var exitTime = DateTimeOffset.UtcNow;
-        await _telegram.SendBreakoutExitAlertAsync(position, reason, ct);
+        await _telegram.SendBreakoutExitAlertAsync(position, reason, ct, _profile.Name, _brand.Title);
         await _webSocketClient.UnsubscribeAsync(position.Instrument.InstrumentKey, ct);
         await _positionRepository.CloseAsync(position.Id, position.LastKnownPremium, exitTime, reason, position.PnlRupees, position.PnlPercent, ct);
         await BroadcastAsync(position, "Closed", reason, ct);
@@ -380,7 +393,7 @@ public sealed class VajraTracker
 
     // >>> NEW (Task 3 + Task 4): DB persistence + SignalR broadcast helpers.
 
-    private static PositionUpdateDto ToDto(VajraPosition p, string status, string? exitReason) => new(
+    private PositionUpdateDto ToDto(VajraPosition p, string status, string? exitReason) => new(
         PositionId: p.Id,
         Strategy: "Breakout",
         Direction: p.Signal.Direction.ToString(),
@@ -396,7 +409,8 @@ public sealed class VajraTracker
         PnlPercent: p.PnlPercent,
         Status: status,
         ExitReason: exitReason,
-        StopLossPremium: p.CurrentStopLossPremium);
+        StopLossPremium: p.CurrentStopLossPremium,
+        Underlying: _profile.Underlying);
 
     /// <summary>Broadcasts on PositionHub's "PositionChanged" event -- the Dashboard's Live page (Task 8) listens for this.</summary>
     private async Task BroadcastAsync(VajraPosition position, string status, string? exitReason, CancellationToken ct)
@@ -407,6 +421,7 @@ public sealed class VajraTracker
     private SharedModels.PositionEntity ToEntity(VajraPosition position, decimal entryPremium) => new()
     {
         Strategy = SharedModels.StrategyType.Breakout,
+        Underlying = _profile.Underlying,
         Direction = position.Signal.Direction.ToString(),
         Leg = null,
         InstrumentKey = position.Instrument.InstrumentKey,
@@ -431,6 +446,7 @@ public sealed class VajraTracker
         var entry = new SharedModels.SignalLogEntity
         {
             Strategy = SharedModels.StrategyType.Breakout,
+            Underlying = _profile.Underlying,
             Direction = signal.Direction.ToString(),
             SignalTime = signal.ConfirmedAtCandleTime,
             SpotPrice = signal.NiftySpotAtConfirmation,

@@ -55,9 +55,13 @@ public static class StartupTasks
         const string reason = "Worker restarted -- position no longer tracked";
 
         // Strategies that hold trades overnight keep all their open rows; the others keep only the rows they will restore.
-        var keepOpen = strategies.Where(s => s.CarriesOvernight).SelectMany(s => s.Owns).Distinct().ToList();
-        await positions.CloseOrphanedOpenPositionsAsync(reason, CancellationToken.None, Underlyings.Nifty50, keepOpen,
-            keepWhen: row => strategies.Any(s => s.Owns.Contains(row.Strategy) && s.ShouldRestore(row)));
+        foreach (var group in strategies.GroupBy(s => s.Index.Underlying))
+        {
+            var ofIndex = group.ToList();
+            var keepOpen = ofIndex.Where(s => s.CarriesOvernight).SelectMany(s => s.Owns).Distinct().ToList();
+            await positions.CloseOrphanedOpenPositionsAsync(reason, CancellationToken.None, group.Key, keepOpen,
+                keepWhen: row => ofIndex.Any(s => s.Owns.Contains(row.Strategy) && s.ShouldRestore(row)));
+        }
     }
 
     /// <summary>Hands each strategy its still-open rows (the ones it asked to keep) so it can continue them after the restart.</summary>
@@ -70,7 +74,7 @@ public static class StartupTasks
         {
             try
             {
-                var rows = (await positions.GetOpenPositionsAsync(strategy.Owns.ToArray(), Underlyings.Nifty50, CancellationToken.None))
+                var rows = (await positions.GetOpenPositionsAsync(strategy.Owns.ToArray(), strategy.Index.Underlying, CancellationToken.None))
                     .Where(strategy.ShouldRestore).ToList();
                 await strategy.RestoreAsync(rows, CancellationToken.None);
             }

@@ -24,14 +24,14 @@ public sealed class DhruvaSeeder
         UpstoxRestClient restClient,
         DhruvaCandleAggregator aggregator,
         IOptions<DhruvaOptions> strategy,
-        IOptions<UpstoxOptions> upstox,
+        IndexProfile profile,
         IClock clock,
         ILogger<DhruvaSeeder> logger)
     {
         _restClient = restClient;
         _aggregator = aggregator;
         _strategy = strategy.Value;
-        _instrumentKey = upstox.Value.NiftyInstrumentKey;
+        _instrumentKey = profile.UnderlyingKey;
         _clock = clock;
         _logger = logger;
     }

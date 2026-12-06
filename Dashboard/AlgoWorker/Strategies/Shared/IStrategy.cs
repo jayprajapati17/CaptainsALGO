@@ -12,6 +12,9 @@ public interface IStrategy
     /// <summary>Display name used in logs and messages, e.g. "DHRUVA".</summary>
     string Name { get; }
 
+    /// <summary>The index this strategy trades (Nifty or Bank Nifty): the Worker routes that index's spot ticks to it, and restart logic filters the Positions table by it.</summary>
+    IndexTarget Index { get; }
+
     /// <summary>The <see cref="StrategyType"/> values this strategy stores in the Positions table.</summary>
     IReadOnlyList<StrategyType> Owns { get; }
 
@@ -27,7 +30,7 @@ public interface IStrategy
     /// <summary>Once per trading day, before the live feed starts: replay history so the indicators / setups are warm. Must be safe to call twice.</summary>
     Task SeedAsync(CancellationToken ct);
 
-    /// <summary>Every Nifty index tick.</summary>
+    /// <summary>Every tick of this strategy's own index.</summary>
     Task OnSpotTickAsync(MarketTick tick, CancellationToken ct);
 
     /// <summary>Every tick of any other subscribed instrument (the open option contracts); a strategy ignores keys it does not own.</summary>

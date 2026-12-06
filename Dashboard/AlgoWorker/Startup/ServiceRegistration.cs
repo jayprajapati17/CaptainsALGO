@@ -1,5 +1,6 @@
 using AlgoData.Data;
 using AlgoWorker.Configuration;
+using AlgoWorker.Strategies;
 using AlgoWorker.Strategies.Shared.Ema9x21;
 using AlgoWorker.Services;
 using AlgoWorker.Services.Decoding;
@@ -51,30 +52,27 @@ public static class ServiceRegistration
         return services;
     }
 
-    /// <summary>DHRUVA, VAJRA and SUDARSHAN, the shared services they use, CPR / PCR -- and the Worker that drives every strategy.</summary>
-    public static IServiceCollection AddNiftyStrategies(this IServiceCollection services)
+    /// <summary>
+    /// The strategies of both indices (Nifty: DHRUVA, PRAJNA, MAHAYOG, VAJRA, SUDARSHAN; Bank Nifty: ACHALA, GARUDA, KALKI, GANDIVA, BRAHMASTRA)
+    /// built by <see cref="Strategies.StrategyFactory"/>, the shared services they use, CPR / PCR -- and the Worker that drives them all.
+    /// </summary>
+    public static IServiceCollection AddStrategies(this IServiceCollection services, IConfiguration config)
     {
-        // EMA strategy (candle size comes from the configured EmaCandleMinutes, default 15).
-        services.AddSingleton<DhruvaCandleAggregator>(sp =>
-            new DhruvaCandleAggregator(TimeSpan.FromMinutes(sp.GetRequiredService<IOptions<DhruvaOptions>>().Value.CandleMinutes)));
-        services.AddSingleton<DhruvaIndicatorEngine>();
-        services.AddSingleton<DhruvaSignalEngine>();
         services.AddSingleton<ExpiryResolver>();   // Tuesday-rule fallback
         services.AddSingleton<ExpiryProvider>();   // real expiries from Upstox's contract list
         services.AddSingleton<OptionInstrumentResolver>();
-        services.AddSingleton<DhruvaTracker>();
-        services.AddSingleton<DhruvaSeeder>();
-        services.AddStrategy<DhruvaStrategy>();
+        services.AddSingleton<Ema9x21OptionSelector>();
+        services.AddSingleton<BankNiftyOptionPicker>();
 
-        // Opening Range Breakout + Liquidity Sweep share the 5-min candle stream.
-        services.AddSingleton<FiveMinCandleAggregatorService>();
-        services.AddSingleton<VajraSignalEngine>();
-        services.AddSingleton<VajraTracker>();
-        services.AddSingleton<SudarshanSignalEngine>();
-        services.AddSingleton<SudarshanTracker>();
-        services.AddSingleton<FiveMinHistoricalSeederService>();
-        services.AddStrategy<VajraStrategy>();
-        services.AddStrategy<SudarshanStrategy>();
+        services.AddSingleton(sp => StrategyFactory.CreateNifty(sp));
+        AddSet(services, sp => sp.GetRequiredService<NiftySet>().Set);
+
+        // Bank Nifty is switched on/off at startup (BankNifty:Enabled, restart needed).
+        if (config.GetValue("BankNifty:Enabled", true))
+        {
+            services.AddSingleton(sp => StrategyFactory.CreateBankNifty(sp));
+            AddSet(services, sp => sp.GetRequiredService<BankNiftySet>().Set);
+        }
 
         services.AddSingleton<CprAnalysisService>();
         services.AddHostedService<CprPublisherService>();   // today's + tomorrow's CPR for Nifty -> DailyCpr table
@@ -87,16 +85,15 @@ public static class ServiceRegistration
         return services;
     }
 
-    /// <summary>PRAJNA (EMA 9/21, 15-min) and MAHAYOG (EMA 9/21, 1-hour): one shared runner under /Strategies/Shared/Ema9x21, each with its own settings.</summary>
-    public static IServiceCollection AddEmaCross(this IServiceCollection services)
+    private static void AddSet(IServiceCollection services, Func<IServiceProvider, StrategySet> set)
     {
-        services.AddSingleton<Ema9x21OptionSelector>();
-        services.AddSingleton<Ema9x21Service>();
-        services.AddHostedService(sp => sp.GetRequiredService<Ema9x21Service>());
-        services.AddSingleton<IStrategy>(sp => sp.GetRequiredService<Ema9x21Service>());   // PRAJNA + MAHAYOG
-        return services;
+        services.AddSingleton<IStrategy>(sp => set(sp).Ema2150);
+        services.AddSingleton<IStrategy>(sp => set(sp).Ema921);
+        services.AddSingleton<IStrategy>(sp => set(sp).Orb);
+        services.AddSingleton<IStrategy>(sp => set(sp).Sweep);
+        services.AddSingleton(sp => set(sp).Pipeline);
+        services.AddHostedService(sp => set(sp).Ema921);   // the EMA 9/21 strategies run their own loop
     }
-
 
     /// <summary>
     /// SignalR + CORS: the Dashboard's browser JS connects to the hub from another origin/port.
@@ -140,13 +137,5 @@ public static class ServiceRegistration
         return b[0] == 10
             || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
             || (b[0] == 192 && b[1] == 168);
-    }
-
-    /// <summary>Registers a strategy as its own singleton AND as an <see cref="IStrategy"/>, so the Worker, the command API and the restart logic find it.</summary>
-    private static IServiceCollection AddStrategy<T>(this IServiceCollection services) where T : class, IStrategy
-    {
-        services.AddSingleton<T>();
-        services.AddSingleton<IStrategy>(sp => sp.GetRequiredService<T>());
-        return services;
     }
 }

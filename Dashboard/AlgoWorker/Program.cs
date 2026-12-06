@@ -28,8 +28,7 @@ builder.ConfigureSerilog();
 builder.Services
     .AddWorkerOptions(builder.Configuration)
     .AddSharedInfrastructure(builder.Configuration)
-    .AddNiftyStrategies()
-    .AddEmaCross()
+    .AddStrategies(builder.Configuration)
     .AddDashboardChannel(builder.Configuration);
 
 var app = builder.Build();

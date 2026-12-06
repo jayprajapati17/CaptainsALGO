@@ -23,9 +23,15 @@
     const openUrl = root.dataset.openUrl;
     const initialRisk = parseFloat(root.dataset.initialRisk) || 15;
     const nifTargetPoints = parseFloat(root.dataset.targetPoints) || 30;
+    const bnInitialRisk = parseFloat(root.dataset.bnInitialRisk) || 40;
+    const bnTargetPoints = parseFloat(root.dataset.bnTargetPoints) || 50;
 
     const inr = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const STRATEGY_LABELS = { Ema: 'DHRUVA', EmaCrossA: 'PRAJNA', EmaCrossB: 'MAHAYOG', Breakout: 'VAJRA', Reversal: 'SUDARSHAN', Macd: 'MACD (retired)' };
+    const BN_LABELS = { Ema: 'ACHALA', EmaCrossA: 'GARUDA', EmaCrossB: 'KALKI', Breakout: 'GANDIVA', Reversal: 'BRAHMASTRA' };
+    const isBn = p => p.underlying === 'BANKNIFTY';
+    const labelOf = p => (isBn(p) ? BN_LABELS[p.strategy] : STRATEGY_LABELS[p.strategy]) ?? p.strategy;
+    const filterKey = p => (isBn(p) ? 'bn:' : '') + p.strategy;   // chips: All | Ema... (Nifty) | bn:Ema... (Bank Nifty)
     const STRATEGY_CLASS = { Ema: 'st-ema', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema', Breakout: 'st-breakout', Reversal: 'st-reversal', Macd: 'st-macd' };
 
     let activeFilter = 'all';
@@ -35,7 +41,7 @@
     const cards = new Map();
 
     const keyOf = p => `${p.underlying || 'NIFTY50'}|${p.strategy}|${p.tradingSymbol}|${p.entryTime}`;
-    const instrumentLabel = p => 'NIFTY';
+    const instrumentLabel = p => (isBn(p) ? 'BANKNIFTY' : 'NIFTY');
 
     function esc(s) {
         return String(s ?? '').replace(/[&<>"']/g, c =>
@@ -78,7 +84,7 @@
                 <div>
                     <div class="ct-sym">${instrumentLabel(p)} ${esc(p.strike)} ${esc(p.optionType)}</div>
                     <div class="ct-sub pos-subtitle d-flex align-items-center gap-2 mt-1">
-                        <span class="st-chip ${STRATEGY_CLASS[p.strategy] ?? ''}">${esc(STRATEGY_LABELS[p.strategy] ?? p.strategy)}</span>
+                        <span class="st-chip ${STRATEGY_CLASS[p.strategy] ?? ''}">${esc(labelOf(p))}</span>
                         <span>${esc(leg)}Exp ${esc(fmtExpiry(p.expiry))}</span>
                     </div>
                 </div>
@@ -142,7 +148,7 @@
         const slNote = tr.querySelector('.pos-slnote');
         if (slSpot > 0) {
             // Two stop-losses at once: the Nifty level, and (once it has started) the trailing stop-loss on the option premium.
-            slVal.textContent = `Nifty ${inr.format(slSpot)}`;
+            slVal.textContent = `${isBn(p) ? 'Bank Nifty' : 'Nifty'} ${inr.format(slSpot)}`;
             const emaRules = String(p.strategy).startsWith('Ema');
             if (sl > 0) slNote.textContent = `+ trailing ₹${inr.format(sl)}`;
             else if (emaRules) slNote.textContent = 'initial stop · trailing not started';
@@ -150,7 +156,7 @@
             slNote.className = 'sl-note pos-slnote' + (p.stopLossTrailing || sl > 0 ? ' trailing' : '');
         } else if (sl > 0) {
             const entryPx = Number(p.entryPremium);
-            const risk = initialRisk;
+            const risk = isBn(p) ? bnInitialRisk : initialRisk;
             const trailing = sl > entryPx - risk + 0.005;
             slVal.textContent = `₹${inr.format(sl)}`;
             slNote.textContent = sl >= entryPx ? 'trailing · profit locked' : trailing ? 'trailing' : 'initial stop';
@@ -166,7 +172,7 @@
         const min = Math.min(...lows) - 6;
         // Liquidity sweep has no fixed premium target (EMA 21 / trailing stop-loss), so no premium target marker.
         const hasPremiumTarget = p.strategy !== 'Reversal' && !String(p.strategy).startsWith('EmaCross');   // spot-level / open-ended exits have no premium target
-        const targetPoints = nifTargetPoints;
+        const targetPoints = isBn(p) ? bnTargetPoints : nifTargetPoints;
         const max = Math.max(hasPremiumTarget ? entry + targetPoints : entry, ltp) + 6;
         const pos = v => ((v - min) / (max - min)) * 100;
         const lo = Math.min(entry, ltp), hi = Math.max(entry, ltp);
@@ -187,7 +193,7 @@
 
     function applyFilter() {
         for (const entry of cards.values()) {
-            entry.el.hidden = activeFilter !== 'all' && entry.dto.strategy !== activeFilter;
+            entry.el.hidden = activeFilter !== 'all' && filterKey(entry.dto) !== activeFilter;
         }
     }
 
@@ -420,9 +426,12 @@
         chgEl.className = 'ix-chg num ' + (pct > 0 ? 'pnl-positive' : pct < 0 ? 'pnl-negative' : 'pnl-flat');
     }
 
+    const bnSpotEl = document.getElementById('bankniftySpot');
+    const bnChgEl = document.getElementById('bankniftyChg');
     connection.on('SpotChanged', d => {
         markTick();
-        setSpot(spotEl, niftyChgEl, d.price);
+        if (d.underlying === 'BANKNIFTY') setSpot(bnSpotEl, bnChgEl, d.price);
+        else setSpot(spotEl, niftyChgEl, d.price);
     });
 
 

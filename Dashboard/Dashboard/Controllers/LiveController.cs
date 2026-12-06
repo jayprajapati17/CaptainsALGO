@@ -52,6 +52,8 @@ public sealed class LiveController : Controller
         vm.NiftyCpr = await LoadCprAsync("Nifty 50", "nifty", AlgoData.Models.Underlyings.Nifty50, ct);
         vm.TargetPoints = await LoadStrategyNumberAsync("TrailingTargetPoints", 30, ct);
         vm.InitialRiskPoints = await LoadStrategyNumberAsync("TrailingInitialRiskPoints", 15, ct);
+        vm.BankNiftyTargetPoints = await LoadStrategyNumberAsync("TrailingTargetPoints", 50, ct, "Brahmastra");
+        vm.BankNiftyInitialRiskPoints = await LoadStrategyNumberAsync("TrailingInitialRiskPoints", 40, ct, "Brahmastra");
         return View(vm);
     }
 

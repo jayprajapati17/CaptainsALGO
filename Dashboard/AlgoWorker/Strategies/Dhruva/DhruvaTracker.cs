@@ -21,7 +21,7 @@ namespace AlgoWorker.Strategies.Dhruva;
 /// </summary>
 public sealed class DhruvaTracker
 {
-    private const string Label = "DHRUVA · EMA 21/50";
+    private string Label => _brand.Title;
 
     private readonly OptionInstrumentResolver _instrumentResolver;
     private readonly UpstoxRestClient _restClient;
@@ -30,6 +30,8 @@ public sealed class DhruvaTracker
     private readonly DhruvaOptions _options;
     private readonly GlobalOptions _global;
     private readonly IndexTarget _target;
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brand;
     private readonly IPositionRepository _positionRepository;
     private readonly ISignalLogRepository _signalLogRepository;
     private readonly IHubContext<PositionHub> _hub;
@@ -47,7 +49,8 @@ public sealed class DhruvaTracker
         TelegramAlertService telegram,
         IOptions<DhruvaOptions> options,
         IOptions<GlobalOptions> global,
-        IOptions<UpstoxOptions> upstox,
+        IndexProfile profile,
+        StrategyBrand brand,
         IPositionRepository positionRepository,
         ISignalLogRepository signalLogRepository,
         IHubContext<PositionHub> hub,
@@ -60,7 +63,9 @@ public sealed class DhruvaTracker
         _telegram = telegram;
         _options = options.Value;
         _global = global.Value;
-        _target = new IndexTarget("Nifty", SharedModels.Underlyings.Nifty50, upstox.Value.NiftyInstrumentKey);
+        _profile = profile;
+        _brand = brand;
+        _target = profile.Target;
         _positionRepository = positionRepository;
         _signalLogRepository = signalLogRepository;
         _hub = hub;
@@ -84,10 +89,26 @@ public sealed class DhruvaTracker
             return;
         }
 
+        if (!_profile.EntryAllowed(DateTimeOffset.UtcNow))
+        {
+            _logger.LogInformation("{Brand}: {Direction} signal outside the entry window ({Window}) -- not traded.", _brand.Name, signal.Direction, _profile.EntryWindowText);
+            await LogSignalAsync(signal, positionOpened: false, positionId: null, skipReason: $"Outside the {_profile.Name} entry window ({_profile.EntryWindowText})", ct);
+            return;
+        }
+
         // Clear out any fully-closed legs from the previous signal before starting fresh.
         _activePositions.Clear();
 
-        var resolvedLegs = await _instrumentResolver.ResolveAllLegsAsync(signal, _target.UnderlyingKey, _global.StrikeStepPoints, _options.ItmStrikeDepth, ct);
+        List<ResolvedLeg> resolvedLegs;
+        if (_profile.Picker is not null)
+        {
+            // Bank Nifty: ONE contract chosen by premium band (no ITM / next-expiry pair).
+            var type = signal.Direction == SignalDirection.GoldenCross ? OptionType.Call : OptionType.Put;
+            var one = await _instrumentResolver.ResolveForProfileAsync(_profile, signal.NiftySpotAtConfirmation, type, AlgoData.Models.MarketTime.DateOf(signal.ConfirmedAtCandleTime), ct);
+            resolvedLegs = one is null ? new List<ResolvedLeg>() : new List<ResolvedLeg> { new(OptionLeg.Single, one) };
+        }
+        else
+            resolvedLegs = await _instrumentResolver.ResolveAllLegsAsync(signal, _target.UnderlyingKey, _profile.StrikeStep, _options.ItmStrikeDepth, ct);
         if (resolvedLegs.Count == 0)
         {
             await _telegram.SendWarningAsync(
@@ -132,7 +153,7 @@ public sealed class DhruvaTracker
             Signal = signal,
             Instrument = instrument,
             Leg = resolvedLeg.Leg,
-            LotSize = _global.LotSize,
+            LotSize = _profile.LotSize,
             EntryPremium = entryPremium,
             OpenedAt = DateTimeOffset.UtcNow,
             LastKnownPremium = entryPremium,
@@ -167,7 +188,7 @@ public sealed class DhruvaTracker
         {
             var bullish = signal.Direction == SignalDirection.GoldenCross;
             await _telegram.SendEmaTrailEntryAlertAsync(Label, bullish, resolvedLeg.Instrument, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime,
-                entryPremium, _global.LotSize, position.IndexStopLoss, _options.TrailPeriod,
+                entryPremium, _profile.LotSize, position.IndexStopLoss, _options.TrailPeriod,
                 signal.EntryKind == "Pullback"
                     ? (bullish ? "EMA 21 crossed above EMA 50; price pulled back to the EMA and a candle closed above the pullback candle's high, so the trade is entered. Stop-loss = pullback candle low."
                                : "EMA 21 crossed below EMA 50; price pulled back to the EMA and a candle closed below the pullback candle's low, so the trade is entered. Stop-loss = pullback candle high.")
@@ -314,7 +335,7 @@ public sealed class DhruvaTracker
     {
         position.IsOpen = false;
         var exitTime = DateTimeOffset.UtcNow;
-        await _telegram.SendExitAlertAsync(position, reason, ct, _target.Name);
+        await _telegram.SendExitAlertAsync(position, reason, ct, _target.Name, _brand.Title);
         await _webSocketClient.UnsubscribeAsync(position.Instrument.InstrumentKey, ct);
         await _positionRepository.CloseAsync(position.Id, position.LastKnownPremium, exitTime, reason, position.PnlRupees, position.PnlPercent, ct);
         await BroadcastAsync(position, "Closed", reason, ct);
@@ -384,7 +405,7 @@ public sealed class DhruvaTracker
                 Id = row.Id,
                 Signal = signal,
                 Instrument = instrument,
-                Leg = row.Leg == SharedModels.PositionLeg.NextWeekAtm ? OptionLeg.NextWeekAtm : OptionLeg.CurrentWeekItm,
+                Leg = row.Leg == SharedModels.PositionLeg.NextWeekAtm ? OptionLeg.NextWeekAtm : row.Leg == SharedModels.PositionLeg.Single ? OptionLeg.Single : OptionLeg.CurrentWeekItm,
                 LotSize = row.LotSize,
                 EntryPremium = row.EntryPremium,
                 OpenedAt = row.EntryTime,
@@ -470,7 +491,7 @@ public sealed class DhruvaTracker
         Strategy = SharedModels.StrategyType.Ema,
         Underlying = _target.Underlying,
         Direction = position.Signal.Direction.ToString(),
-        Leg = position.Leg == OptionLeg.CurrentWeekItm ? SharedModels.PositionLeg.CurrentWeekItm : SharedModels.PositionLeg.NextWeekAtm,
+        Leg = position.Leg switch { OptionLeg.CurrentWeekItm => SharedModels.PositionLeg.CurrentWeekItm, OptionLeg.Single => SharedModels.PositionLeg.Single, _ => SharedModels.PositionLeg.NextWeekAtm },
         InstrumentKey = position.Instrument.InstrumentKey,
         TradingSymbol = position.Instrument.TradingSymbol,
         Strike = position.Instrument.Strike,

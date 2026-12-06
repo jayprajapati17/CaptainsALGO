@@ -1,7 +1,7 @@
 namespace AlgoWorker.Strategies.Vajra;
 
 /// <summary>VAJRA = Opening Range Breakout on the Nifty 5-min chart (intraday only, bought CE/PE).</summary>
-public sealed class VajraOptions
+public class VajraOptions
 {
     public const string SectionName = "Vajra";
     private const string G = "Vajra (ORB)";

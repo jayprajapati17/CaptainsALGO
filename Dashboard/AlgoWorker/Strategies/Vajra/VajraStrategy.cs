@@ -11,19 +11,22 @@ public sealed class VajraStrategy : IStrategy
     private readonly FiveMinCandleAggregatorService _candles;
     private readonly FiveMinHistoricalSeederService _seeder;
     private readonly VajraOptions _options;
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brand;
     private readonly ILogger<VajraStrategy> _logger;
 
     public VajraStrategy(VajraSignalEngine engine, VajraTracker tracker, FiveMinCandleAggregatorService candles,
-        FiveMinHistoricalSeederService seeder, IOptions<VajraOptions> options, ILogger<VajraStrategy> logger)
+        FiveMinHistoricalSeederService seeder, IOptions<VajraOptions> options, IndexProfile profile, StrategyBrand brand, ILogger<VajraStrategy> logger)
     {
-        _engine = engine; _tracker = tracker; _candles = candles; _seeder = seeder; _options = options.Value; _logger = logger;
+        _engine = engine; _tracker = tracker; _candles = candles; _seeder = seeder; _options = options.Value; _profile = profile; _brand = brand; _logger = logger;
 
         _candles.CandleClosed += OnCandleClosed;
         _seeder.SeedingChanged += seeding => _engine.IsSeeding = seeding;   // history replay must never trade
         _engine.BreakoutConfirmed += signal => _ = SafeAsync(ct => _tracker.OnBreakoutConfirmedAsync(signal, ct), "OnBreakoutConfirmedAsync");
     }
 
-    public string Name => "VAJRA";
+    public string Name => _brand.Name;
+    public IndexTarget Index => _profile.Target;
     public IReadOnlyList<StrategyType> Owns { get; } = new[] { StrategyType.Breakout };
     public bool CarriesOvernight => false;
 

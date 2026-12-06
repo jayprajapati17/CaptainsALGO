@@ -33,5 +33,7 @@ public enum PositionStatus
 public enum PositionLeg
 {
     CurrentWeekItm,
-    NextWeekAtm
+    NextWeekAtm,
+    /// <summary>Bank Nifty: one contract chosen by premium band (no ITM/next-expiry pair).</summary>
+    Single
 }

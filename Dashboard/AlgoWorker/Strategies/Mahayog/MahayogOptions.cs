@@ -1,7 +1,7 @@
 namespace AlgoWorker.Strategies.Mahayog;
 
 /// <summary>MAHAYOG = EMA 9/21 crossover on Nifty 1-hour candles, bought CE/PE chosen by premium, held until its stop-losses. Optional ADX-rising filter.</summary>
-public sealed class MahayogOptions : IEma9x21Settings
+public class MahayogOptions : IEma9x21Settings
 {
     public const string SectionName = "Mahayog";
     private const string G = "Mahayog (EMA 9/21 · 1 hour)";

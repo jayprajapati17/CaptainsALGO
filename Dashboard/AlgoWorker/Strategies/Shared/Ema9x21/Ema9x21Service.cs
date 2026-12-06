@@ -32,7 +32,8 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
     private readonly IPositionRepository _positions;
     private readonly PrajnaOptions _prajna;
     private readonly MahayogOptions _mahayog;
-    private readonly UpstoxOptions _upstox;
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brandA, _brandB;
     private readonly List<Ema9x21Runner> _runners = new();
     private readonly Ema9x21Runner? _runnerA, _runnerB;
     private readonly ILogger<Ema9x21Service> _logger;
@@ -46,7 +47,8 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
 
     private readonly GlobalOptions _global;
 
-    public string Name => "PRAJNA + MAHAYOG";
+    public string Name => $"{_brandA.Name} + {_brandB.Name}";
+    public IndexTarget Index => _profile.Target;
     public IReadOnlyList<StrategyType> Owns { get; } = new[] { StrategyType.EmaCrossA, StrategyType.EmaCrossB };
     public bool CarriesOvernight => true;   // both are positional strategies
 
@@ -58,16 +60,16 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
 
     public Ema9x21Service(UpstoxRestClient rest, UpstoxWebSocketClient ws, MarketHoursService market, TelegramAlertService telegram,
         Ema9x21OptionSelector selector, IPositionRepository positions, ISignalLogRepository signalLog, IHubContext<PositionHub> hub,
-        IClock clock, IOptions<PrajnaOptions> prajna, IOptions<MahayogOptions> mahayog, IOptions<GlobalOptions> global, IOptions<UpstoxOptions> upstox, ILoggerFactory loggerFactory, ILogger<Ema9x21Service> logger)
+        IClock clock, IOptions<PrajnaOptions> prajna, IOptions<MahayogOptions> mahayog, IOptions<GlobalOptions> global, IndexProfile profile, StrategyBrand brandA, StrategyBrand brandB, ILoggerFactory loggerFactory, ILogger<Ema9x21Service> logger)
     {
         _rest = rest; _ws = ws; _market = market; _telegram = telegram; _positions = positions;
         _global = global.Value;
-        _prajna = prajna.Value; _mahayog = mahayog.Value; _upstox = upstox.Value; _logger = logger;
+        _prajna = prajna.Value; _mahayog = mahayog.Value; _profile = profile; _brandA = brandA; _brandB = brandB; _logger = logger;
 
         if (_prajna.Enabled)
-            _runners.Add(_runnerA = new Ema9x21Runner(PrajnaVariant.Create(_prajna), global.Value, _upstox, selector, rest, ws, telegram, positions, signalLog, hub, clock, loggerFactory.CreateLogger("AlgoWorker.Strategies.Prajna")));
+            _runners.Add(_runnerA = new Ema9x21Runner(PrajnaVariant.Create(_prajna, brandA.Title), profile, selector, rest, ws, telegram, positions, signalLog, hub, clock, loggerFactory.CreateLogger("AlgoWorker.Strategies.Prajna")));
         if (_mahayog.Enabled)
-            _runners.Add(_runnerB = new Ema9x21Runner(MahayogVariant.Create(_mahayog), global.Value, _upstox, selector, rest, ws, telegram, positions, signalLog, hub, clock, loggerFactory.CreateLogger("AlgoWorker.Strategies.Mahayog")));
+            _runners.Add(_runnerB = new Ema9x21Runner(MahayogVariant.Create(_mahayog, brandB.Title), profile, selector, rest, ws, telegram, positions, signalLog, hub, clock, loggerFactory.CreateLogger("AlgoWorker.Strategies.Mahayog")));
     }
 
     // ------------------------------------------------------------------ Dashboard / API helpers
@@ -180,12 +182,14 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
             }
         }
 
+        foreach (var r in _runners) await r.OnCycleAsync(ct);
+
         await DelaySafe(TimeSpan.FromSeconds(3), ct);
     }
 
     private async Task RestoreOpenLegsAsync(CancellationToken ct)
     {
-        var rows = await _positions.GetOpenPositionsAsync(new[] { StrategyType.EmaCrossA, StrategyType.EmaCrossB }, Underlyings.Nifty50, ct);
+        var rows = await _positions.GetOpenPositionsAsync(new[] { StrategyType.EmaCrossA, StrategyType.EmaCrossB }, _profile.Underlying, ct);
         foreach (var runner in _runners)
             foreach (var row in rows.Where(r => r.Strategy == runner.Strategy))
                 await runner.RestoreAsync(row, ct);
@@ -195,7 +199,7 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
 
     private async Task<bool> FetchAndFeedAsync(DateTime expectedStart, CancellationToken ct)
     {
-        var candles = await _rest.GetIntradayCandlesAsync(_upstox.NiftyInstrumentKey, 15, ct);
+        var candles = await _rest.GetIntradayCandlesAsync(_profile.UnderlyingKey, 15, ct);
         var nowIst = DateTimeOffset.UtcNow.ToIst().DateTime;
         var closed = candles
             .Select(c => (Time: c.OpenTime.ToIst().DateTime, Candle: c))
@@ -266,7 +270,7 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
         for (int window = 0; window < 10 && all.Count < need; window++)
         {
             var from = to.AddDays(-26);
-            var chunk = await _rest.GetHistoricalCandlesAsync(_upstox.NiftyInstrumentKey, from, to, 15, ct);
+            var chunk = await _rest.GetHistoricalCandlesAsync(_profile.UnderlyingKey, from, to, 15, ct);
             foreach (var c in chunk) all[c.OpenTime.ToIst().DateTime] = c;
             to = from.AddDays(-1);
         }
@@ -274,7 +278,7 @@ public sealed class Ema9x21Service : BackgroundService, IStrategy
         var nowIst = DateTimeOffset.UtcNow.ToIst().DateTime;
         try
         {
-            foreach (var c in await _rest.GetIntradayCandlesAsync(_upstox.NiftyInstrumentKey, 15, ct))
+            foreach (var c in await _rest.GetIntradayCandlesAsync(_profile.UnderlyingKey, 15, ct))
             {
                 var t = c.OpenTime.ToIst().DateTime;
                 if (t.AddMinutes(15) <= nowIst) all[t] = c;     // closed candles of today only

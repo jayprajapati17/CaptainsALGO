@@ -166,7 +166,7 @@ public static class EndpointMapping
     {
         app.MapGet("/health", async (
             UpstoxWebSocketClient feed, MarketHoursService marketHours, ITokenRepository tokens,
-            IOptions<UpstoxOptions> upstox, CancellationToken ct) =>
+            IOptions<UpstoxOptions> upstox, IEnumerable<IndexPipeline> pipelines, CancellationToken ct) =>
         {
             var now = DateTimeOffset.UtcNow;
             var marketShouldBeOpen = marketHours.IsWithinConfiguredWindow(now);
@@ -179,7 +179,7 @@ public static class EndpointMapping
                 return new IndexHealth(name, key, at, at is null ? null : Math.Round((now - at.Value).TotalSeconds, 1));
             }
 
-            var indices = new List<IndexHealth> { Index("Nifty 50", upstox.Value.NiftyInstrumentKey) };
+            var indices = pipelines.Select(p => Index(p.Profile.Name, p.Profile.UnderlyingKey)).ToList();
 
             // "Stale" = no tick for 2 minutes while the market should be open (an index ticks several times a second).
             var stale = indices.Any(i => i.AgeSeconds is null || i.AgeSeconds > 120);

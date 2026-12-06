@@ -18,7 +18,7 @@ public interface IPositionRepository
     Task UpdateLivePremiumAsync(int positionId, decimal lastKnownPremium, DateTimeOffset lastUpdateTime, CancellationToken ct);
 
     /// <summary>How many Breakout positions were opened on the given local day (used for the daily trade cap; survives Worker restarts).</summary>
-    Task<int> CountBreakoutTradesOpenedOnAsync(DateOnly day, CancellationToken ct);
+    Task<int> CountBreakoutTradesOpenedOnAsync(DateOnly day, CancellationToken ct, string underlying = AlgoData.Models.Underlyings.Nifty50);
 
     /// <summary>For the Reversal strategy's daily risk rules: trades opened on the given local day and the current run of consecutive losing closed trades (most recent first).</summary>
     Task<(int Opened, int ConsecutiveLosses)> GetReversalDayStatsAsync(DateOnly day, CancellationToken ct, string underlying = AlgoData.Models.Underlyings.Nifty50);

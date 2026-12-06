@@ -21,6 +21,8 @@ public sealed class UpstoxOptions
 
     [Setting("General", "Upstox instrument key of the Nifty 50 index.", RestartRequired = true)]
     public string NiftyInstrumentKey { get; set; } = "NSE_INDEX|Nifty 50";
+    [Setting("General", "Upstox instrument key of the Bank Nifty index.", RestartRequired = true)]
+    public string BankNiftyInstrumentKey { get; set; } = "NSE_INDEX|Nifty Bank";
     [Setting("General")]
     public string BaseUrl { get; set; } = "https://api.upstox.com";
 

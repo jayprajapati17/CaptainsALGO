@@ -16,7 +16,7 @@ public sealed class FiveMinHistoricalSeederService
     private readonly UpstoxRestClient _restClient;
     private readonly FiveMinCandleAggregatorService _aggregator;
     private readonly SudarshanOptions _strategy;
-    private readonly UpstoxOptions _upstox;
+    private readonly IndexProfile _profile;
     private readonly TelegramAlertService _telegram;
     private readonly ILogger<FiveMinHistoricalSeederService> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -29,14 +29,14 @@ public sealed class FiveMinHistoricalSeederService
         UpstoxRestClient restClient,
         FiveMinCandleAggregatorService aggregator,
         IOptions<SudarshanOptions> strategy,
-        IOptions<UpstoxOptions> upstox,
+        IndexProfile profile,
         TelegramAlertService telegram,
         ILogger<FiveMinHistoricalSeederService> logger)
     {
         _restClient = restClient;
         _aggregator = aggregator;
         _strategy = strategy.Value;
-        _upstox = upstox.Value;
+        _profile = profile;
         _telegram = telegram;
         _logger = logger;
     }
@@ -56,7 +56,7 @@ public sealed class FiveMinHistoricalSeederService
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogError(ex, "5-min seeding failed -- ORB / Liquidity sweep will build their state from live candles instead.");
-                await _telegram.SendWarningAsync("Could not seed 5-min history -- VAJRA (ORB) and SUDARSHAN (Liquidity sweep) will build their state live (SUDARSHAN needs ~1 hour of live candles before it can trade).", ct);
+                await _telegram.SendWarningAsync("Could not seed 5-min history for " + _profile.Name + " -- ORB and Liquidity sweep will build their state live (the liquidity sweep needs ~1 hour of live candles before it can trade).", ct);
             }
             finally { SeedingChanged?.Invoke(false); }
         }
@@ -72,7 +72,7 @@ public sealed class FiveMinHistoricalSeederService
         var yesterday = AlgoData.Models.MarketTime.Today.AddDays(-1);
         var from = yesterday.AddDays(-10);
 
-        var fetched = await _restClient.GetHistoricalCandles5MinAsync(_upstox.NiftyInstrumentKey, from, yesterday, ct);
+        var fetched = await _restClient.GetHistoricalCandles5MinAsync(_profile.UnderlyingKey, from, yesterday, ct);
         var recentDates = fetched
             .Select(c => AlgoData.Models.MarketTime.DateOf(c.OpenTime))
             .Distinct().OrderByDescending(d => d).Take(daysToKeep).ToHashSet();
@@ -82,7 +82,7 @@ public sealed class FiveMinHistoricalSeederService
         try
         {
             // Only fully elapsed candles -- the in-progress one will arrive live.
-            today = (await _restClient.GetIntraday5MinCandlesAsync(_upstox.NiftyInstrumentKey, ct))
+            today = (await _restClient.GetIntraday5MinCandlesAsync(_profile.UnderlyingKey, ct))
                 .Where(c => c.OpenTime.AddMinutes(5) <= DateTimeOffset.UtcNow)
                 .ToList();
         }

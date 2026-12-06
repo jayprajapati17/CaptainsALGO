@@ -21,25 +21,28 @@ public sealed class DhruvaStrategy : IStrategy
     private readonly ILogger<DhruvaStrategy> _logger;
     private DateOnly _seededDay;
 
-    private const string Label = "DHRUVA · EMA 21/50";
+    private readonly IndexProfile _profile;
+    private readonly StrategyBrand _brand;
+    private string Label => _brand.Title;
 
     public DhruvaStrategy(DhruvaSeeder seeder, DhruvaCandleAggregator aggregator, DhruvaIndicatorEngine indicators, DhruvaSignalEngine signals,
-        DhruvaTracker tracker, TelegramAlertService telegram, IOptions<DhruvaOptions> options, IOptions<GlobalOptions> global, ILogger<DhruvaStrategy> logger)
+        DhruvaTracker tracker, TelegramAlertService telegram, IOptions<DhruvaOptions> options, IOptions<GlobalOptions> global, IndexProfile profile, StrategyBrand brand, ILogger<DhruvaStrategy> logger)
     {
         _seeder = seeder; _aggregator = aggregator; _indicators = indicators; _signals = signals; _tracker = tracker;
-        _telegram = telegram; _options = options.Value; _global = global.Value; _logger = logger;
+        _telegram = telegram; _options = options.Value; _global = global.Value; _profile = profile; _brand = brand; _logger = logger;
 
         _aggregator.CandleClosed += OnCandleClosed;
         _signals.SignalConfirmed += s => _ = SafeAsync(ct => _tracker.OnSignalConfirmedAsync(s, ct), "OnSignalConfirmed");
         _signals.CrossoverDetected += c => _ = SafeAsync(ct => _telegram.SendCrossoverAlertAsync(Label, c.Bullish,
-            c.Bullish ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50", "Nifty", c.High, c.Low, c.Close, c.Time,
+            c.Bullish ? "EMA 21 crossed above EMA 50" : "EMA 21 crossed below EMA 50", _profile.Name, c.High, c.Low, c.Close, c.Time,
             $"Waiting for the next candle to close {(c.Bullish ? $"above the signal candle's high {c.High:N2}" : $"below the signal candle's low {c.Low:N2}")} to confirm.", ct), "CrossoverAlert");
         _signals.PullbackStarted += p => _ = SafeAsync(ct => _telegram.SendPullbackStartedAsync(Label, p.Bullish, p.ReferenceHigh, p.ReferenceLow, p.Reason, ct), "PullbackStartedAlert");
         _signals.PullbackCancelled += p => _ = SafeAsync(ct => _telegram.SendPullbackCancelledAsync(Label, p.Bullish, p.Reason, ct), "PullbackCancelledAlert");
         _signals.CrossoverNotConfirmed += c => _ = SafeAsync(ct => _telegram.SendCrossoverNotConfirmedAsync(Label, c.Bullish, c.NextClose, c.SignalLevel, ct), "CrossoverNotConfirmedAlert");
     }
 
-    public string Name => "DHRUVA";
+    public string Name => _brand.Name;
+    public IndexTarget Index => _profile.Target;
     public IReadOnlyList<StrategyType> Owns { get; } = new[] { StrategyType.Ema };
     public bool CarriesOvernight => _options.CarryForwardEnabled;
 

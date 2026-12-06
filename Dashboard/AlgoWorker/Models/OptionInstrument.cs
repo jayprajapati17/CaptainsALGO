@@ -13,4 +13,4 @@ public sealed record OptionInstrument(
 // >>> NEW: labels which of the two legs (current-week ITM vs next-week ATM) a
 // resolved instrument/position belongs to -- used in Telegram messages so the
 // two simultaneous alerts/updates are never confused with each other.
-public enum OptionLeg { CurrentWeekItm, NextWeekAtm }
+public enum OptionLeg { CurrentWeekItm, NextWeekAtm, Single }

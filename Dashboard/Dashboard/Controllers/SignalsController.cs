@@ -23,11 +23,15 @@ public sealed class SignalsController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index(string? strategy, string? outcome, string? period, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? outcome, string? period, int page = 1, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
             ? parsed
             : null;
+
+        var indexKey = (index ?? "all").ToLowerInvariant();
+        if (indexKey is not ("nifty" or "banknifty")) indexKey = "all";
+        string? underlyingFilter = indexKey == "nifty" ? Underlyings.Nifty50 : indexKey == "banknifty" ? Underlyings.BankNifty : null;
 
         var outcomeKey = (outcome ?? "all").ToLowerInvariant();
         if (outcomeKey is not ("all" or "opened" or "skipped")) outcomeKey = "all";
@@ -38,6 +42,7 @@ public sealed class SignalsController : Controller
         var vm = new SignalsViewModel
         {
             StrategyFilter = strategyFilter?.ToString().ToLowerInvariant() ?? "all",
+            IndexFilter = indexKey,
             Outcome = outcomeKey,
             Period = periodKey,
             PageSize = PageSize
@@ -50,7 +55,7 @@ public sealed class SignalsController : Controller
             if (strategyFilter is { } s)
                 q = q.Where(x => x.Strategy == s);
 
-            q = q.ForUnderlying(Underlyings.Nifty50);   // only Nifty rows are shown
+            q = q.ForUnderlying(underlyingFilter);
 
             if (CutoffFor(periodKey) is { } cutoff)
                 q = q.Where(x => x.SignalTime >= cutoff);

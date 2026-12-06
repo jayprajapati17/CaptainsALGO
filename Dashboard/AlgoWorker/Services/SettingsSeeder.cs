@@ -90,13 +90,30 @@ END";
     }
 
     /// <summary>Whole sections that no longer exist: all their rows are deleted at startup (after KeyRenames copied what is still used).</summary>
-    private static readonly string[] ObsoleteSections = { "BankNifty", "Strategy", "EmaCross" };
+    private static readonly string[] ObsoleteSections = { "Strategy", "EmaCross" };
 
     /// <summary>Single "Section:Key" rows that no longer exist inside a section that stays.</summary>
     private static readonly string[] ObsoleteRows =
     {
         "Upstox:HistoricalCandleUrlTemplate3Min", "Upstox:IntradayCandleUrlTemplate3Min"   // the 3-min MACD strategy was removed
     };
+
+    /// <summary>Bank Nifty sections inherit the Nifty strategies' attribute texts; this swaps the names so the Settings page reads ACHALA, not DHRUVA.</summary>
+    private static readonly Dictionary<string, (string From, string To)[]> TextRenames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Achala"] = new[] { ("Dhruva", "Achala"), ("DHRUVA", "ACHALA"), ("Nifty", "Bank Nifty") },
+        ["Garuda"] = new[] { ("Prajna", "Garuda"), ("PRAJNA", "GARUDA"), ("Nifty", "Bank Nifty") },
+        ["Kalki"] = new[] { ("Mahayog", "Kalki"), ("MAHAYOG", "KALKI"), ("Nifty", "Bank Nifty") },
+        ["Gandiva"] = new[] { ("Vajra", "Gandiva"), ("VAJRA", "GANDIVA"), ("Nifty", "Bank Nifty") },
+        ["Brahmastra"] = new[] { ("Sudarshan", "Brahmastra"), ("SUDARSHAN", "BRAHMASTRA"), ("Nifty", "Bank Nifty") },
+    };
+
+    private static string Retitle(string section, string text)
+    {
+        if (!TextRenames.TryGetValue(section, out var map)) return text;
+        foreach (var (from, to) in map) text = text.Replace(from, to);
+        return text;
+    }
 
     public static async Task SeedAsync(
         IDbContextFactory<NiftyBotDbContext> factory,
@@ -169,13 +186,15 @@ END";
 
                 order++;
                 var meta = prop.GetCustomAttribute<SettingAttribute>();
+                var group = meta is null ? "General" : Retitle(section, meta.Group);
+                var description = meta is null ? string.Empty : Retitle(section, meta.Description);
                 if (known.Contains($"{section}:{prop.Name}"))
                 {
                     if (meta is not null && rows.TryGetValue($"{section}:{prop.Name}", out var row)
-                        && (row.GroupName != meta.Group || row.Description != meta.Description || row.RequiresRestart != meta.RestartRequired))
+                        && (row.GroupName != group || row.Description != description || row.RequiresRestart != meta.RestartRequired))
                     {
-                        row.GroupName = meta.Group;
-                        row.Description = meta.Description;
+                        row.GroupName = group;
+                        row.Description = description;
                         row.RequiresRestart = meta.RestartRequired;
                         synced++;
                     }
@@ -190,9 +209,9 @@ END";
                     ValueType = type,
                     IsSecret = meta?.Secret ?? false,
                     RequiresRestart = meta?.RestartRequired ?? false,
-                    GroupName = meta?.Group ?? "General",
+                    GroupName = group,
                     SortOrder = order,
-                    Description = meta?.Description ?? string.Empty,
+                    Description = description,
                     UpdatedAt = DateTimeOffset.UtcNow
                 });
                 added++;

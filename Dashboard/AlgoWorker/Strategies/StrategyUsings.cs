@@ -15,3 +15,5 @@ global using AlgoWorker.Strategies.Shared;
 global using AlgoWorker.Strategies.Shared.EmaTrail;
 global using AlgoWorker.Strategies.Shared.FiveMin;
 global using AlgoWorker.Strategies.Shared.Ema9x21;
+global using AlgoWorker.Strategies;
+global using AlgoWorker.Strategies.BankNifty;

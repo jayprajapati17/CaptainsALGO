@@ -20,6 +20,33 @@ public static class Display
         _ => s.ToString()
     };
 
+    /// <summary>Bank Nifty runs the same five strategies under their own names.</summary>
+    public static string BankNiftyStrategy(StrategyType s) => s switch
+    {
+        StrategyType.Ema => "ACHALA · EMA 21/50",
+        StrategyType.EmaCrossA => "GARUDA · EMA 9/21 15m",
+        StrategyType.EmaCrossB => "KALKI · EMA 9/21 1h",
+        StrategyType.Breakout => "GANDIVA · ORB",
+        StrategyType.Reversal => "BRAHMASTRA · Liquidity sweep",
+        _ => Strategy(s)
+    };
+
+    /// <summary>The label of a trade / signal row: its strategy name depends on the index it traded.</summary>
+    public static string Strategy(StrategyType s, string? underlying) =>
+        underlying == Underlyings.BankNifty ? BankNiftyStrategy(s) : Strategy(s);
+
+    /// <summary>Label of a strategy filter chip for the chosen index filter (all | nifty | banknifty).</summary>
+    public static string ChipLabel(StrategyType s, string indexFilter)
+    {
+        if (indexFilter == "banknifty") return BankNiftyStrategy(s);
+        if (indexFilter == "nifty" || s == StrategyType.Macd) return Strategy(s);
+        var n = Strategy(s); var b = BankNiftyStrategy(s);
+        var cut = n.IndexOf(" · ", StringComparison.Ordinal);
+        return cut < 0 ? n : $"{n[..cut]} / {b[..b.IndexOf(" · ", StringComparison.Ordinal)]}{n[cut..]}";
+    }
+
+    public static string IndexName(string? underlying) => underlying == Underlyings.BankNifty ? "BANKNIFTY" : "NIFTY";
+
     public static string DirectionLabel(string direction) => direction switch
     {
         "GoldenCross" => "Golden Cross",
@@ -33,6 +60,7 @@ public static class Display
     {
         PositionLeg.CurrentWeekItm => "Curr-wk ITM",
         PositionLeg.NextWeekAtm => "Next-wk ATM",
+        PositionLeg.Single => "Single",
         _ => string.Empty
     };
 

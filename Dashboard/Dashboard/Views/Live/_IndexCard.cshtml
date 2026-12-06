@@ -1,8 +1,8 @@
 @model CprPair
 @* One index as a slim card: live spot with the day's change, the PCR chip, and today's / tomorrow's CPR as plain ranges. *@
 @{
-    var spotId = "niftySpot";
-    var chgId = "niftyChg";
+    var spotId = Model.Key + "Spot";
+    var chgId = Model.Key + "Chg";
     var inv = System.Globalization.CultureInfo.InvariantCulture;
     var today = Model.Today;
     var next = Model.Tomorrow;
@@ -22,8 +22,13 @@
         <span class="ix-name">@Model.Name</span>
         <span class="ix-px num" id="@spotId" data-prev-close="@prevClose.ToString(inv)">--</span>
         <span class="ix-chg num" id="@chgId"></span>
+        @if (!Model.SpotOnly)
+        {
         <span class="pcr-chip @(pcr?.LabelClass ?? "pcr-neutral")" id="pcr-@Model.Key" title="@pcrTip">PCR <b class="num" data-pcr="value">@P(pcr?.WindowPcr)</b> &middot; <span data-pcr="label">@(pcr is null ? "no data yet" : pcr.Label)</span></span>
+        }
     </div>
+    @if (!Model.SpotOnly)
+    {
     <div class="ix-cpr">
         <span class="ix-cpr-k">CPR today</span>
         @if (today is not null)
@@ -55,4 +60,5 @@
             <span class="ix-cpr-k">appears after the market closes (about 3:35 PM)</span>
         }
     </div>
+    }
 </div>

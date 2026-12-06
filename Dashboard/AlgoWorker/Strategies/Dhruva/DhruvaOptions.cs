@@ -1,7 +1,7 @@
 namespace AlgoWorker.Strategies.Dhruva;
 
 /// <summary>DHRUVA = EMA 21/50 crossover on Nifty 15-min candles, bought CE/PE (current-week ITM + next-week ATM), carried overnight.</summary>
-public sealed class DhruvaOptions
+public class DhruvaOptions
 {
     public const string SectionName = "Dhruva";
     private const string G = "Dhruva (EMA 21/50)";
