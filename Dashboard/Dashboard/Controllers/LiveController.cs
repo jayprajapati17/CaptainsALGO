@@ -50,6 +50,7 @@ public sealed class LiveController : Controller
         }
 
         vm.NiftyCpr = await LoadCprAsync("Nifty 50", "nifty", AlgoData.Models.Underlyings.Nifty50, ct);
+        vm.BankNiftyCard = await LoadCprAsync("Bank Nifty", "banknifty", AlgoData.Models.Underlyings.BankNifty, ct, noPcr: true);
         vm.TargetPoints = await LoadStrategyNumberAsync("TrailingTargetPoints", 30, ct);
         vm.InitialRiskPoints = await LoadStrategyNumberAsync("TrailingInitialRiskPoints", 15, ct);
         vm.BankNiftyTargetPoints = await LoadStrategyNumberAsync("TrailingTargetPoints", 50, ct, "Brahmastra");
@@ -148,7 +149,7 @@ public sealed class LiveController : Controller
     /// otherwise the most recent earlier one (flagged IsForToday = false). TOMORROW: the latest "NextDayCpr" for a day after today
     /// (written after the close). Either part is null when there is nothing yet or the DB is unreachable.
     /// </summary>
-    private async Task<CprPair> LoadCprAsync(string name, string key, string underlying, CancellationToken ct)
+    private async Task<CprPair> LoadCprAsync(string name, string key, string underlying, CancellationToken ct, bool noPcr = false)
     {
         try
         {
@@ -166,12 +167,12 @@ public sealed class LiveController : Controller
             var tomorrowRow = rows.Where(c => c.Label == CprLabel.NextDayCpr && c.ForTradingDay > today)
                 .OrderByDescending(c => c.ForTradingDay).FirstOrDefault();
 
-            return new CprPair { Name = name, Key = key, Today = ToStrip(todayRow, today), Tomorrow = ToStrip(tomorrowRow, today), Pcr = await LoadPcrAsync(underlying, today, ct) };
+            return new CprPair { Name = name, Key = key, Today = ToStrip(todayRow, today), Tomorrow = ToStrip(tomorrowRow, today), NoPcr = noPcr, Pcr = noPcr ? null : await LoadPcrAsync(underlying, today, ct) };
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Could not load {Index} CPR for the Live page.", name);
-            return new CprPair { Name = name, Key = key };
+            return new CprPair { Name = name, Key = key, NoPcr = noPcr };
         }
     }
 

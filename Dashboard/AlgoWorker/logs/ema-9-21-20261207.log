@@ -8,3 +8,4 @@
 2026-12-07 10:30:12.022 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: replaying 2260 closed 15-min candles to warm up the EMAs.
 2026-12-07 10:30:12.057 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
 2026-12-07 10:30:12.064 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-07 17:31:25.342 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.

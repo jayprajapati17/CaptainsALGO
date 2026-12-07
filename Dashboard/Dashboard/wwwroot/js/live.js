@@ -12,9 +12,9 @@
     const openCount = document.getElementById('openCount');
     const totalPnlEl = document.getElementById('totalPnl');
     const spotEl = document.getElementById('niftySpot');
-    const hubDot = document.getElementById('hubDot');
-    const hubStatus = document.getElementById('hubStatus');
-    const filterBar = document.getElementById('strategyFilter');
+    const filterBar = document.getElementById('indexFilter');
+    // Status elements exist twice (rail block on desktop, strip on phones): always update every copy.
+    const sys = name => [...document.querySelectorAll(`[data-sys="${name}"]`)];
     const baseTitle = document.title;
 
     const hubUrl = root.dataset.hubUrl;
@@ -31,7 +31,7 @@
     const BN_LABELS = { Ema: 'ACHALA', EmaCrossA: 'GARUDA', EmaCrossB: 'KALKI', Breakout: 'GANDIVA', Reversal: 'BRAHMASTRA' };
     const isBn = p => p.underlying === 'BANKNIFTY';
     const labelOf = p => (isBn(p) ? BN_LABELS[p.strategy] : STRATEGY_LABELS[p.strategy]) ?? p.strategy;
-    const filterKey = p => (isBn(p) ? 'bn:' : '') + p.strategy;   // chips: All | Ema... (Nifty) | bn:Ema... (Bank Nifty)
+    const filterKey = p => (isBn(p) ? 'bn' : 'nifty');   // filter: all | nifty | bn (by index, not by strategy)
     const STRATEGY_CLASS = { Ema: 'st-ema', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema', Breakout: 'st-breakout', Reversal: 'st-reversal', Macd: 'st-macd' };
 
     let activeFilter = 'all';
@@ -71,46 +71,32 @@
 
     const LEG_LABELS = { CurrentWeekItm: 'Curr-wk ITM', NextWeekAtm: 'Next-wk ATM' };
 
-    // Card: instrument + strategy | big P&L, then entry / LTP / SL, the gauge, and entry time + Exit.
+    // One table row: instrument + strategy | LTP | Entry | Stop-loss | Target | P&L | Exit.
     function createRow(p) {
-        const tr = document.createElement('article');
-        tr.className = 'ct-card pc live-pos-row';
+        const tr = document.createElement('div');
+        tr.className = 'prow live-pos-row';
         tr.dataset.strategy = p.strategy;
         const canClose = p.positionId > 0;
-        const leg = LEG_LABELS[p.leg] ? `${LEG_LABELS[p.leg]} \u00b7 ` : '';
+        const leg = LEG_LABELS[p.leg] ? `${LEG_LABELS[p.leg]} · ` : '';
 
         tr.innerHTML = `
-            <div class="pc-top">
-                <div>
-                    <div class="ct-sym">${instrumentLabel(p)} ${esc(p.strike)} ${esc(p.optionType)}</div>
-                    <div class="ct-sub pos-subtitle d-flex align-items-center gap-2 mt-1">
-                        <span class="st-chip ${STRATEGY_CLASS[p.strategy] ?? ''}">${esc(labelOf(p))}</span>
-                        <span>${esc(leg)}Exp ${esc(fmtExpiry(p.expiry))}</span>
-                    </div>
-                </div>
-                <div class="pc-pnl">
-                    <span class="pos-pnl num"></span>
-                    <span class="pos-pnl-pct"></span>
+            <div class="pr-pos">
+                <div class="ct-sym">${instrumentLabel(p)} ${esc(p.strike)} ${esc(p.optionType)} <span class="ct-sub">${esc(leg)}Exp ${esc(fmtExpiry(p.expiry))}</span></div>
+                <div class="ct-sub pos-subtitle d-flex align-items-center gap-2">
+                    <span class="st-chip ${STRATEGY_CLASS[p.strategy] ?? ''}">${esc(labelOf(p))}</span>
+                    <span class="pos-since">In at ${esc(fmtEntryTime(p.entryTime))}</span>
                 </div>
             </div>
-            <div class="pc-px">
-                <span>Entry <b>${inr.format(p.entryPremium)}</b></span>
-                <span>LTP <b class="pos-current"></b></span>
-                <span>SL <b class="pos-slval"></b></span>
-            </div>
-            <div class="gauge">
-                <div class="gauge-track"></div>
-                <div class="gauge-fill"></div>
-                <div class="gauge-mark sl"></div>
-                <div class="gauge-mark entry"></div>
-                <div class="gauge-mark target"></div>
-            </div>
-            <div class="pc-foot">
-                <span>In at ${esc(fmtEntryTime(p.entryTime))} <span class="sl-note pos-slnote"></span></span>
+            <span class="pr-c pos-current" data-l="LTP"></span>
+            <span class="pr-c" data-l="Entry">${inr.format(p.entryPremium)}</span>
+            <span class="pr-c pr-sl" data-l="Stop-loss"><span class="pos-slval"></span><span class="sl-note pos-slnote"></span></span>
+            <span class="pr-c pos-target" data-l="Target"></span>
+            <span class="pr-p"><span class="pos-pnl num"></span><span class="pos-pnl-pct"></span></span>
+            <span class="pr-x">
                 <button type="button" class="btn-exit pos-exit"
                         title="${canClose ? 'Exit this position' : 'Not saved to DB -- cannot be closed from the Dashboard'}"
                         ${canClose ? '' : 'disabled'}>Exit</button>
-            </div>`;
+            </span>`;
         return tr;
     }
 
@@ -130,7 +116,6 @@
         pnl.textContent = fmtMoney(p.pnlRupees);
         pct.textContent = fmtPct(p.pnlPercent);
         pnl.className = `pos-pnl num ${cls}`;
-        tr.classList.toggle('pc-neg', p.pnlRupees < 0);
         pct.className = `pos-pnl-pct ${cls}`;
 
         const curEl = tr.querySelector('.pos-current');
@@ -143,11 +128,11 @@
         const sl = Number(p.stopLossPremium) || 0;
         const slSpot = Number(p.stopLossSpot) || 0;
 
-        // Stop-loss column: current (trailing) SL. Premium-based for EMA / Breakout / MACD, Nifty level (plus the trailing premium SL) for Liquidity sweep.
+        // Stop-loss column: current (trailing) SL. Premium-based for EMA / Breakout / MACD, index level (plus the trailing premium SL) for Liquidity sweep.
         const slVal = tr.querySelector('.pos-slval');
         const slNote = tr.querySelector('.pos-slnote');
         if (slSpot > 0) {
-            // Two stop-losses at once: the Nifty level, and (once it has started) the trailing stop-loss on the option premium.
+            // Two stop-losses at once: the index level, and (once it has started) the trailing stop-loss on the option premium.
             slVal.textContent = `${isBn(p) ? 'Bank Nifty' : 'Nifty'} ${inr.format(slSpot)}`;
             const emaRules = String(p.strategy).startsWith('Ema');
             if (sl > 0) slNote.textContent = `+ trailing ₹${inr.format(sl)}`;
@@ -158,7 +143,7 @@
             const entryPx = Number(p.entryPremium);
             const risk = isBn(p) ? bnInitialRisk : initialRisk;
             const trailing = sl > entryPx - risk + 0.005;
-            slVal.textContent = `₹${inr.format(sl)}`;
+            slVal.textContent = inr.format(sl);
             slNote.textContent = sl >= entryPx ? 'trailing · profit locked' : trailing ? 'trailing' : 'initial stop';
             slNote.className = 'sl-note pos-slnote' + (trailing ? ' trailing' : '');
         } else {
@@ -166,35 +151,23 @@
             slNote.textContent = '';
         }
 
-        // Gauge scale: from just below the lowest of (SL, entry, LTP) to just above the target / LTP.
-        const entry = Number(p.entryPremium), ltp = Number(p.currentPremium);
-        const lows = [entry, ltp].concat(sl > 0 ? [sl] : []);
-        const min = Math.min(...lows) - 6;
-        // Liquidity sweep has no fixed premium target (EMA 21 / trailing stop-loss), so no premium target marker.
-        const hasPremiumTarget = p.strategy !== 'Reversal' && !String(p.strategy).startsWith('EmaCross');   // spot-level / open-ended exits have no premium target
+        // Target column: entry + target points. Liquidity sweep and the EMA-cross strategies exit on spot-level / open-ended rules, so no premium target.
+        const hasPremiumTarget = p.strategy !== 'Reversal' && !String(p.strategy).startsWith('EmaCross');
         const targetPoints = isBn(p) ? bnTargetPoints : nifTargetPoints;
-        const max = Math.max(hasPremiumTarget ? entry + targetPoints : entry, ltp) + 6;
-        const pos = v => ((v - min) / (max - min)) * 100;
-        const lo = Math.min(entry, ltp), hi = Math.max(entry, ltp);
-
-        const fill = tr.querySelector('.gauge-fill');
-        fill.style.left = pos(lo).toFixed(1) + '%';
-        fill.style.width = (pos(hi) - pos(lo)).toFixed(1) + '%';
-        fill.classList.toggle('neg', p.pnlRupees < 0);
-
-        const slMark = tr.querySelector('.gauge-mark.sl');
-        slMark.style.display = sl > 0 ? '' : 'none';
-        slMark.style.left = pos(sl).toFixed(1) + '%';
-        tr.querySelector('.gauge-mark.entry').style.left = pos(entry).toFixed(1) + '%';
-        const targetMark = tr.querySelector('.gauge-mark.target');
-        targetMark.style.display = hasPremiumTarget ? '' : 'none';
-        targetMark.style.left = pos(entry + targetPoints).toFixed(1) + '%';
+        tr.querySelector('.pos-target').textContent = hasPremiumTarget ? inr.format(Number(p.entryPremium) + targetPoints) : '—';
     }
 
     function applyFilter() {
         for (const entry of cards.values()) {
             entry.el.hidden = activeFilter !== 'all' && filterKey(entry.dto) !== activeFilter;
         }
+        // A group shows only while it has a visible row; its header carries the open count.
+        grid.querySelectorAll('.pgroup').forEach(g => {
+            const rows = [...g.querySelectorAll('.prow')];
+            g.hidden = !rows.some(r => !r.hidden);
+            const open = rows.filter(r => !r.classList.contains('prow-closed')).length;
+            g.querySelector('[data-gcount]').textContent = open;
+        });
     }
 
     function refreshChrome() {
@@ -204,9 +177,14 @@
         const total = live.reduce((sum, c) => sum + (Number(c.dto.pnlRupees) || 0), 0);
         totalPnlEl.textContent = fmtMoney(total);
         // Live P&L in the browser tab, so it can be read without opening the page.
-        document.title = live.length ? `${fmtMoney(total)} \u00b7 ${baseTitle}` : baseTitle;
+        document.title = live.length ? `${fmtMoney(total)} · ${baseTitle}` : baseTitle;
         const pill = document.getElementById('pnlPill');
         if (pill) { pill.classList.toggle('pnl-up', total >= 0); pill.classList.toggle('pnl-down', total < 0); }
+
+        // Counts on the index filter.
+        const n = { all: live.length, nifty: 0, bn: 0 };
+        live.forEach(c => { n[filterKey(c.dto)]++; });
+        document.querySelectorAll('[data-count]').forEach(el => { el.textContent = n[el.dataset.count] ?? 0; });
 
         emptyState.classList.toggle('d-none', cards.size > 0);
         tableWrap.classList.toggle('d-none', cards.size === 0);
@@ -224,7 +202,7 @@
 
         if (!entry) {
             const el = createRow(p);
-            grid.appendChild(el);
+            grid.querySelector(`.pgroup[data-group="${filterKey(p)}"] .pgroup-b`).appendChild(el);
             entry = { dto: p, el, closing: false };
             cards.set(key, entry);
         }
@@ -238,10 +216,9 @@
         entry.closing = true;
         entry.dto = p;
         updateRow(entry.el, p);
-        entry.el.classList.add('live-pos-row-closed');
+        entry.el.classList.add('live-pos-row-closed', 'prow-closed');
         entry.el.querySelector('.pos-exit').disabled = true;
-        entry.el.querySelector('.pos-subtitle').textContent = `Closed: ${p.exitReason ?? 'exited'}`;
-        entry.el.classList.add('pc-closed');
+        entry.el.querySelector('.pos-since').textContent = `Closed: ${p.exitReason ?? 'exited'}`;
         refreshChrome();
 
         setTimeout(() => {
@@ -271,13 +248,13 @@
         } catch { /* worker unreachable -- the connection pill already tells the story */ }
     }
 
-    // ---- Strategy filter chips ----
+    // ---- Index filter (All | Nifty | Bank Nifty) ----
     filterBar.addEventListener('click', ev => {
-        const chip = ev.target.closest('[data-filter]');
-        if (!chip) return;
+        const tab = ev.target.closest('[data-filter]');
+        if (!tab) return;
         ev.preventDefault();
-        activeFilter = chip.dataset.filter;
-        filterBar.querySelectorAll('.chip').forEach(c => c.classList.toggle('chip-active', c === chip));
+        activeFilter = tab.dataset.filter;
+        filterBar.querySelectorAll('a').forEach(a => a.classList.toggle('seg-on', a === tab));
         applyFilter();
     });
 
@@ -307,10 +284,7 @@
     }
 
     // ---- Status strip: market hours, token, last tick ----
-    const marketEl = document.getElementById('stripMarket');
-    const tickEl = document.getElementById('stripTick');
-    const tickWrap = document.getElementById('stripTickWrap');
-    const tokenEl = document.getElementById('stripToken');
+    // (the Upstox token has its own widget in the left rail, so it is not repeated here)
     let lastTick = 0;
     const markTick = () => { lastTick = Date.now(); };
 
@@ -328,38 +302,20 @@
         return { open: true, text: 'open \u00b7 closes 3:30 PM' };
     }
 
-    function renderToken(t) {
-        if (!tokenEl || !t) return;
-        tokenEl.className = 'strip-val';
-        if (t.state === 'generated') {
-            const time = t.at ? new Date(t.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
-            tokenEl.textContent = 'OK' + (time ? ' \u00b7 ' + time : '');
-        } else if (t.state === 'missing') {
-            tokenEl.textContent = 'missing today'; tokenEl.classList.add('strip-warn');
-        } else if (t.state === 'expired') {
-            tokenEl.textContent = 'expired'; tokenEl.classList.add('strip-warn');
-        } else if (t.state === 'error') {
-            tokenEl.textContent = 'unknown'; tokenEl.classList.add('strip-warn');
-        } else {
-            tokenEl.textContent = 'checking\u2026';
-        }
-    }
-    window.addEventListener('ct:token', e => renderToken(e.detail));
-    renderToken(window.ctToken);
-
     function tickStrip() {
         const m = marketState();
-        if (marketEl) { marketEl.textContent = m.text; marketEl.classList.toggle('strip-ok', m.open); }
-        if (!tickEl) return;
+        sys('market').forEach(el => { el.textContent = m.text; el.classList.toggle('strip-ok', m.open); });
+        const wraps = [...document.querySelectorAll('[data-sys-wrap="tick"]')];
         if (!lastTick) {
-            tickEl.textContent = m.open ? 'waiting\u2026' : '\u2014';
-            tickWrap.classList.remove('strip-stale');
+            sys('tick').forEach(el => { el.textContent = m.open ? 'waiting\u2026' : '\u2014'; });
+            wraps.forEach(w => w.classList.remove('strip-stale'));
             return;
         }
         const age = Math.round((Date.now() - lastTick) / 1000);
-        tickEl.textContent = age < 60 ? `${age}s ago` : `${Math.floor(age / 60)}m ago`;
+        const text = age < 60 ? `${age}s ago` : `${Math.floor(age / 60)}m ago`;
+        sys('tick').forEach(el => { el.textContent = text; });
         // Ticks arrive about once a second, so 10s of silence while the market is open means the feed is stuck.
-        tickWrap.classList.toggle('strip-stale', m.open && age >= 10);
+        wraps.forEach(w => w.classList.toggle('strip-stale', m.open && age >= 10));
     }
     tickStrip();
     setInterval(tickStrip, 1000);
@@ -369,7 +325,7 @@
         const btn = ev.target.closest('.pos-exit');
         if (!btn || btn.disabled) return;
 
-        const rowEl = btn.closest('.pc');
+        const rowEl = btn.closest('.prow');
         const entry = [...cards.values()].find(c => c.el === rowEl);
         if (!entry) return;
 
@@ -403,8 +359,8 @@
 
     // ---- SignalR ----
     function setStatus(kind, text) {
-        hubDot.className = 'status-dot status-' + kind;
-        hubStatus.textContent = text;
+        sys('dot').forEach(el => { el.className = 'status-dot status-' + kind; });
+        sys('status').forEach(el => { el.textContent = text; });
     }
 
     const connection = new signalR.HubConnectionBuilder()
@@ -439,7 +395,7 @@
 
     connection.onreconnecting(() => setStatus('connecting', 'Reconnecting...'));
     connection.onreconnected(() => {
-        setStatus('live', 'Connected to Worker');
+        setStatus('live', 'Connected');
         resync(); // anything that happened while we were disconnected
     });
     connection.onclose(() => setStatus('offline', 'Disconnected'));
@@ -447,7 +403,7 @@
     async function start() {
         try {
             await connection.start();
-            setStatus('live', 'Connected to Worker');
+            setStatus('live', 'Connected');
             resync();
         } catch {
             setStatus('offline', 'Worker unreachable -- retrying...');

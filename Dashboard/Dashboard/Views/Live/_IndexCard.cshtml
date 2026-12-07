@@ -1,5 +1,5 @@
 @model CprPair
-@* One index as a slim card: live spot with the day's change, the PCR chip, and today's / tomorrow's CPR as plain ranges. *@
+@* One index card: live spot + day change (+ PCR chip), then S1 / R1 side by side, then the CPR range. Plain text, no boxes. *@
 @{
     var spotId = Model.Key + "Spot";
     var chgId = Model.Key + "Chg";
@@ -9,56 +9,45 @@
     var prevClose = today is { IsForToday: true } ? today.SourceClose : 0m;
 
     var pcr = Model.Pcr;
-    string P(double? v) => v is { } x ? x.ToString("0.00", inv) : "\u2014";
-    string Lvl(decimal? v) => v is { } x ? x.ToString("N0") : "\u2014";
+    string P(double? v) => v is { } x ? x.ToString("0.00", inv) : "—";
+    string Lvl(decimal? v) => v is { } x ? x.ToString("N0") : "—";
     var pcrTip = pcr is null
         ? "Put/Call ratio from open interest, near the money. Updates about every 90 s during market hours."
-        : "Put/Call ratio near the money. Full chain " + P(pcr.FullPcr) + " \u00b7 Support " + Lvl(pcr.Support) + " \u00b7 Resistance " + Lvl(pcr.Resistance)
-          + (pcr.Change is { } c ? " \u00b7 " + (c >= 0 ? "+" : "\u2212") + Math.Abs(c).ToString("0.00", inv) + " today" : "")
-          + (pcr.IsToday ? "" : " \u00b7 as of " + AlgoData.Models.MarketTime.ToIst(pcr.Time).ToString("ddd dd MMM", inv));
+        : "Put/Call ratio near the money. Full chain " + P(pcr.FullPcr) + " · Support " + Lvl(pcr.Support) + " · Resistance " + Lvl(pcr.Resistance)
+          + (pcr.Change is { } c ? " · " + (c >= 0 ? "+" : "−") + Math.Abs(c).ToString("0.00", inv) + " today" : "")
+          + (pcr.IsToday ? "" : " · as of " + AlgoData.Models.MarketTime.ToIst(pcr.Time).ToString("ddd dd MMM", inv));
 }
-<div class="ct-card ix-slim">
-    <div class="ix-row">
-        <span class="ix-name">@Model.Name</span>
+<div class="ct-card ixc">
+    <span class="ixc-name">@Model.Name</span>
+    <div class="ixc-px">
         <span class="ix-px num" id="@spotId" data-prev-close="@prevClose.ToString(inv)">--</span>
         <span class="ix-chg num" id="@chgId"></span>
-        @if (!Model.SpotOnly)
+        @if (!Model.NoPcr)
         {
-        <span class="pcr-chip @(pcr?.LabelClass ?? "pcr-neutral")" id="pcr-@Model.Key" title="@pcrTip">PCR <b class="num" data-pcr="value">@P(pcr?.WindowPcr)</b> &middot; <span data-pcr="label">@(pcr is null ? "no data yet" : pcr.Label)</span></span>
+            <span class="pcr-chip @(pcr?.LabelClass ?? "pcr-neutral")" id="pcr-@Model.Key" title="@pcrTip">PCR <b class="num" data-pcr="value">@P(pcr?.WindowPcr)</b> &middot; <span data-pcr="label">@(pcr is null ? "no data yet" : pcr.Label)</span></span>
         }
     </div>
-    @if (!Model.SpotOnly)
+    @if (today is not null)
     {
-    <div class="ix-cpr">
-        <span class="ix-cpr-k">CPR today</span>
-        @if (today is not null)
-        {
-            <span class="num"><b>@today.Bc.ToString("N2") &ndash; @today.Tc.ToString("N2")</b></span>
-            <span class="ix-cpr-k">S1&ndash;R1</span>
-            <span class="num"><b>@today.S1.ToString("N2") &ndash; @today.R1.ToString("N2")</b></span>
-            <span class="cpr-badge" title="@today.BiasNote">@today.ShortReading &middot; @today.WidthPercent.ToString("0.00")%</span>
+        <div class="ixc-lv">
+            <span>S1<b>@today.S1.ToString("N2")</b></span>
+            <span>R1<b>@today.R1.ToString("N2")</b></span>
+        </div>
+        <div class="ixc-lv">
+            <span>CPR<b>@today.Bc.ToString("N2") &ndash; @today.Tc.ToString("N2")</b></span>
+            <span title="@today.BiasNote">@today.ShortReading &middot; @today.WidthPercent.ToString("0.00")%</span>
             @if (!today.IsForToday)
             {
-                <span class="ix-cpr-k">(last, @today.ForTradingDay.ToString("dd MMM"))</span>
+                <span>(last, @today.ForTradingDay.ToString("dd MMM"))</span>
             }
-        }
-        else
-        {
-            <span class="ix-cpr-k">not available yet (computed each morning)</span>
-        }
-    </div>
-    <div class="ix-cpr ix-cpr-next">
-        <span class="ix-cpr-k">Tomorrow@(next is not null ? " (" + next.ForTradingDay.ToString("ddd dd MMM") + ")" : "")</span>
-        @if (next is not null)
-        {
-            <span class="num">@next.Bc.ToString("N2") &ndash; @next.Tc.ToString("N2")</span>
-            <span class="ix-cpr-k">S1&ndash;R1</span>
-            <span class="num">@next.S1.ToString("N2") &ndash; @next.R1.ToString("N2")</span>
-        }
-        else
-        {
-            <span class="ix-cpr-k">appears after the market closes (about 3:35 PM)</span>
-        }
-    </div>
+        </div>
+    }
+    else
+    {
+        <div class="ixc-lv ixc-none">S1 / R1 and CPR not available yet (computed each morning).</div>
+    }
+    @if (next is not null)
+    {
+        <div class="ixc-next">Tomorrow (@next.ForTradingDay.ToString("ddd dd MMM")) &middot; CPR <span class="num">@next.Bc.ToString("N2") &ndash; @next.Tc.ToString("N2")</span> &middot; S1 <span class="num">@next.S1.ToString("N2")</span> &middot; R1 <span class="num">@next.R1.ToString("N2")</span></div>
     }
 </div>

@@ -81,8 +81,8 @@ public sealed class CprPair
     public string Name { get; init; } = string.Empty;
     /// <summary>Element-id / data key used by live.js to place the live-spot marker ("nifty").</summary>
     public string Key { get; init; } = string.Empty;
-    /// <summary>Bank Nifty: only the live spot is shown (CPR / PCR are published for Nifty only).</summary>
-    public bool SpotOnly { get; init; }
+    /// <summary>No PCR chip on this card (the Worker publishes PCR for Nifty only; Bank Nifty shows spot and CPR levels).</summary>
+    public bool NoPcr { get; init; }
     public CprStrip? Today { get; init; }
     public CprStrip? Tomorrow { get; init; }
     /// <summary>Latest put/call ratio of this index; null until the Worker has stored one.</summary>
@@ -98,7 +98,7 @@ public sealed class LiveIndexViewModel
     public string? WorkerError { get; set; }
 
     public CprPair NiftyCpr { get; set; } = new() { Name = "Nifty 50", Key = "nifty" };
-    public CprPair BankNiftyCard { get; set; } = new() { Name = "Bank Nifty", Key = "banknifty", SpotOnly = true };
+    public CprPair BankNiftyCard { get; set; } = new() { Name = "Bank Nifty", Key = "banknifty", NoPcr = true };
 
     /// <summary>Target (points above entry) shown as a marker on each position's gauge -- read from the AppSettings table.</summary>
     public double TargetPoints { get; set; } = 30;

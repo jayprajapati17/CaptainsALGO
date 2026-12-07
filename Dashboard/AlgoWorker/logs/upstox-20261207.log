@@ -387,3 +387,7 @@ System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed t
 2026-12-07 15:10:10.966 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42743, NSE_FO|42744
 2026-12-07 15:15:05.904 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 24 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
 2026-12-07 15:20:01.041 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|60003
+2026-12-07 17:31:26.023 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-04", High=25802.65, Low=25457.15, Close=25698.9
+2026-12-07 17:31:26.421 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty Bank: "2026-12-04", High=64379.7, Low=62616.0, Close=64118.75
+2026-12-07 17:31:26.577 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 77 5-min intraday candles.
+2026-12-07 17:31:26.640 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 77 5-min intraday candles.

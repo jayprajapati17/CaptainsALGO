@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace AlgoWorker.Services;
 
 /// <summary>
-/// Keeps the DailyCpr table filled for the Nifty index, which the Dashboard's Live page reads:
+/// Keeps the DailyCpr table filled for Nifty and (when BankNifty:Enabled) Bank Nifty, which the Dashboard's Live page reads:
 ///   * "TodaysCpr"  -- computed in the morning from the PREVIOUS session's High/Low/Close  (today's expected range).
 ///   * "NextDayCpr" -- computed after the close (15:35 IST) from TODAY's High/Low/Close, for the next weekday (tomorrow's expected range).
 /// Pure information -- no strategy uses it. Every step is retried every minute until it succeeds (e.g. the Upstox token is not
@@ -22,6 +22,7 @@ public sealed class CprPublisherService : BackgroundService
     private readonly CprAnalysisService _cpr;
     private readonly ICprRepository _repo;
     private readonly UpstoxOptions _upstox;
+    private readonly BankNiftyOptions _bankNifty;
     private readonly ILogger<CprPublisherService> _logger;
 
     private DateOnly _morningDoneFor;
@@ -29,14 +30,16 @@ public sealed class CprPublisherService : BackgroundService
     private DateTimeOffset _lastWarning = DateTimeOffset.MinValue;
 
     public CprPublisherService(UpstoxRestClient rest, CprAnalysisService cpr, ICprRepository repo,
-        IOptions<UpstoxOptions> upstox, ILogger<CprPublisherService> logger)
+        IOptions<UpstoxOptions> upstox, IOptions<BankNiftyOptions> bankNifty, ILogger<CprPublisherService> logger)
     {
-        _rest = rest; _cpr = cpr; _repo = repo; _upstox = upstox.Value; _logger = logger;
+        _rest = rest; _cpr = cpr; _repo = repo; _upstox = upstox.Value; _bankNifty = bankNifty.Value; _logger = logger;
     }
 
     private IEnumerable<(string Underlying, string Key, string Name)> Indices()
     {
         yield return (Underlyings.Nifty50, _upstox.NiftyInstrumentKey, "Nifty");
+        if (_bankNifty.Enabled)
+            yield return (Underlyings.BankNifty, _upstox.BankNiftyInstrumentKey, "Bank Nifty");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -66,16 +69,34 @@ public sealed class CprPublisherService : BackgroundService
 
         if (_morningDoneFor != today && nowIst.TimeOfDay >= MorningFrom)
         {
+            var allOk = true;
             foreach (var (underlying, key, name) in Indices())
-                await PublishTodayAsync(underlying, key, name, today, ct);
-            _morningDoneFor = today;
+                allOk &= await Safe(() => PublishTodayAsync(underlying, key, name, today, ct), name);
+            if (allOk) _morningDoneFor = today;
         }
 
         if (_eveningDoneFor != today && nowIst.TimeOfDay >= EveningFrom)
         {
+            var allOk = true;
             foreach (var (underlying, key, name) in Indices())
-                await PublishNextDayAsync(underlying, key, name, today, ct);
-            _eveningDoneFor = today;
+                allOk &= await Safe(() => PublishNextDayAsync(underlying, key, name, today, ct), name);
+            if (allOk) _eveningDoneFor = today;
+        }
+    }
+
+    /// <summary>Runs one index's step; a failure is logged and retried next minute without stopping the other index.</summary>
+    private async Task<bool> Safe(Func<Task> step, string name)
+    {
+        try { await step(); return true; }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            if (DateTimeOffset.UtcNow - _lastWarning > TimeSpan.FromMinutes(10))
+            {
+                _lastWarning = DateTimeOffset.UtcNow;
+                _logger.LogWarning(ex, "{Index}: CPR update failed -- will retry in a minute.", name);
+            }
+            return false;
         }
     }
 

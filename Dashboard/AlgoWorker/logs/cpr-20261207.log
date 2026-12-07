@@ -4,3 +4,11 @@
 2026-12-07 10:20:03.284 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: today's CPR saved (from "2026-12-04"'s OHLC).
 2026-12-07 10:30:11.673 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-07": Pivot=25652.90, TC=25675.90, BC=25629.90, Width%=0.179, Reading=Normal CPR -- Moderate movement expected
 2026-12-07 10:30:11.915 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: today's CPR saved (from "2026-12-04"'s OHLC).
+2026-12-07 17:31:26.040 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-07": Pivot=25652.90, TC=25675.90, BC=25629.90, Width%=0.179, Reading=Normal CPR -- Moderate movement expected
+2026-12-07 17:31:26.347 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: today's CPR saved (from "2026-12-04"'s OHLC).
+2026-12-07 17:31:26.422 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-07": Pivot=63704.816666666666666666666667, TC=63911.78333333333333333333333, BC=63497.85, Width%=0.646, Reading=Wide CPR -- Sideways/Range-bound day likely, mean-reversion between S1-R1 more probable
+2026-12-07 17:31:26.520 IST [INF] AlgoWorker.Services.CprPublisherService: Bank Nifty: today's CPR saved (from "2026-12-04"'s OHLC).
+2026-12-07 17:31:26.582 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-08": Pivot=25839.8, TC=25880.5, BC=25799.1, Width%=0.314, Reading=Normal CPR -- Moderate movement expected
+2026-12-07 17:31:26.596 IST [INF] AlgoWorker.Services.CprPublisherService: Nifty: tomorrow's ("2026-12-08") CPR saved.
+2026-12-07 17:31:26.641 IST [INF] AlgoWorker.Services.CprAnalysisService: CPR computed for "2026-12-08": Pivot=64080.316666666666666666666667, TC=64172.95833333333333333333333, BC=63987.675, Width%=0.288, Reading=Normal CPR -- Moderate movement expected
+2026-12-07 17:31:26.645 IST [INF] AlgoWorker.Services.CprPublisherService: Bank Nifty: tomorrow's ("2026-12-08") CPR saved.
