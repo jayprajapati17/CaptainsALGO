@@ -4,7 +4,7 @@
 }
 <div class="st-row st-pair">
     <div class="st-label">
-        <b title="@any.Key">@SettingsUi.Pretty(any.Key)<i class="st-dot" hidden title="Changed, not saved yet"></i>@if (Model.RestartRequired){<span class="ct-badge-restart" title="Only read when the Worker starts">restart required</span>}</b>
+        <b title="@any.Key">@SettingsUi.Pretty(any.Key)<i class="st-dot" hidden title="Changed, not saved yet"></i></b>
         @if (!string.IsNullOrWhiteSpace(Model.Description))
         {
             <small>@Model.Description</small>
@@ -13,8 +13,11 @@
     <div class="st-pair-ctl">
         <div class="st-pair-cell">
             <span class="st-tag st-tag-nifty">NIFTY</span>
-                <partial name="_Field" model="Model.Nifty" />
-                @if (Model.Nifty.Error is not null) { <div class="st-err">@Model.Nifty.Error</div> }
+            <partial name="_Field" model="Model.Nifty" />
+            @if (Model.Nifty.Error is not null)
+            {
+                <div class="st-err">@Model.Nifty.Error</div>
+            }
         </div>
     </div>
 </div>

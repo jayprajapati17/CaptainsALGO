@@ -336,6 +336,8 @@
             tokenEl.textContent = 'OK' + (time ? ' \u00b7 ' + time : '');
         } else if (t.state === 'missing') {
             tokenEl.textContent = 'missing today'; tokenEl.classList.add('strip-warn');
+        } else if (t.state === 'expired') {
+            tokenEl.textContent = 'expired'; tokenEl.classList.add('strip-warn');
         } else if (t.state === 'error') {
             tokenEl.textContent = 'unknown'; tokenEl.classList.add('strip-warn');
         } else {

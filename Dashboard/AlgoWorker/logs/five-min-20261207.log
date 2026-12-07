@@ -1,0 +1,4 @@
+2026-12-07 10:20:03.070 IST [INF] AlgoWorker.Strategies.Shared.FiveMin.FiveMinHistoricalSeederService: 5-min seeding complete -- 388 candles replayed (5 previous day(s) + 13 today).
+2026-12-07 10:20:03.352 IST [INF] AlgoWorker.Strategies.Shared.FiveMin.FiveMinHistoricalSeederService: 5-min seeding complete -- 163 candles replayed (2 previous day(s) + 13 today).
+2026-12-07 10:30:12.009 IST [INF] AlgoWorker.Strategies.Shared.FiveMin.FiveMinHistoricalSeederService: 5-min seeding complete -- 390 candles replayed (5 previous day(s) + 15 today).
+2026-12-07 10:30:12.249 IST [INF] AlgoWorker.Strategies.Shared.FiveMin.FiveMinHistoricalSeederService: 5-min seeding complete -- 165 candles replayed (2 previous day(s) + 15 today).

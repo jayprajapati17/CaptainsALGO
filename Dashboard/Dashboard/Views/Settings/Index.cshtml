@@ -74,10 +74,6 @@
             }
         </div>
 
-        <div class="ct-notice">
-            Items tagged <span class="ct-badge-restart" style="margin-left:0">restart required</span> are only read when the Worker starts.
-        </div>
-
         @* ===================== STRATEGIES ===================== *@
         <div data-st-panel="Strategies" @(activeTab == "Strategies" ? "" : "hidden") class="st-panel">
 
@@ -105,10 +101,6 @@
                                     <partial name="_Field" model="toggle" />
                                 }
                             </div>
-                            @if (toggle is { RequiresRestart: true })
-                            {
-                                <div><span class="ct-badge-restart" style="margin-left:0">restart required</span></div>
-                            }
                             <div class="st-card-stats">
                                 @foreach (var s in c.Stats)
                                 {
@@ -138,9 +130,15 @@
                             var trailRows = niftyTrail.Where(x => tg.Keys.Contains(x.Key)).ToList();
                             if (trailRows.Count == 0) { continue; }
                             <div class="st-trail-group"><b>@tg.Title</b><span>@tg.Help</span></div>
-                            @foreach (var tp in SettingsUi.Pair(trailRows)) { <partial name="_PairRow" model="tp" /> }
+                            @foreach (var tp in SettingsUi.Pair(trailRows))
+                            {
+                                <partial name="_PairRow" model="tp" />
+                            }
                         }
-                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key))))) { <partial name="_PairRow" model="tp" /> }
+                        @foreach (var tp in SettingsUi.Pair(niftyTrail.Where(x => !trailGroups.Any(t2 => t2.Keys.Contains(x.Key)))))
+                        {
+                            <partial name="_PairRow" model="tp" />
+                        }
                     </div>
                 </div>
 
@@ -176,7 +174,10 @@
                         var hasError = rows.Any(r => r.Error is not null);
                         <details class="ct-card st-details" @(hasError ? "open" : "")>
                             <summary><span>@strategyName</span><span class="st-sub">@rows.Count settings</span></summary>
-                            @foreach (var item in rows) { <partial name="_Row" model="item" /> }
+                            @foreach (var item in rows)
+                            {
+                                <partial name="_Row" model="item" />
+                            }
                         </details>
                     }
                 </div>
@@ -215,10 +216,6 @@
                                     <partial name="_Field" model="toggle" />
                                 }
                             </div>
-                            @if (toggle is { RequiresRestart: true })
-                            {
-                                <div><span class="ct-badge-restart" style="margin-left:0">restart required</span></div>
-                            }
                             <div class="st-card-stats">
                                 @foreach (var s in c.Stats)
                                 {
@@ -236,7 +233,10 @@
                 if (rows.Count == 0) continue;
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">Bank Nifty &middot; common <span class="st-sub">lot size, entry window and the monthly-expiry premium rule</span></div>
-                    @foreach (var x in rows) { <partial name="_Row" model="x.Item" /> }
+                    @foreach (var x in rows)
+                    {
+                        <partial name="_Row" model="x.Item" />
+                    }
                 </div>
             }
 
@@ -244,7 +244,10 @@
             {
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">BRAHMASTRA trailing stop-loss <span class="st-sub">premium step-trailing rule &middot; BRAHMASTRA only</span></div>
-                    @foreach (var tp in SettingsUi.Pair(bnTrail)) { <partial name="_PairRow" model="tp" /> }
+                    @foreach (var tp in SettingsUi.Pair(bnTrail))
+                    {
+                        <partial name="_PairRow" model="tp" />
+                    }
                 </div>
             }
 
@@ -258,7 +261,10 @@
                         var hasError = rows.Any(r => r.Error is not null);
                         <details class="ct-card st-details" @(hasError ? "open" : "")>
                             <summary><span>@strategyName</span><span class="st-sub">@rows.Count settings</span></summary>
-                            @foreach (var item in rows) { <partial name="_Row" model="item" /> }
+                            @foreach (var item in rows)
+                            {
+                                <partial name="_Row" model="item" />
+                            }
                         </details>
                     }
                 </div>
@@ -270,13 +276,16 @@
             <div class="st-col-main">
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">Telegram alerts</div>
-                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram")) { <partial name="_Row" model="x.Item" /> }
+                    @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Telegram"))
+                    {
+                        <partial name="_Row" model="x.Item" />
+                    }
                 </div>
             </div>
             <div class="st-col-side">
                 <div class="ct-card st-box">
                     <h2 class="st-h2">Check the connection</h2>
-                    <p class="st-text">Send one test message to the <b>saved</b> chat, so you know alerts will arrive before the market opens. Save any change first; a new bot token also needs a Worker restart.</p>
+                    <p class="st-text">Send one test message to the <b>saved</b> chat, so you know alerts will arrive before the market opens. Telegram token and chat id are read-only here; only the on/off switch can be changed.</p>
                     <div class="st-inline">
                         <button type="button" class="ct-btn ct-btn-primary border-0" id="stTestTelegram">Send test message</button>
                         <span class="st-flash" id="stTestResult" hidden></span>
@@ -287,7 +296,7 @@
 
         @* ===================== UPSTOX (read-only) ===================== *@
         <div data-st-panel="Upstox" @(activeTab == "Upstox" ? "" : "hidden") class="st-panel">
-            <div class="ct-notice">Upstox settings are read-only here. Telegram, Global and the five strategies' settings can be changed from the dashboard.</div>
+            <div class="ct-notice">Upstox settings are read-only here. Global and the strategies' settings can be changed from the dashboard.</div>
             <div class="st-split">
                 <div class="st-col-side st-col-first">
                     <div class="ct-card st-box" id="stTokenCard"
@@ -301,7 +310,10 @@
                 <div class="st-col-main">
                     <div class="ct-card st-set-card">
                         <div class="ct-set-head">Connection</div>
-                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox")) { <partial name="_Row" model="x.Item" /> }
+                        @foreach (var x in items.Where(x => SettingsUi.TabOf(x.Item) == "Upstox"))
+                        {
+                            <partial name="_Row" model="x.Item" />
+                        }
                     </div>
                 </div>
             </div>
@@ -316,7 +328,10 @@
                 if (rows.Count == 0) continue;
                 <div class="ct-card st-set-card">
                     <div class="ct-set-head">@(sectionName == "Global" ? "Global settings" : "PCR (put-call ratio)")</div>
-                    @foreach (var x in rows) { <partial name="_Row" model="x.Item" /> }
+                    @foreach (var x in rows)
+                    {
+                        <partial name="_Row" model="x.Item" />
+                    }
                 </div>
             }
         </div>
@@ -332,7 +347,7 @@
 
         <div class="settings-savebar">
             <button type="submit" class="ct-btn ct-btn-primary border-0">Save &amp; apply</button>
-            <span class="ct-sub">Changes are applied to the running Worker immediately, except settings marked "restart required".</span>
+            <span class="ct-sub">Changes are applied to the running Worker immediately.</span>
         </div>
     </form>
 }

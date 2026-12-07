@@ -18,6 +18,10 @@ public sealed class SettingsController : Controller
     // Upstox settings are view-only on the dashboard (edit them in the Worker's appsettings / database directly).
     private const string ReadOnlySection = "Upstox";
 
+    /// <summary>Upstox is read-only; Telegram is read-only except its on/off switch (AlertsEnabled).</summary>
+    private static bool IsReadOnly(string section, string key) =>
+        section == ReadOnlySection || (section == "Telegram" && key != "AlertsEnabled");
+
     private readonly NiftyBotDbContext _db;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<SettingsController> _logger;
@@ -61,7 +65,7 @@ public sealed class SettingsController : Controller
 
         foreach (var row in rows)
         {
-            if (row.Section == ReadOnlySection) continue;
+            if (IsReadOnly(row.Section, row.Key)) continue;
             if (!values.TryGetValue(row.Id, out var raw)) continue;
             var value = (raw ?? string.Empty).Trim();
             submitted[row.Id] = value;
@@ -81,7 +85,6 @@ public sealed class SettingsController : Controller
             return View("Index", vmWithErrors);
         }
 
-        var changedRestart = new List<string>();
         var changedCount = 0;
         foreach (var row in rows)
         {
@@ -92,7 +95,6 @@ public sealed class SettingsController : Controller
             row.Value = normalized;
             row.UpdatedAt = DateTimeOffset.UtcNow;
             changedCount++;
-            if (row.RequiresRestart) changedRestart.Add(row.Key);
         }
 
         if (changedCount == 0)
@@ -112,12 +114,6 @@ public sealed class SettingsController : Controller
         {
             TempData["SettingsMessage"] = $"Saved {changedCount} change(s) to the database.";
             TempData["SettingsWarning"] = "The Worker could not be reached, so nothing is applied yet. The new values will be used the next time the Worker starts.";
-        }
-
-        if (changedRestart.Count > 0)
-        {
-            var note = $"These settings are only read at Worker startup -- restart the Worker for them to take effect: {string.Join(", ", changedRestart)}.";
-            TempData["SettingsWarning"] = TempData["SettingsWarning"] is string existing ? existing + " " + note : note;
         }
 
         return RedirectToAction(nameof(Index), new { tab });
@@ -177,7 +173,7 @@ public sealed class SettingsController : Controller
                         IsSecret = r.IsSecret,
                         RequiresRestart = r.RequiresRestart,
                         Description = r.Description,
-                        ReadOnly = r.Section == ReadOnlySection,
+                        ReadOnly = IsReadOnly(r.Section, r.Key),
                         Error = errors is not null && errors.TryGetValue(r.Id, out var e) ? e : null
                     }).ToList()
                 });

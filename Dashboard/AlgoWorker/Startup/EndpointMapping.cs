@@ -66,6 +66,7 @@ public static class EndpointMapping
             IOptions<UpstoxOptions> upstoxOptions,
             ITokenRepository tokenRepository,
             IHubContext<PositionHub> hub,   // so the Dashboard's token widget flips instantly, no polling
+            WorkerRestarter restarter,
             ILogger<Program> logger,
             CancellationToken ct) =>
         {
@@ -109,30 +110,67 @@ public static class EndpointMapping
             await tokenRepository.SaveTodaysTokenAsync(accessToken, ct);
             logger.LogInformation("Upstox access token generated and saved via the dashboard OAuth flow.");
 
+            TokenCheck.Invalidate();
+            var restart = opts.RestartAfterTokenGenerated;
+
             // Non-fatal if the hub push fails -- the token is already saved; the widget's own 60s poll picks it up anyway.
             try
             {
-                await hub.Clients.All.SendAsync("TokenGenerated", new { generatedAt = DateTimeOffset.UtcNow }, ct);
+                await hub.Clients.All.SendAsync("TokenGenerated", new { generatedAt = DateTimeOffset.UtcNow, restarting = restart }, ct);
             }
             catch (Exception ex)
             {
                 logger.LogWarning(ex, "Failed to broadcast TokenGenerated -- the Dashboard will still pick it up on its next status poll.");
             }
 
+            // Restart so the feed, candle seeding and strategies all start with the new token. Open trades are restored from the DB.
+            if (restart) restarter.RestartSoon();
+
             return Results.Content(
-                "<html><body><h2>Token generated successfully. You can close this tab and return to the dashboard.</h2></body></html>",
+                "<html><body><h2>Token generated successfully." + (restart ? " The Worker is restarting now." : "") +
+                " You can close this tab and return to the dashboard.</h2></body></html>",
                 htmlContentType);
         });
 
-        app.MapGet("/api/token/status", async (ITokenRepository tokenRepository, CancellationToken ct) =>
+        // state: "ok" (today's token accepted by Upstox) | "missing" (no token for today) | "expired" (a token exists but Upstox rejects it) | "unknown" (could not reach Upstox)
+        app.MapGet("/api/token/status", async (ITokenRepository tokenRepository, UpstoxRestClient upstox, IOptions<UpstoxOptions> upstoxOptions, CancellationToken ct) =>
         {
             var entity = await tokenRepository.GetTodaysTokenEntityAsync(ct);
+            var hasToken = entity is not null || !string.IsNullOrWhiteSpace(upstoxOptions.Value.AccessToken);
+            var state = hasToken ? await TokenCheck.StateAsync(upstox, ct) : "missing";
             return Results.Ok(new
             {
+                state,
                 generated = entity is not null,
-                generatedAt = entity?.GeneratedAt
+                generatedAt = entity?.GeneratedAt,
+                startedAt = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()
             });
         });
+    }
+
+    /// <summary>Asks Upstox whether the current token is accepted. Cached for 30 s so the Dashboard's polling never hammers Upstox.</summary>
+    private static class TokenCheck
+    {
+        private static string? _state;
+        private static DateTime _at;
+
+        public static void Invalidate() => _state = null;
+
+        public static async Task<string> StateAsync(UpstoxRestClient upstox, CancellationToken ct)
+        {
+            if (_state is not null && DateTime.UtcNow - _at < TimeSpan.FromSeconds(30)) return _state;
+            string state;
+            try
+            {
+                await upstox.GetMarketStatusAsync(ct);
+                state = "ok";
+            }
+            catch (UnauthorizedTokenException) { state = "expired"; }
+            catch { state = "unknown"; }
+            _state = state;
+            _at = DateTime.UtcNow;
+            return state;
+        }
     }
 
     // ---- Settings page "Send test message": sends one message to the configured chat and reports the real result ----

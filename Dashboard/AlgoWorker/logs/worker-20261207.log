@@ -1,0 +1,20 @@
+2026-12-07 10:17:56.665 IST [INF] AlgoWorker.Startup.Settings: Settings: seeded 4 new row(s), refreshed the text of 85 existing row(s).
+2026-12-07 10:18:15.222 IST [INF] AlgoWorker.Worker: Bot starting up with DHRUVA, PRAJNA + MAHAYOG, VAJRA, SUDARSHAN, ACHALA, GARUDA + KALKI, GANDIVA, BRAHMASTRA.
+2026-12-07 10:18:24.249 IST [WRN] AlgoWorker.Worker: Waiting for a fresh Upstox access token to be configured...
+2026-12-07 10:18:51.432 IST [INF] Program: Upstox access token generated and saved via the dashboard OAuth flow.
+2026-12-07 10:20:01.623 IST [INF] AlgoWorker.Worker: Bot starting up with DHRUVA, PRAJNA + MAHAYOG, VAJRA, SUDARSHAN, ACHALA, GARUDA + KALKI, GANDIVA, BRAHMASTRA.
+2026-12-07 10:20:03.352 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-07 10:20:04.206 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-07 10:30:10.582 IST [INF] AlgoWorker.Startup.Settings: Settings: seeded 1 new row(s), refreshed the text of 0 existing row(s).
+2026-12-07 10:30:11.167 IST [INF] AlgoWorker.Worker: Bot starting up with DHRUVA, PRAJNA + MAHAYOG, VAJRA, SUDARSHAN, ACHALA, GARUDA + KALKI, GANDIVA, BRAHMASTRA.
+2026-12-07 10:30:12.258 IST [INF] AlgoWorker.Worker: Market is open -- starting live WebSocket feed.
+2026-12-07 10:30:12.452 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-07 10:50:04.640 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-07 10:50:10.392 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-07 10:50:38.820 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-07 10:50:45.552 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: No such host is known. (api.upstox.com:443)
+2026-12-07 10:50:55.924 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-07 11:04:15.748 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-07 11:04:21.515 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.
+2026-12-07 11:25:17.980 IST [WRN] AlgoWorker.Worker: WebSocket disconnected: The remote party closed the WebSocket connection without completing the close handshake.
+2026-12-07 11:25:23.426 IST [INF] AlgoWorker.Worker: WebSocket connected event fired.

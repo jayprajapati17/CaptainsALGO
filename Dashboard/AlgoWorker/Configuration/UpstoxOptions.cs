@@ -19,6 +19,9 @@ public sealed class UpstoxOptions
     [Setting("General", "Fallback token, used only if no token was generated for today via the Dashboard.", Secret = true)]
     public string AccessToken { get; set; } = string.Empty;
 
+    [Setting("General", "Restart the Worker automatically after a new token is generated from the Dashboard (open trades are restored on start).")]
+    public bool RestartAfterTokenGenerated { get; set; } = true;
+
     [Setting("General", "Upstox instrument key of the Nifty 50 index.", RestartRequired = true)]
     public string NiftyInstrumentKey { get; set; } = "NSE_INDEX|Nifty 50";
     [Setting("General", "Upstox instrument key of the Bank Nifty index.", RestartRequired = true)]

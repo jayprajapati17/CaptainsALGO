@@ -1,0 +1,8 @@
+2026-12-07 10:18:21.230 IST [WRN] AlgoWorker.Services.PcrPublisherService: PCR update failed -- will retry.
+AlgoWorker.Services.UnauthorizedTokenException: Upstox access token rejected (401) while fetching option contracts.
+   at AlgoWorker.Services.UpstoxRestClient.GetOptionContractsAsync(String underlyingInstrumentKey, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxRestClient.Quotes.cs:line 147
+   at AlgoWorker.Services.ExpiryProvider.GetExpiriesAsync(String underlyingKey, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\ExpiryProvider.cs:line 39
+   at AlgoWorker.Services.ExpiryProvider.ResolveCurrentAsync(String underlyingKey, DateOnly today, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\ExpiryProvider.cs:line 62
+   at AlgoWorker.Services.PcrPublisherService.PollIndexAsync(String underlying, String key, String name, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\PcrPublisherService.cs:line 103
+   at AlgoWorker.Services.PcrPublisherService.PollOnceAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\PcrPublisherService.cs:line 85
+   at AlgoWorker.Services.PcrPublisherService.ExecuteAsync(CancellationToken stoppingToken) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\PcrPublisherService.cs:line 54

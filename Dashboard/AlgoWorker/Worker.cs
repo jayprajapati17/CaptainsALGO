@@ -177,9 +177,8 @@ public sealed class Worker : BackgroundService
     {
         if (!_tokenWarningSentToday)
         {
-            await _telegram.SendWarningAsync(
-                "Upstox access token expired/rejected (401). Please generate a new token and update it in appsettings.json " +
-                "(or your configured secret store) -- the bot will pick it up automatically without a restart.", ct);
+            // log only: no Telegram message -- the Dashboard shows a "token expired" popup with a Generate button instead
+            await _telegram.SendWarningAsync("Upstox access token expired/rejected (401). Generate a new token from the Dashboard.", ct);
             _tokenWarningSentToday = true;
         }
 

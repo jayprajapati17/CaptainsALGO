@@ -1,0 +1,10 @@
+2026-12-07 10:18:15.214 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-07 10:18:19.670 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: Upstox token missing/expired -- waiting for a fresh one.
+2026-12-07 10:20:01.608 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-07 10:20:02.772 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: replaying 2259 closed 15-min candles to warm up the EMAs.
+2026-12-07 10:20:02.969 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-07 10:20:03.012 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).
+2026-12-07 10:30:11.152 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21 pipeline starting (2 strategy(ies)); paper trading only.
+2026-12-07 10:30:12.022 IST [INF] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: replaying 2260 closed 15-min candles to warm up the EMAs.
+2026-12-07 10:30:12.057 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 14:20 (a 15-min candle was missing).
+2026-12-07 10:30:12.064 IST [WRN] AlgoWorker.Strategies.Shared.Ema9x21.Ema9x21Service: EMA 9/21: dropping an incomplete 1-hour bucket starting 15:20 (a 15-min candle was missing).

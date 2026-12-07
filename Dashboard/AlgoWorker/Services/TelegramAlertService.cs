@@ -21,6 +21,9 @@ public sealed record CarriedOption(OptionInstrument Instrument, decimal EntryPre
 ///   "Why"    one plain sentence
 /// Every alert is ALSO written to the dedicated signal log (logs/signals-*.log), whether Telegram alerts are on or off.
 /// The Settings page's "AlertsEnabled" switch only stops the messages going to Telegram.
+/// Telegram gets TRADE messages only: entry, open-trade update, exit, note on an open trade, carried to next session.
+/// Everything else (bot started / restarted, restored, market open/closed, crossover and pullback set-ups, warnings,
+/// signal not traded) is written to the signal log only, so restarts never spam the chat.
 /// </summary>
 public sealed class TelegramAlertService
 {
@@ -43,12 +46,15 @@ public sealed class TelegramAlertService
     // ------------------------------------------------------------------
     // Core sender (HTML parse mode)
     // ------------------------------------------------------------------
-    private async Task SendAsync(string text, CancellationToken ct)
+    private async Task SendAsync(string text, CancellationToken ct, bool toTelegram = true)
     {
         // 1) the signal log always gets the message (plain text, one line per alert block)
         _signalLog.LogInformation("{Alert}", ToLogLine(text));
 
-        // 2) the Settings switch: alerts off = nothing goes to Telegram
+        // 2) only trade messages go to Telegram (see LogOnly below); the rest stay in the log
+        if (!toTelegram) return;
+
+        // 3) the Settings switch: alerts off = nothing goes to Telegram
         if (!_options.AlertsEnabled) return;
 
         if (string.IsNullOrWhiteSpace(_options.ChatId))
@@ -232,7 +238,7 @@ public sealed class TelegramAlertService
             $"<i>Signal candle {Time(candleTime)}</i>\n" +
             Block(("High", Num(high, "N2")), ("Low", Num(low, "N2")), ("Close", Num(close, "N2"))) + "\n" +
             $"⏳ {Enc(status)}";
-        return SendAsync(text, ct);
+        return SendAsync(text, ct, toTelegram: false);
     }
 
     /// <summary>The next candle did not confirm the crossover: the signal is skipped.</summary>
@@ -241,7 +247,7 @@ public sealed class TelegramAlertService
             $"🚫 <b>NOT CONFIRMED · {Enc(title)}</b>\n" +
             $"{(bullish ? "Bullish" : "Bearish")} crossover skipped.\n" +
             Block((bullish ? "Signal high" : "Signal low", Num(signalLevel, "N2")), ("Next close", Num(nextClose, "N2"))) + "\n" +
-            $"💡 <i>The next candle had to close {(bullish ? "above" : "below")} {Num(signalLevel, "N2")}. No trade.</i>", ct);
+            $"💡 <i>The next candle had to close {(bullish ? "above" : "below")} {Num(signalLevel, "N2")}. No trade.</i>", ct, toTelegram: false);
 
     // ------------------------------------------------------------------
     // Previous-candle break entry (EMA 21/50 and EMA 9/21) -- used when the direct confirmation fails
@@ -253,13 +259,13 @@ public sealed class TelegramAlertService
             $"{(bullish ? "🟢 Bullish" : "🔴 Bearish")} crossover not confirmed directly: {Enc(reason)}.\n" +
             Block(("Candle high", Num(referenceHigh, "N2")), ("Candle low", Num(referenceLow, "N2"))) + "\n" +
             $"💡 <i>No entry yet. Entry as soon as price breaks the previous completed candle's {(bullish ? "high" : "low")} (it moves forward with every new candle). " +
-            $"Initial stop-loss: that candle's {(bullish ? "low" : "high")}. Dropped if the crossover is invalidated.</i>", ct);
+            $"Initial stop-loss: that candle's {(bullish ? "low" : "high")}. Dropped if the crossover is invalidated.</i>", ct, toTelegram: false);
 
     public Task SendPullbackCancelledAsync(string title, bool bullish, string reason, CancellationToken ct) =>
         SendAsync(
             $"🚫 <b>SETUP CANCELLED · {Enc(title)}</b>\n" +
             $"{(bullish ? "Bullish" : "Bearish")} setup dropped: {Enc(reason)}.\n" +
-            "💡 <i>No trade.</i>", ct);
+            "💡 <i>No trade.</i>", ct, toTelegram: false);
 
     // ------------------------------------------------------------------
     // Overnight (carry-forward / restore)
@@ -278,7 +284,8 @@ public sealed class TelegramAlertService
             sb.Append(Block(("Entry", Rs(o.EntryPremium)), ("LTP", Rs(o.LtpPremium)))).Append('\n');
             sb.Append($"{PnlEmoji(o.PnlRupees)} <b>{Pnl(o.PnlRupees, (decimal)o.PnlPercent)}</b>\n");
         }
-        return SendAsync(sb.ToString().TrimEnd(), ct);
+        // "restored after restart" is log-only; a real overnight carry-forward is a trade message and goes to Telegram
+        return SendAsync(sb.ToString().TrimEnd(), ct, toTelegram: !restored);
     }
 
     /// <summary>A signal that could not be traded: what happened, what the problem is, whether you need to act.</summary>
@@ -287,7 +294,7 @@ public sealed class TelegramAlertService
             $"⚠️ <b>SIGNAL NOT TRADED · {Enc(title)}</b>\n\n" +
             $"<b>What happened:</b> {Enc(whatHappened)}\n" +
             $"<b>Problem:</b> {Enc(problem)}\n" +
-            $"<b>Action:</b> none needed.", ct);
+            $"<b>Action:</b> none needed.", ct, toTelegram: false);
 
     // ------------------------------------------------------------------
     // DHRUVA (EMA 21/50) -- the entry / update alerts of the EMA strategies share SendEmaTrail*Async below
@@ -320,12 +327,12 @@ public sealed class TelegramAlertService
     // ------------------------------------------------------------------
     // Generic status / warning
     // ------------------------------------------------------------------
-    public Task SendStatusAsync(string message, CancellationToken ct) => SendAsync($"ℹ️ {Enc(message)}", ct);
+    public Task SendStatusAsync(string message, CancellationToken ct) => SendAsync($"ℹ️ {Enc(message)}", ct, toTelegram: false);
 
-    public Task SendWarningAsync(string message, CancellationToken ct) => SendAsync($"⚠️ {Enc(message)}", ct);
+    public Task SendWarningAsync(string message, CancellationToken ct) => SendAsync($"⚠️ {Enc(message)}", ct, toTelegram: false);
 
     public Task SendBotStartedAsync(CancellationToken ct) =>
-        SendAsync("🚀 <b>Bot started</b> · monitoring Nifty\n<i>Don't miss it, the signal is here!</i>", ct);
+        SendAsync("🚀 <b>Bot started</b> · monitoring Nifty\n<i>Don't miss it, the signal is here!</i>", ct, toTelegram: false);
 
     // ------------------------------------------------------------------
     // Opening Range Breakout (ORB) strategy

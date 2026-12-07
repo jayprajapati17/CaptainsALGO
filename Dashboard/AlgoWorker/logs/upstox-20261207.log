@@ -1,0 +1,389 @@
+2026-12-07 10:18:20.360 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-04", High=25802.65, Low=25457.15, Close=25698.9
+2026-12-07 10:18:51.429 IST [INF] AlgoWorker.Services.Persistence.TokenRepository: Access token saved for "2026-12-07".
+2026-12-07 10:20:02.251 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-04", High=25802.65, Low=25457.15, Close=25698.9
+2026-12-07 10:20:02.311 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-10" to "2026-12-06")
+2026-12-07 10:20:02.386 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-09" to "2026-12-06")
+2026-12-07 10:20:02.439 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-14" to "2026-11-09")
+2026-12-07 10:20:02.466 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 10:20:02.512 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-17" to "2026-10-13")
+2026-12-07 10:20:02.574 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-21" to "2026-09-16")
+2026-12-07 10:20:02.627 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2094 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-07 10:20:02.655 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-25" to "2026-08-20")
+2026-12-07 10:20:02.689 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-07 10:20:02.771 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 10:20:02.821 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 525 5-min historical candles.
+2026-12-07 10:20:02.881 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":2981.4,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25717.3,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3665.15,"volume":0,"oi":325.0,"close_price":3665.15,"bid_price":3630.25,"bid_qty":65,"ask_price":3701.05,"ask_qty":65,"prev_oi":260.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.45,"volume":613210,"oi":968955.0,"close_price":0.5,"bid_price":0.45,"bid_qty":107640,"ask_price":0.5,"ask_qty":144885,"prev_oi":1037465.0},"option_greeks":{"vega":0.059,"theta":-2.158...
+2026-12-07 10:20:02.904 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 5-min intraday candles.
+2026-12-07 10:20:03.149 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty Bank ("2026-11-09" to "2026-12-06")
+2026-12-07 10:20:03.187 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty Bank
+2026-12-07 10:20:03.260 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 525 5-min historical candles.
+2026-12-07 10:20:03.295 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 5-min intraday candles.
+2026-12-07 10:20:04.206 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 10:20:04.225 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank
+2026-12-07 10:20:04.324 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-12-07 10:20:04.933 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2094 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-07 10:20:04.943 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 22 instrument(s): NSE_FO|42733, NSE_FO|42734, NSE_FO|42735, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761
+2026-12-07 10:20:36.627 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:20:36.629 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:30:11.652 IST [INF] AlgoWorker.Services.UpstoxRestClient: Previous trading day for NSE_INDEX|Nifty 50: "2026-12-04", High=25802.65, Low=25457.15, Close=25698.9
+2026-12-07 10:30:11.720 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-09" to "2026-12-06")
+2026-12-07 10:30:11.760 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 425 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-11-10" to "2026-12-06")
+2026-12-07 10:30:11.772 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 10:30:11.816 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 455 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-10-14" to "2026-11-09")
+2026-12-07 10:30:11.833 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2094 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-07 10:30:11.853 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty 50: 08-Dec-2026 (Tue), 15-Dec-2026 (Tue), 22-Dec-2026 (Tue), 29-Dec-2026 (Tue), 05-Jan-2027 (Tue), 25-Jan-2027 (Mon)
+2026-12-07 10:30:11.869 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-09-17" to "2026-10-13")
+2026-12-07 10:30:11.900 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 525 5-min historical candles.
+2026-12-07 10:30:11.923 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-08-21" to "2026-09-16")
+2026-12-07 10:30:11.936 IST [INF] AlgoWorker.Services.UpstoxRestClient: Option chain sample (NSE_INDEX|Nifty 50, "2026-12-08"): {"status":"success","data":[{"expiry":"2026-12-08","pcr":2989.2,"strike_price":22050.0,"underlying_key":"NSE_INDEX|Nifty 50","underlying_spot_price":25747.0,"call_options":{"instrument_key":"NSE_FO|42534","market_data":{"ltp":3665.15,"volume":0,"oi":325.0,"close_price":3665.15,"bid_price":3671.95,"bid_qty":65,"ask_price":3726.8,"ask_qty":65,"prev_oi":260.0},"option_greeks":{"vega":0.0,"theta":0.0,"gamma":0.0,"delta":1.0,"iv":0.0,"pop":99.0}},"put_options":{"instrument_key":"NSE_FO|42536","market_data":{"ltp":0.45,"volume":622440,"oi":971490.0,"close_price":0.5,"bid_price":0.45,"bid_qty":99905,"ask_price":0.5,"ask_qty":152165,"prev_oi":1037465.0},"option_greeks":{"vega":0.0605,"theta":-2.2493...
+2026-12-07 10:30:11.942 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 5-min intraday candles.
+2026-12-07 10:30:11.978 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 475 historical 15-min candles for NSE_INDEX|Nifty 50 ("2026-07-25" to "2026-08-20")
+2026-12-07 10:30:12.021 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 10:30:12.070 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 450 historical 15-min candles for NSE_INDEX|Nifty Bank ("2026-11-09" to "2026-12-06")
+2026-12-07 10:30:12.116 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 5 intraday (today's) 15-min candles for NSE_INDEX|Nifty Bank
+2026-12-07 10:30:12.199 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 525 5-min historical candles.
+2026-12-07 10:30:12.243 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 5-min intraday candles.
+2026-12-07 10:30:12.451 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 10:30:12.463 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank
+2026-12-07 10:30:12.514 IST [INF] AlgoWorker.Services.Decoding.ProtobufMarketDataDecoder: First WebSocket frame decoded successfully. Type="MarketInfo"
+2026-12-07 10:30:13.297 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 2094 option contracts for NSE_INDEX|Nifty 50 (18 expiries).
+2026-12-07 10:30:13.302 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 22 instrument(s): NSE_FO|42735, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761, NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:40:00.111 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 1295 option contracts for NSE_INDEX|Nifty Bank (6 expiries).
+2026-12-07 10:40:00.113 IST [INF] AlgoWorker.Services.ExpiryProvider: Expiries for NSE_INDEX|Nifty Bank: 29-Dec-2026 (Tue), 25-Jan-2027 (Mon), 23-Feb-2027 (Tue), 30-Mar-2027 (Tue), 29-Jun-2027 (Tue), 28-Sept-2027 (Tue)
+2026-12-07 10:40:00.224 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 1295 option contracts for NSE_INDEX|Nifty Bank (6 expiries).
+2026-12-07 10:40:00.456 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 17 5-min intraday candles.
+2026-12-07 10:40:00.889 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|59930
+2026-12-07 10:45:03.746 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 6 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 10:45:14.067 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 5-min intraday candles.
+2026-12-07 10:46:16.304 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:46:16.306 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:46:17.311 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:46:17.312 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:46:20.310 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:46:20.311 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:47:52.332 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:47:52.333 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:47:53.320 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:47:53.321 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:48:22.317 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:48:22.318 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:48:23.320 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:48:23.321 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:48:24.317 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:48:24.317 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:50:01.588 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 19 5-min intraday candles.
+2026-12-07 10:50:04.509 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 185
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 66
+2026-12-07 10:50:10.391 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 10:50:10.395 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 25 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank, NSE_FO|42735, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761, NSE_FO|42762, NSE_FO|42763, NSE_FO|59930
+2026-12-07 10:50:38.817 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 185
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 66
+2026-12-07 10:50:45.518 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 10s...
+System.Net.Http.HttpRequestException: No such host is known. (api.upstox.com:443)
+ ---> System.Net.Sockets.SocketException (11001): No such host is known.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.Sockets.Socket.<ConnectAsync>g__WaitForConnectWithCancellation|285_0(AwaitableSocketAsyncEventArgs saea, ValueTask connectTask, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.AddHttp11ConnectionAsync(QueueItem queueItem)
+   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+   at System.Net.Http.DiagnosticsHandler.SendAsyncCore(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|5_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|5_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at AlgoWorker.Services.UpstoxRestClient.GetAuthorizedWebSocketUrlAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxRestClient.cs:line 113
+   at AlgoWorker.Services.UpstoxWebSocketClient.ConnectAndSubscribeAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 134
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 64
+2026-12-07 10:50:55.923 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 10:50:55.925 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 25 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank, NSE_FO|42735, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761, NSE_FO|42762, NSE_FO|42763, NSE_FO|59930
+2026-12-07 10:52:42.352 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:52:42.353 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:52:44.340 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:52:44.341 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:52:45.340 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:52:45.341 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:13.373 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:13.374 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:14.367 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:14.368 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:15.345 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:15.345 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:17.354 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:17.355 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:21.344 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:21.344 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:22.355 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:53:22.355 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:26.343 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:53:26.344 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:55:05.119 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 5-min intraday candles.
+2026-12-07 10:57:18.378 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:18.379 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:21.396 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:21.396 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:22.380 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:22.380 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:23.390 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:23.390 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:27.373 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:27.373 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:29.378 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:57:29.379 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:32.373 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:57:32.374 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:03.388 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:03.389 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:18.375 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:18.376 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:19.375 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:19.377 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:20.389 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:20.411 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:21.382 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:21.383 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:22.380 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 10:58:22.381 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:29.384 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 10:58:29.384 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 11:00:05.379 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 7 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 11:00:07.596 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 21 5-min intraday candles.
+2026-12-07 11:02:46.410 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:02:46.411 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:02:47.171 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|59930
+2026-12-07 11:03:23.427 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:03:23.428 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:04:15.745 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+   at System.Net.WebSockets.ManagedWebSocket.ThrowEOFUnexpected()
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 185
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 66
+2026-12-07 11:04:21.515 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 11:04:21.516 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 24 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761, NSE_FO|42762, NSE_FO|42763, NSE_FO|42735
+2026-12-07 11:05:05.422 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:05:05.423 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:05:06.408 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:05:06.409 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:05:08.416 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:05:08.417 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:05:09.417 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:05:09.417 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:05:19.409 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:05:19.410 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:11:34.446 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:11:34.447 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:12:41.453 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:12:41.457 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:12:43.456 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:12:43.457 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:12:44.448 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:12:44.448 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:15:05.970 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 8 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 11:21:24.479 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:21:24.479 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:21:59.484 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:21:59.485 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:00.486 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:00.487 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:01.501 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:01.501 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:02.486 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:02.487 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:03.485 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:03.486 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:11.494 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:11.495 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:12.491 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:12.492 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:26.508 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:26.508 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:27.483 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:27.484 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:28.493 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:28.494 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:29.486 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:29.487 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:32.488 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:32.489 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:33.494 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:33.495 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:34.506 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:34.507 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:35.499 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:35.499 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:43.511 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:43.512 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:46.489 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:22:46.490 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:47.493 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 11:22:47.493 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 11:25:17.977 IST [WRN] AlgoWorker.Services.UpstoxWebSocketClient: WebSocket connection lost/failed. Reconnecting in 5s...
+System.Net.WebSockets.WebSocketException (0x80004005): The remote party closed the WebSocket connection without completing the close handshake.
+ ---> System.IO.IOException: Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host..
+ ---> System.Net.Sockets.SocketException (10054): An existing connection was forcibly closed by the remote host.
+   --- End of inner exception stack trace ---
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource<System.Int32>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.ReadAsyncInternal[TIOAdapter](Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.ReadBufferedAsyncCore(Memory`1 destination)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.IO.Stream.ReadAtLeastAsyncCore(Memory`1 buffer, Int32 minimumBytes, Boolean throwOnEndOfStream, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.EnsureBufferContainsAsync(Int32 minimumRequiredBytes, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Net.WebSockets.ManagedWebSocket.ReceiveAsyncPrivate[TResult](Memory`1 payloadBuffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask`1.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at AlgoWorker.Services.UpstoxWebSocketClient.ReceiveLoopAsync(CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 185
+   at AlgoWorker.Services.UpstoxWebSocketClient.RunAsync(IReadOnlyCollection`1 instrumentKeys, CancellationToken ct) in C:\CaptainsALGO\Dashboard\AlgoWorker\Services\UpstoxWebSocketClient.cs:line 66
+2026-12-07 11:25:23.426 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: Upstox WebSocket connected.
+2026-12-07 11:25:23.426 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 24 instrument(s): NSE_INDEX|Nifty 50, NSE_INDEX|Nifty Bank, NSE_FO|42742, NSE_FO|42743, NSE_FO|42744, NSE_FO|42745, NSE_FO|42746, NSE_FO|42747, NSE_FO|42749, NSE_FO|42750, NSE_FO|42751, NSE_FO|42752, NSE_FO|42753, NSE_FO|42754, NSE_FO|42755, NSE_FO|42756, NSE_FO|42757, NSE_FO|42758, NSE_FO|42759, NSE_FO|42760, NSE_FO|42761, NSE_FO|42762, NSE_FO|42763, NSE_FO|42735
+2026-12-07 11:30:00.392 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 1295 option contracts for NSE_INDEX|Nifty Bank (6 expiries).
+2026-12-07 11:30:00.540 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 27 5-min intraday candles.
+2026-12-07 11:30:00.561 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|59932
+2026-12-07 11:30:04.747 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 9 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 11:35:13.525 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 28 5-min intraday candles.
+2026-12-07 11:40:01.029 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 29 5-min intraday candles.
+2026-12-07 11:45:05.001 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 30 5-min intraday candles.
+2026-12-07 11:45:05.667 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 10 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 11:50:08.325 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 31 5-min intraday candles.
+2026-12-07 11:55:00.207 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 32 5-min intraday candles.
+2026-12-07 12:00:00.317 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 33 5-min intraday candles.
+2026-12-07 12:00:03.657 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 11 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 12:05:01.773 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 34 5-min intraday candles.
+2026-12-07 12:10:00.288 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 35 5-min intraday candles.
+2026-12-07 12:15:00.458 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 36 5-min intraday candles.
+2026-12-07 12:15:04.627 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 12 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 12:16:09.615 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:16:09.615 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:20:10.127 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 37 5-min intraday candles.
+2026-12-07 12:25:00.170 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 38 5-min intraday candles.
+2026-12-07 12:26:52.626 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:26:52.626 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:26:53.619 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:26:53.620 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:26:56.621 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:26:56.621 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:00.030 IST [INF] AlgoWorker.Services.OptionInstrumentResolver: Resolving CURRENT-EXPIRY ATM "Call" option for breakout on NSE_INDEX|Nifty 50: strike 25750, expiry "2026-12-08".
+2026-12-07 12:30:00.143 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 39 5-min intraday candles.
+2026-12-07 12:30:00.868 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|42752
+2026-12-07 12:30:01.855 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 1295 option contracts for NSE_INDEX|Nifty Bank (6 expiries).
+2026-12-07 12:30:02.387 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 1 instrument(s): NSE_FO|60003
+2026-12-07 12:30:04.925 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 13 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 12:30:27.627 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:27.627 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:28.630 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:28.630 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:34.620 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:34.620 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:50.630 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:50.630 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:54.625 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:30:54.626 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:55.623 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42762, NSE_FO|42763
+2026-12-07 12:30:55.623 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42733, NSE_FO|42734
+2026-12-07 12:32:51.264 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|59932
+2026-12-07 12:38:29.628 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 12:38:29.628 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 12:38:30.630 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 12:38:30.631 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 12:45:05.075 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 14 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 13:00:05.663 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 15 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 13:15:05.924 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 16 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 13:30:03.169 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 17 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 13:45:03.537 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 18 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 14:00:03.545 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 19 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 14:15:03.705 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 20 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 14:30:04.079 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 21 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 14:45:04.641 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 22 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 14:48:40.665 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:48:40.665 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:52:38.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:52:38.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:52:39.662 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:52:39.663 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:52:40.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:52:40.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:53:03.665 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:53:03.666 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:53:11.669 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:53:11.671 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:03.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:03.677 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:06.672 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:06.672 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:07.661 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:07.661 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:08.678 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:08.682 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:09.663 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:09.664 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:10.668 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:10.668 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:14.666 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:14.666 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:15.663 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:15.663 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:20.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:20.676 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:28.679 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:54:28.680 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:29.665 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:54:29.665 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:12.672 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:12.673 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:14.663 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:14.664 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:19.667 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:19.668 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:20.670 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:20.670 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:21.666 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:21.667 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:23.666 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:23.667 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:24.668 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 14:55:24.668 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:27.671 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42770, NSE_FO|42771
+2026-12-07 14:55:27.671 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42735, NSE_FO|42742
+2026-12-07 15:00:05.279 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 23 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 15:10:10.966 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: sub -> 2 instrument(s): NSE_FO|42772, NSE_FO|42773
+2026-12-07 15:10:10.966 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 2 instrument(s): NSE_FO|42743, NSE_FO|42744
+2026-12-07 15:15:05.904 IST [INF] AlgoWorker.Services.UpstoxRestClient: Fetched 24 intraday (today's) 15-min candles for NSE_INDEX|Nifty 50
+2026-12-07 15:20:01.041 IST [INF] AlgoWorker.Services.UpstoxWebSocketClient: unsub -> 1 instrument(s): NSE_FO|60003

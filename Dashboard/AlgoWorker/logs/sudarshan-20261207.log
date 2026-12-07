@@ -1,0 +1,7 @@
+2026-12-07 12:29:59.979 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanSignalEngine: Liquidity sweep confirmed at "2026-12-07T12:25:00.0000000+05:30": entry 25735.15, SL 25683.25, EMA short 25,731.03, EMA long 25,731.03 -> hold with trailing SL.
+2026-12-07 12:30:00.019 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanSignalEngine: Liquidity sweep confirmed at "2026-12-07T12:25:00.0000000+05:30": entry 63832.65, SL 63719.3, EMA short 63,835.24, EMA long 63,879.85 -> hold until EMA long.
+2026-12-07 12:30:02.827 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanTracker: Virtual liquidity-sweep position opened: NIFTY 25750 CE 08 DEC 26 @ 92.0 ("TrendHold").
+2026-12-07 12:30:03.310 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanTracker: Virtual liquidity-sweep position opened: BANKNIFTY 65600 CE 29 DEC 26 @ 495.0 ("Ema21Target").
+2026-12-07 14:02:25.496 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanTracker: Virtual liquidity-sweep position closed. Reason: Trailing stop-loss hit (premium 87.00). P&L: -325.00 (-5.4%)
+2026-12-07 14:35:00.019 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanSignalEngine: Liquidity sweep confirmed at "2026-12-07T14:30:00.0000000+05:30": entry 63909, SL 63857.95, EMA short 63,895.49, EMA long 63,891.79 -> hold with trailing SL.
+2026-12-07 15:20:01.050 IST [INF] AlgoWorker.Strategies.Sudarshan.SudarshanTracker: Virtual liquidity-sweep position closed. Reason: Intraday cutoff reached (15:15) -- trades are never carried overnight. P&L: 1,689.00 (11.4%)

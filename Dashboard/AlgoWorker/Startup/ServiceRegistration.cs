@@ -42,6 +42,7 @@ public static class ServiceRegistration
         services.AddSingleton<UpstoxWebSocketClient>();
         services.AddSingleton<MarketHoursService>();
         services.AddSingleton<TelegramAlertService>();
+        services.AddSingleton<WorkerRestarter>();
 
         services.AddSingleton<IPositionRepository, PositionRepository>();
         services.AddSingleton<ISignalLogRepository, SignalLogRepository>();
