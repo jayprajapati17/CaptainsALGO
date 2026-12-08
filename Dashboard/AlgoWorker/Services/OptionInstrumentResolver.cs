@@ -53,7 +53,7 @@ public sealed class OptionInstrumentResolver
         var results = new List<ResolvedLeg>();
 
         // --- Leg 1: current-expiry ITM ---
-        var currentWeekExpiry = await _expiries.ResolveCurrentAsync(underlyingKey, today, ct);
+        var currentWeekExpiry = await _expiries.ResolveTradableCurrentAsync(underlyingKey, today, ct);   // never today's expiring contract
         var itmStrike = ComputeItmStrike(atmStrike, optionType, itmDepth, strikeStep);
 
         _logger.LogInformation("Resolving CURRENT-EXPIRY ITM {Type} option on {Underlying}: strike {Strike} ({Depth} strikes ITM), expiry {Expiry}.",
@@ -69,7 +69,7 @@ public sealed class OptionInstrumentResolver
                                 "Possible causes: expiry shifted for a holiday, or option chain not listed.", underlyingKey, itmStrike, currentWeekExpiry);
 
         // --- Leg 2: next-expiry ATM ---
-        var nextWeekExpiry = await _expiries.ResolveNextAsync(underlyingKey, today, ct);
+        var nextWeekExpiry = await _expiries.ResolveTradableNextAsync(underlyingKey, today, ct);
 
         _logger.LogInformation("Resolving NEXT-EXPIRY ATM {Type} option on {Underlying}: strike {Strike}, expiry {Expiry}.",
             optionType, underlyingKey, atmStrike, nextWeekExpiry);
@@ -102,7 +102,7 @@ public sealed class OptionInstrumentResolver
     public async Task<OptionInstrument?> ResolveCurrentAtmAsync(
         string underlyingKey, decimal spot, OptionType optionType, int strikeStep, DateOnly today, CancellationToken ct)
     {
-        var expiry = await _expiries.ResolveCurrentAsync(underlyingKey, today, ct);
+        var expiry = await _expiries.ResolveTradableCurrentAsync(underlyingKey, today, ct);   // on an expiry day: the NEXT expiry
         var atmStrike = RoundToNearestStrike(spot, strikeStep);
 
         _logger.LogInformation("Resolving CURRENT-EXPIRY ATM {Type} option for breakout on {Underlying}: strike {Strike}, expiry {Expiry}.",

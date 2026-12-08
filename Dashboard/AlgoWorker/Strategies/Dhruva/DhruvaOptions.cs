@@ -26,8 +26,6 @@ public class DhruvaOptions
     public bool PullbackEnabled { get; set; } = true;
     [Setting(G, "The confirmation candle must itself be bullish for CE (bearish for PE). Off = only the close beyond the signal candle counts.")]
     public bool RequireBullishConfirmation { get; set; } = false;
-    [Setting(G, "No new entry at or after this time (HH:mm, IST). Open trades are not affected.")]
-    public string LastEntryTime { get; set; } = "15:15";
     [Setting(G, "When the Nifty stop-loss is checked: Tick = every index tick, CandleClose = only when a candle closes (type Tick or CandleClose).")]
     public string SlTriggerMode { get; set; } = "Tick";
     [Setting(G, "EMA period of the option premium chart used as the trailing exit: the trade exits when the option candle closes below this EMA (restart needed).", RestartRequired = true)]

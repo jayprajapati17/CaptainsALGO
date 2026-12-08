@@ -156,14 +156,7 @@ public sealed class VajraSignalEngine
             return;
         }
 
-        var closeTime = candle.OpenTime.AddMinutes(5);
-        if (TimeOfDay.TryParse(_options.LastEntryTime, out var cutoff) && TimeOfDay.Of(closeTime) >= cutoff)
-        {
-            _logger.LogInformation("ORB {Dir} {Type} entry condition met at {Time} but it is at/after the last entry time {Cutoff} -- no trade.",
-                Label(_up), entryType, TimeOfDay.Of(closeTime), _options.LastEntryTime);
-            return;
-        }
-
+        // The entry window (Global: EntryStartTime - EntryEndTime) is checked by the tracker when the trade is opened.
         var signal = new VajraSignal(_up ? BreakoutDirection.Up : BreakoutDirection.Down, candle.OpenTime, candle.Close, level, entryType);
         _logger.LogInformation("ORB {Dir} {Type} entry confirmed at {Time}: close {Close}, ORB level {Level}.", Label(_up), entryType, candle.OpenTime, candle.Close, level);
         BreakoutConfirmed?.Invoke(signal);

@@ -9,6 +9,7 @@ using AlgoWorker.Strategies.Prajna;
 using AlgoWorker.Strategies.Shared;
 using AlgoWorker.Strategies.Shared.Ema9x21;
 using AlgoWorker.Strategies.Sudarshan;
+using AlgoWorker.Strategies.Trishul;
 using AlgoWorker.Strategies.Vajra;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
@@ -23,7 +24,7 @@ public sealed class IndexPipeline
     public required FiveMinHistoricalSeederService FiveMinSeeder { get; init; }
 }
 
-/// <summary>The five strategies of one index plus its pipeline.</summary>
+/// <summary>The six strategies of one index plus its pipeline.</summary>
 public sealed class StrategySet
 {
     public required IndexPipeline Pipeline { get; init; }
@@ -31,6 +32,7 @@ public sealed class StrategySet
     public required Ema9x21Service Ema921 { get; init; }
     public required VajraStrategy Orb { get; init; }
     public required SudarshanStrategy Sweep { get; init; }
+    public required TrishulStrategy MacdRsi { get; init; }
 }
 
 public sealed class NiftySet { public required StrategySet Set { get; init; } }
@@ -42,8 +44,8 @@ public static class StrategyFactory
     public static StrategySet Create(
         IServiceProvider sp, IndexProfile profile,
         IOptions<DhruvaOptions> dhruva, IOptions<PrajnaOptions> prajna, IOptions<MahayogOptions> mahayog,
-        IOptions<VajraOptions> vajra, IOptions<SudarshanOptions> sudarshan,
-        StrategyBrand dhruvaBrand, StrategyBrand prajnaBrand, StrategyBrand mahayogBrand, StrategyBrand vajraBrand, StrategyBrand sudarshanBrand)
+        IOptions<VajraOptions> vajra, IOptions<SudarshanOptions> sudarshan, IOptions<TrishulOptions> trishul,
+        StrategyBrand dhruvaBrand, StrategyBrand prajnaBrand, StrategyBrand mahayogBrand, StrategyBrand vajraBrand, StrategyBrand sudarshanBrand, StrategyBrand trishulBrand)
     {
         T Get<T>() where T : notnull => sp.GetRequiredService<T>();
         var lf = Get<ILoggerFactory>();
@@ -77,13 +79,21 @@ public static class StrategyFactory
         var sTracker = new SudarshanTracker(resolver, rest, ws, telegram, sudarshan, global, profile, sudarshanBrand, positions, signalLog, hub, clock, lf.CreateLogger<SudarshanTracker>());
         var sweep = new SudarshanStrategy(sEngine, sTracker, five, fiveSeeder, sudarshan, profile, sudarshanBrand, lf.CreateLogger<SudarshanStrategy>());
 
+        var tEngine = new TrishulSignalEngine(trishul, lf.CreateLogger<TrishulSignalEngine>());
+        var tTracker = new TrishulTracker(resolver, rest, ws, telegram, trishul, global, profile, trishulBrand, positions, signalLog, hub, clock, lf.CreateLogger<TrishulTracker>());
+        var macdRsi = new TrishulStrategy(tEngine, tTracker, five, fiveSeeder, trishul, profile, trishulBrand, lf.CreateLogger<TrishulStrategy>());
+
         var ema921 = new Ema9x21Service(rest, ws, Get<MarketHoursService>(), telegram, Get<Ema9x21OptionSelector>(), positions, signalLog, hub, clock,
             prajna, mahayog, global, profile, prajnaBrand, mahayogBrand, lf, lf.CreateLogger<Ema9x21Service>());
 
         return new StrategySet
         {
             Pipeline = new IndexPipeline { Profile = profile, FiveMin = five, FiveMinSeeder = fiveSeeder },
-            Ema2150 = ema2150, Ema921 = ema921, Orb = orb, Sweep = sweep
+            Ema2150 = ema2150,
+            Ema921 = ema921,
+            Orb = orb,
+            Sweep = sweep,
+            MacdRsi = macdRsi
         };
     }
 
@@ -93,22 +103,22 @@ public static class StrategyFactory
         IOptions<T> O<T>() where T : class => sp.GetRequiredService<IOptions<T>>();
         return new NiftySet
         {
-            Set = Create(sp, profile, O<DhruvaOptions>(), O<PrajnaOptions>(), O<MahayogOptions>(), O<VajraOptions>(), O<SudarshanOptions>(),
+            Set = Create(sp, profile, O<DhruvaOptions>(), O<PrajnaOptions>(), O<MahayogOptions>(), O<VajraOptions>(), O<SudarshanOptions>(), O<TrishulOptions>(),
                 new("DHRUVA", "DHRUVA · EMA 21/50"), new("PRAJNA", "PRAJNA · EMA 9/21 15m"), new("MAHAYOG", "MAHAYOG · EMA 9/21 1h"),
-                new("VAJRA", "VAJRA · ORB"), new("SUDARSHAN", "SUDARSHAN · Liquidity sweep CE"))
+                new("VAJRA", "VAJRA · ORB"), new("SUDARSHAN", "SUDARSHAN · Liquidity sweep CE"), new("TRISHUL", "TRISHUL · EMA9 + MACD + RSI"))
         };
     }
 
     public static BankNiftySet CreateBankNifty(IServiceProvider sp)
     {
         var picker = sp.GetRequiredService<BankNiftyOptionPicker>();
-        var profile = new BankNiftyProfile(sp.GetRequiredService<IOptions<BankNiftyOptions>>().Value, sp.GetRequiredService<IOptions<UpstoxOptions>>().Value, picker);
+        var profile = new BankNiftyProfile(sp.GetRequiredService<IOptions<BankNiftyOptions>>().Value, sp.GetRequiredService<IOptions<GlobalOptions>>().Value, sp.GetRequiredService<IOptions<UpstoxOptions>>().Value, picker);
         IOptions<T> O<T>() where T : class => sp.GetRequiredService<IOptions<T>>();
         return new BankNiftySet
         {
-            Set = Create(sp, profile, O<AchalaOptions>(), O<GarudaOptions>(), O<KalkiOptions>(), O<GandivaOptions>(), O<BrahmastraOptions>(),
+            Set = Create(sp, profile, O<AchalaOptions>(), O<GarudaOptions>(), O<KalkiOptions>(), O<GandivaOptions>(), O<BrahmastraOptions>(), O<PinakaOptions>(),
                 new("ACHALA", "ACHALA · EMA 21/50"), new("GARUDA", "GARUDA · EMA 9/21 15m"), new("KALKI", "KALKI · EMA 9/21 1h"),
-                new("GANDIVA", "GANDIVA · ORB"), new("BRAHMASTRA", "BRAHMASTRA · Liquidity sweep CE"))
+                new("GANDIVA", "GANDIVA · ORB"), new("BRAHMASTRA", "BRAHMASTRA · Liquidity sweep CE"), new("PINAKA", "PINAKA · EMA9 + MACD + RSI"))
         };
     }
 }

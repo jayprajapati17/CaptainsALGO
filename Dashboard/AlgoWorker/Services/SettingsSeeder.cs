@@ -95,7 +95,32 @@ END";
     /// <summary>Single "Section:Key" rows that no longer exist inside a section that stays.</summary>
     private static readonly string[] ObsoleteRows =
     {
-        "Upstox:HistoricalCandleUrlTemplate3Min", "Upstox:IntradayCandleUrlTemplate3Min"   // the 3-min MACD strategy was removed
+        "Upstox:HistoricalCandleUrlTemplate3Min", "Upstox:IntradayCandleUrlTemplate3Min",   // the 3-min MACD strategy was removed
+        // entry window and force-exit time are now ONE common setting in Global (Trading hours)
+        "Vajra:ForceExitTime",
+        "Vajra:LastEntryTime",
+        "Gandiva:ForceExitTime",
+        "Gandiva:LastEntryTime",
+        "Sudarshan:EarliestEntryTime",
+        "Sudarshan:LastEntryTime",
+        "Sudarshan:ForceExitTime",
+        "Brahmastra:EarliestEntryTime",
+        "Brahmastra:LastEntryTime",
+        "Brahmastra:ForceExitTime",
+        "Trishul:EarliestEntryTime",
+        "Trishul:LastEntryTime",
+        "Trishul:ForceExitTime",
+        "Pinaka:EarliestEntryTime",
+        "Pinaka:LastEntryTime",
+        "Pinaka:ForceExitTime",
+        "Dhruva:LastEntryTime",
+        "Achala:LastEntryTime",
+        "Prajna:LastEntryTime",
+        "Garuda:LastEntryTime",
+        "Mahayog:LastEntryTime",
+        "Kalki:LastEntryTime",
+        "BankNifty:EntryStartTime",
+        "BankNifty:EntryEndTime"
     };
 
     /// <summary>Bank Nifty sections inherit the Nifty strategies' attribute texts; this swaps the names so the Settings page reads ACHALA, not DHRUVA.</summary>
@@ -106,6 +131,7 @@ END";
         ["Kalki"] = new[] { ("Mahayog", "Kalki"), ("MAHAYOG", "KALKI"), ("Nifty", "Bank Nifty") },
         ["Gandiva"] = new[] { ("Vajra", "Gandiva"), ("VAJRA", "GANDIVA"), ("Nifty", "Bank Nifty") },
         ["Brahmastra"] = new[] { ("Sudarshan", "Brahmastra"), ("SUDARSHAN", "BRAHMASTRA"), ("Nifty", "Bank Nifty") },
+        ["Pinaka"] = new[] { ("Trishul", "Pinaka"), ("TRISHUL", "PINAKA"), ("Nifty", "Bank Nifty") },
     };
 
     private static string Retitle(string section, string text)
@@ -137,9 +163,16 @@ END";
                     var parts = newKey.Split(':', 2);
                     var copy = new AppSettingEntity
                     {
-                        Section = parts[0], Key = parts[1], Value = old.Value, ValueType = old.ValueType, IsSecret = old.IsSecret,
-                        RequiresRestart = old.RequiresRestart, GroupName = old.GroupName, SortOrder = old.SortOrder,
-                        Description = old.Description, UpdatedAt = old.UpdatedAt
+                        Section = parts[0],
+                        Key = parts[1],
+                        Value = old.Value,
+                        ValueType = old.ValueType,
+                        IsSecret = old.IsSecret,
+                        RequiresRestart = old.RequiresRestart,
+                        GroupName = old.GroupName,
+                        SortOrder = old.SortOrder,
+                        Description = old.Description,
+                        UpdatedAt = old.UpdatedAt
                     };
                     db.AppSettings.Add(copy);
                     byKey[newKey] = copy;

@@ -142,7 +142,7 @@ public sealed class VajraTracker
         {
             Signal = signal,
             Instrument = instrument,
-            LotSize = _profile.LotSize,
+            LotSize = _profile.Quantity,
             EntryPremium = entryPremium,
             OpenedAt = DateTimeOffset.UtcNow,
             LastKnownPremium = entryPremium,
@@ -164,7 +164,7 @@ public sealed class VajraTracker
             skipReason: dbId < 0 ? "Position DB write failed (see logs)" : null, ct);
 
         await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
-        await _telegram.SendBreakoutEntryAlertAsync(signal, instrument, entryPremium, _profile.LotSize, initialStopLoss, ct, _profile.Name, _brand.Title, $"+{_options.TrailStepSlPoints:0.##} for every {_options.TrailStepPoints:0.##} pts (option candle high)");
+        await _telegram.SendBreakoutEntryAlertAsync(signal, instrument, entryPremium, _profile.Quantity, initialStopLoss, ct, _profile.Name, _brand.Title, $"+{_options.TrailStepSlPoints:0.##} for every {_options.TrailStepPoints:0.##} pts (option candle high)");
         await BroadcastAsync(_active, "Open", null, ct);
 
         _logger.LogInformation("Virtual breakout {Direction} position opened: {Symbol} @ {Premium}",
@@ -285,12 +285,12 @@ public sealed class VajraTracker
     {
         if (_active is not { IsOpen: true } position) return;
 
-        var cutoff = TimeOfDay.Parse(_options.ForceExitTime);
+        var cutoff = TimeOfDay.Parse(_profile.ForceExitTime);
         var candleTimeOfDay = TimeOfDay.Of(candleTime);
 
         if (candleTimeOfDay >= cutoff)
         {
-            await CloseAsync(position, $"Intraday cutoff reached ({_options.ForceExitTime}) -- breakout trades are never carried overnight", ct);
+            await CloseAsync(position, $"Intraday cutoff reached ({_profile.ForceExitTime}) -- breakout trades are never carried overnight", ct);
             return;
         }
 

@@ -11,6 +11,18 @@ public sealed class GlobalOptions
     [Setting("Trading", "Nifty lot size used for the P&L of every strategy (keep it in step with the exchange).")]
     public int LotSize { get; set; } = 65;
 
+    [Setting("Trading", "Lots bought per trade, the SAME for Nifty and Bank Nifty (1 to 10). Quantity = lots x lot size, so 3 lots = 3 x 65 on Nifty and 3 x 30 on Bank Nifty. Applies to NEW trades; open trades keep their quantity.")]
+    public int Lots { get; set; } = 1;
+
+    [Setting("Trading hours", "No new entry before this time (HH:mm, IST). One window for EVERY strategy on Nifty and Bank Nifty. Open trades are not affected.")]
+    public string EntryStartTime { get; set; } = "09:20";
+
+    [Setting("Trading hours", "No new entry at or after this time (HH:mm, IST). One window for EVERY strategy on Nifty and Bank Nifty. Open trades are not affected.")]
+    public string EntryEndTime { get; set; } = "15:15";
+
+    [Setting("Trading hours", "Intraday trades (ORB, Liquidity sweep, EMA + MACD + RSI) are force-closed at this time (HH:mm, IST). The carry-forward EMA strategies are not affected.")]
+    public string ForceExitTime { get; set; } = "15:15";
+
     [Setting("Trading", "Strike spacing used for ATM rounding (Nifty = 50).")]
     public int StrikeStepPoints { get; set; } = 50;
 

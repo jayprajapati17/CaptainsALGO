@@ -123,7 +123,7 @@ public sealed class SudarshanTracker
         {
             Signal = signal,
             Instrument = instrument,
-            LotSize = _profile.LotSize,
+            LotSize = _profile.Quantity,
             EntryPremium = entryPremium,
             OpenedAt = DateTimeOffset.UtcNow,
             LastKnownPremium = entryPremium,
@@ -142,7 +142,7 @@ public sealed class SudarshanTracker
         await LogSignalAsync(signal, dbId >= 0, dbId >= 0 ? dbId : null, dbId < 0 ? "Position DB write failed (see logs)" : null, ct);
 
         await _webSocketClient.SubscribeAsync(instrument.InstrumentKey, ct);
-        await _telegram.SendReversalEntryAlertAsync(signal, instrument, entryPremium, _profile.LotSize, ct, _target.Name, _brand.Title);
+        await _telegram.SendReversalEntryAlertAsync(signal, instrument, entryPremium, _profile.Quantity, ct, _target.Name, _brand.Title);
         await BroadcastAsync(_active, "Open", null, ct);
 
         _logger.LogInformation("Virtual liquidity-sweep position opened: {Symbol} @ {Premium} ({Mode}).", instrument.TradingSymbol, entryPremium, _active.Mode);
@@ -274,10 +274,10 @@ public sealed class SudarshanTracker
     {
         if (_active is not { IsOpen: true } position) return;
 
-        var cutoff = TimeOfDay.Parse(_options.ForceExitTime);
+        var cutoff = TimeOfDay.Parse(_profile.ForceExitTime);
         if (TimeOfDay.Of(candleTime) >= cutoff)
         {
-            await CloseAsync(position, $"Intraday cutoff reached ({_options.ForceExitTime}) -- trades are never carried overnight", ct);
+            await CloseAsync(position, $"Intraday cutoff reached ({_profile.ForceExitTime}) -- trades are never carried overnight", ct);
             return;
         }
 

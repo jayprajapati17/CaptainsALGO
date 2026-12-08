@@ -176,14 +176,7 @@ public sealed class SudarshanSignalEngine
             return false;
         }
 
-        // Time window (entry candle close time).
-        var closeTime = TimeOfDay.Of((cur.OpenTime + CandleLength));
-        if (closeTime < TimeOfDay.Parse(_o.EarliestEntryTime) ||
-            TimeOfDay.Of(cur.OpenTime) > TimeOfDay.Parse(_o.LastEntryTime))
-        {
-            _logger.LogDebug("Liquidity sweep ignored: outside the entry time window.");
-            return false;
-        }
+        // The entry window (Global: EntryStartTime - EntryEndTime) is checked by the tracker when the trade is opened.
 
         var signal = new SudarshanSignal(cur.OpenTime, entry, sl, sweepLow, (decimal)_emaShort, (decimal)_emaLong);
 

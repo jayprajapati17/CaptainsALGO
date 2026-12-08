@@ -17,16 +17,6 @@ public class SudarshanOptions : ITrailingSettings
     [Setting(G, "Turn the Liquidity Sweep (CE) strategy on/off. Changes apply to new signals; an open trade keeps running.")]
     public bool Enabled { get; set; } = true;
 
-    /// <summary>No entries before this time (HH:mm) -- avoids the first 15 min of opening volatility.</summary>
-    [Setting(G, "No new entries before this time (HH:mm, IST).")]
-    public string EarliestEntryTime { get; set; } = "09:30";
-    /// <summary>No new entries after this time (HH:mm).</summary>
-    [Setting(G, "No new entries after this time (HH:mm, IST).")]
-    public string LastEntryTime { get; set; } = "15:00";
-    /// <summary>Open positions are force-closed at this time (HH:mm, IST).</summary>
-    [Setting(G, "Open trades are closed at this time (HH:mm, IST). They are never carried overnight.")]
-    public string ForceExitTime { get; set; } = "15:15";
-
     [Setting(G, "Short EMA period on the 5-min chart. EMA short above EMA long means: hold with the trailing stop-loss (restart needed).", RestartRequired = true)]
     public int EmaShortPeriod { get; set; } = 9;
     [Setting(G, "Long EMA period on the 5-min chart. When EMA short is below it, the trade is held until Nifty reaches this EMA (restart needed).", RestartRequired = true)]

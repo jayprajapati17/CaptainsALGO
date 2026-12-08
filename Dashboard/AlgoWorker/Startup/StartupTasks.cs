@@ -30,8 +30,9 @@ public static class StartupTasks
             var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("AlgoWorker.Startup.Settings");
             var factory = sp.GetRequiredService<IDbContextFactory<AlgoData.Data.NiftyBotDbContext>>();
 
-            await SettingsSeeder.SeedAsync(factory, sections, logger, CancellationToken.None);
+            // The schema upgrade runs FIRST and on its own: a problem while seeding settings must never stop the Strategy CHECK constraint update.
             await SchemaMigrator.ApplyAsync(factory, logger, CancellationToken.None);
+            await SettingsSeeder.SeedAsync(factory, sections, logger, CancellationToken.None);
 
             dbConfigSource?.Provider?.Reload();
             RebindOptions(app.Services, app.Configuration);
@@ -99,8 +100,8 @@ public static class StartupTasks
     public sealed record RestoreRules(string VajraForceExit, string SudarshanForceExit, string SessionEnd, bool DhruvaCarryForward)
     {
         public static RestoreRules From(IServiceProvider sp) => new(
-            sp.GetRequiredService<IOptions<VajraOptions>>().Value.ForceExitTime,
-            sp.GetRequiredService<IOptions<SudarshanOptions>>().Value.ForceExitTime,
+            sp.GetRequiredService<IOptions<GlobalOptions>>().Value.ForceExitTime,
+            sp.GetRequiredService<IOptions<GlobalOptions>>().Value.ForceExitTime,
             sp.GetRequiredService<IOptions<GlobalOptions>>().Value.SessionEndTime,
             sp.GetRequiredService<IOptions<DhruvaOptions>>().Value.CarryForwardEnabled);
     }

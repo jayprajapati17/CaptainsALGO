@@ -7,7 +7,8 @@ public enum StrategyType
     Macd,
     Reversal,
     EmaCrossA,   // EMA 9/21 options strategy, 15-minute candles (Strategy A)
-    EmaCrossB    // EMA 9/21 options strategy, 1-hour candles (Strategy B)
+    EmaCrossB,   // EMA 9/21 options strategy, 1-hour candles (Strategy B)
+    MacdRsi      // EMA 9 + MACD + RSI, 5-minute candles (TRISHUL / PINAKA)
 }
 
 public enum ConfidenceLevel

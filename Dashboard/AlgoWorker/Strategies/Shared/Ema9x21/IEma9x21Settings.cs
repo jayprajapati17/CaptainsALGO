@@ -9,7 +9,6 @@ public interface IEma9x21Settings
     int HistoryCandles { get; }
     bool PullbackEnabled { get; }
     bool RequireBullishConfirmation { get; }
-    string LastEntryTime { get; }
     string SlTriggerMode { get; }
     int TrailPeriod { get; }
     double PremiumMin { get; }

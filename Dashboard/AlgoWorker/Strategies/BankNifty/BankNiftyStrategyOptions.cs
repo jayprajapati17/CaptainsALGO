@@ -2,6 +2,7 @@ using AlgoWorker.Strategies.Dhruva;
 using AlgoWorker.Strategies.Mahayog;
 using AlgoWorker.Strategies.Prajna;
 using AlgoWorker.Strategies.Sudarshan;
+using AlgoWorker.Strategies.Trishul;
 using AlgoWorker.Strategies.Vajra;
 
 namespace AlgoWorker.Strategies.BankNifty;
@@ -48,8 +49,6 @@ public sealed class BrahmastraOptions : SudarshanOptions
     public new const string SectionName = "Brahmastra";
     public BrahmastraOptions()
     {
-        EarliestEntryTime = "09:20";
-        LastEntryTime = "15:15";
         TrailingInitialRiskPoints = 40;
         TrailingStepPoints = 10;
         TrailingStepSlPoints = 10;
@@ -58,4 +57,10 @@ public sealed class BrahmastraOptions : SudarshanOptions
         TrailingPostStepPoints = 0;
         TrailingPostStepSlPoints = 0;
     }
+}
+
+/// <summary>PINAKA = EMA 9 + MACD + RSI on Bank Nifty (5-min). Same rules as TRISHUL; the option is chosen by the Bank Nifty premium rule and entries follow its 09:20-15:15 window.</summary>
+public sealed class PinakaOptions : TrishulOptions
+{
+    public new const string SectionName = "Pinaka";
 }

@@ -93,12 +93,12 @@ public sealed class DhruvaSignalEngine
                         break;
 
                     case SetupEventKind.NotConfirmed:
-                    {
-                        var level = bullish ? e.Signal.High : e.Signal.Low;
-                        _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle {Side} {Level}) -- skipped.", dir, e.Signal.Time, current.Close, bullish ? "high" : "low", level);
-                        if (!IsSeeding) CrossoverNotConfirmed?.Invoke(new CrossoverRejectedInfo(bullish, level, current.Close));
-                        break;
-                    }
+                        {
+                            var level = bullish ? e.Signal.High : e.Signal.Low;
+                            _logger.LogInformation("{Direction} crossover of {Time} NOT confirmed: the next candle closed at {Close} (signal candle {Side} {Level}) -- skipped.", dir, e.Signal.Time, current.Close, bullish ? "high" : "low", level);
+                            if (!IsSeeding) CrossoverNotConfirmed?.Invoke(new CrossoverRejectedInfo(bullish, level, current.Close));
+                            break;
+                        }
 
                     case SetupEventKind.Confirmed:
                         ConfirmEmaTrail(e.Signal, signalSnapshot ?? current, current, e.Signal.High, e.Signal.Low, "Confirmed", spot: null);
@@ -168,11 +168,7 @@ public sealed class DhruvaSignalEngine
             _logger.LogDebug("(seeding) {Direction} confirmed at {Time} -- not alerting, historical replay only.", direction, current.CandleTime);
             return;
         }
-        if (TimeOfDay.TryParse(_options.LastEntryTime, out var lastEntry) && TimeOfDay.Of(entryClock) >= lastEntry)
-        {
-            _logger.LogInformation("{Direction} entry condition met at {Time} but it is at/after the last entry time {Cutoff} -- no trade.", direction, TimeOfDay.Of(entryClock), _options.LastEntryTime);
-            return;
-        }
+        // The entry window (Global: EntryStartTime - EntryEndTime) is checked by the tracker when the trade is opened.
 
         var spotNow = spot ?? current.Close;
         var signal = new DhruvaSignal(

@@ -153,7 +153,7 @@ public sealed class DhruvaTracker
             Signal = signal,
             Instrument = instrument,
             Leg = resolvedLeg.Leg,
-            LotSize = _profile.LotSize,
+            LotSize = _profile.Quantity,
             EntryPremium = entryPremium,
             OpenedAt = DateTimeOffset.UtcNow,
             LastKnownPremium = entryPremium,
@@ -188,7 +188,7 @@ public sealed class DhruvaTracker
         {
             var bullish = signal.Direction == SignalDirection.GoldenCross;
             await _telegram.SendEmaTrailEntryAlertAsync(Label, bullish, resolvedLeg.Instrument, signal.NiftySpotAtConfirmation, signal.ConfirmedAtCandleTime,
-                entryPremium, _profile.LotSize, position.IndexStopLoss, _options.TrailPeriod,
+                entryPremium, _profile.Quantity, position.IndexStopLoss, _options.TrailPeriod,
                 signal.EntryKind == "Pullback"
                     ? (bullish ? "EMA 21 crossed above EMA 50; price pulled back to the EMA and a candle closed above the pullback candle's high, so the trade is entered. Stop-loss = pullback candle low."
                                : "EMA 21 crossed below EMA 50; price pulled back to the EMA and a candle closed below the pullback candle's low, so the trade is entered. Stop-loss = pullback candle high.")

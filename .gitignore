@@ -1,6 +1,23 @@
-# Visual Studio cache/config files
+# ---- Logs (Worker and Dashboard write to <project>/logs/) ----
+logs/
+**/logs/
+*.log
+
+# ---- Build output ----
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+publish/
+
+# ---- Visual Studio / user files ----
 .vs/
 *.user
 *.suo
-bin/
-obj/
+*.slnLaunch.user
+.idea/
+
+# ---- Local secrets / machine-specific settings ----
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json

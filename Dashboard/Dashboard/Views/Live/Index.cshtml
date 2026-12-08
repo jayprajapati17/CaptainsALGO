@@ -16,7 +16,7 @@
     <header class="ct-head">
         <div>
             <div class="ct-eyebrow">@AlgoData.Models.MarketTime.Today.ToString("ddd, dd MMM yyyy")<span class="ct-clock" id="liveClock"></span></div>
-            <h1 class="ct-title">Market watch</h1>
+            <h1 class="ct-title">Live trading</h1>
         </div>
     </header>
 
@@ -103,7 +103,7 @@
             <div class="pl-card pnl-up" id="pnlPill" title="Combined P&amp;L of all open positions">
                 <span class="pl-card-label">Open P&amp;L</span>
                 <span class="pl-card-value" id="totalPnl">&#8377;0.00</span>
-                <span class="pl-card-sub"><span id="openCount">0</span> open &middot; 1 lot each</span>
+                <span class="pl-card-sub"><span id="openCount">0</span> open &middot; lots set in Settings</span>
             </div>
         </section>
 
@@ -118,7 +118,7 @@
             </div>
 
             <div id="emptyState" class="ct-card empty-state d-none">
-                No open positions right now. A new row will appear here automatically when a signal fires.
+                No trades open at the moment.
             </div>
 
             @* live.js adds, updates and removes the rows (one table, grouped by index). *@

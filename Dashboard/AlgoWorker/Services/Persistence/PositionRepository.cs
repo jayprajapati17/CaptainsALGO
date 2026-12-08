@@ -53,7 +53,7 @@ public sealed class PositionRepository : IPositionRepository
         }
     }
 
-    public async Task<(int Opened, int ConsecutiveLosses)> GetReversalDayStatsAsync(DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50)
+    public async Task<(int Opened, int ConsecutiveLosses)> GetDayStatsAsync(StrategyType strategy, DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50)
     {
         try
         {
@@ -61,7 +61,7 @@ public sealed class PositionRepository : IPositionRepository
             var start = AlgoData.Models.MarketTime.StartOfDay(day);
             var end = start.AddDays(1);
             var rows = await db.Positions.AsNoTracking()
-                .Where(p => p.Underlying == underlying && p.Strategy == StrategyType.Reversal && p.EntryTime >= start && p.EntryTime < end)
+                .Where(p => p.Underlying == underlying && p.Strategy == strategy && p.EntryTime >= start && p.EntryTime < end)
                 .OrderByDescending(p => p.EntryTime)
                 .Select(p => new { p.Status, p.FinalPnlRupees })
                 .ToListAsync(ct);
@@ -76,10 +76,13 @@ public sealed class PositionRepository : IPositionRepository
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Could not read today's Reversal trade stats; assuming none.");
+            _logger.LogError(ex, "Could not read today's {Strategy} trade stats; assuming none.", strategy);
             return (0, 0);
         }
     }
+
+    public Task<(int Opened, int ConsecutiveLosses)> GetReversalDayStatsAsync(DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50) =>
+        GetDayStatsAsync(StrategyType.Reversal, day, ct, underlying);
 
     public async Task UpdateStopLossAsync(int positionId, decimal? stopLossPremium, decimal? stopLossSpot, CancellationToken ct)
     {

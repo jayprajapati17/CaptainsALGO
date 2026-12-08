@@ -96,7 +96,9 @@ public sealed class DhruvaStrategy : IStrategy
         {
             var snapshot = _indicators.OnCandleClosed(candle);
             var isExpiryDay = MarketTime.DayOfWeekOf(candle.OpenTime) == DayOfWeek.Tuesday;
-            await _tracker.OnCandleClosedAsync(_indicators, snapshot, isExpiryDay, CancellationToken.None);
+            // history replay only warms the indicators: it must never exit a restored trade on a previous day's candle
+            if (!_signals.IsSeeding)
+                await _tracker.OnCandleClosedAsync(_indicators, snapshot, isExpiryDay, CancellationToken.None);
             _signals.OnIndicatorSnapshot(_indicators, snapshot);
         }
         catch (Exception ex)

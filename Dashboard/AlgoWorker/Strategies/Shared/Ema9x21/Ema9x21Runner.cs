@@ -224,12 +224,12 @@ public sealed class Ema9x21Runner
                         break;
 
                     case SetupEventKind.PullbackEntry:
-                    {
-                        var r = e.Pullback!;
-                        var reference = new SignalCandle(time, r.High, r.Low, r.Close, bullish);
-                        await TakeEntryAsync(side, reference, FallbackWhy(bullish), lastOfDay, ct);
-                        break;
-                    }
+                        {
+                            var r = e.Pullback!;
+                            var reference = new SignalCandle(time, r.High, r.Low, r.Close, bullish);
+                            await TakeEntryAsync(side, reference, FallbackWhy(bullish), lastOfDay, ct);
+                            break;
+                        }
                 }
             }
 
@@ -247,11 +247,7 @@ public sealed class Ema9x21Runner
             return;
         }
 
-        if (TimeOfDay.TryParse(_opt.LastEntryTime, out var cutoff) && TimeOfDay.Of(DateTimeOffset.UtcNow) >= cutoff)
-        {
-            _logger.LogInformation("EMA 9/21 {Name}: {Side} entry condition met after the last entry time {Cutoff} -- no trade.", _v.Name, side, _opt.LastEntryTime);
-            return;
-        }
+        // The entry window (Global: EntryStartTime - EntryEndTime) is checked below, when the trade is about to open.
 
         if (lastOfDay)
         {
@@ -400,7 +396,7 @@ public sealed class Ema9x21Runner
         {
             Side = side,
             Instrument = choice.Instrument,
-            LotSize = _profile.LotSize,
+            LotSize = _profile.Quantity,
             IndexEntry = spot,
             IndexStop = stop,
             InitialIndexStop = stop,

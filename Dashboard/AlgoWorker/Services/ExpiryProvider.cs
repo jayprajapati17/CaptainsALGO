@@ -71,4 +71,23 @@ public sealed class ExpiryProvider
         var upcoming = list.Where(d => d >= today).ToList();
         return upcoming.Count >= 2 ? upcoming[1] : _fallback.ResolveNextWeekExpiry(today);
     }
+
+    /// <summary>
+    /// The expiry a NEW trade should use: the nearest listed expiry strictly AFTER today. On an expiry day the expiring contract is
+    /// never bought -- the trade moves to the next expiry (on every other day this equals <see cref="ResolveCurrentAsync"/>).
+    /// </summary>
+    public async Task<DateOnly> ResolveTradableCurrentAsync(string underlyingKey, DateOnly today, CancellationToken ct)
+    {
+        var list = await GetExpiriesAsync(underlyingKey, ct);
+        var pick = list.Where(d => d > today).Select(d => (DateOnly?)d).FirstOrDefault();
+        return pick ?? _fallback.ResolveCurrentWeekExpiry(today.AddDays(1));
+    }
+
+    /// <summary>The expiry after <see cref="ResolveTradableCurrentAsync"/> (used for the second Dhruva leg).</summary>
+    public async Task<DateOnly> ResolveTradableNextAsync(string underlyingKey, DateOnly today, CancellationToken ct)
+    {
+        var list = await GetExpiriesAsync(underlyingKey, ct);
+        var upcoming = list.Where(d => d > today).ToList();
+        return upcoming.Count >= 2 ? upcoming[1] : _fallback.ResolveNextWeekExpiry(today.AddDays(1));
+    }
 }

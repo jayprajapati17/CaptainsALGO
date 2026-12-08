@@ -181,7 +181,7 @@ public sealed class TelegramAlertService
         var rows = new List<(string, string)>
         {
             ("Entry price", Rs(entryPremium)),
-            ("Lot", $"{lotSize}  (₹{(entryPremium * lotSize).ToString("N0", Inv)})")
+            ("Qty", $"{lotSize}  (₹{(entryPremium * lotSize).ToString("N0", Inv)})")
         };
         rows.AddRange(extraRows);
 
@@ -389,4 +389,28 @@ public sealed class TelegramAlertService
 
     public Task SendReversalExitAlertAsync(SudarshanPosition p, string reason, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
         SendTradeExitAsync(title ?? SweepTitle, p.Instrument, reason, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt, ct, indexName);
+
+    // ------------------------------------------------------------------
+    // EMA 9 + MACD + RSI (TRISHUL / PINAKA)
+    // ------------------------------------------------------------------
+    private const string MacdRsiTitle = "TRISHUL · EMA9 + MACD + RSI";
+
+    public Task SendMacdRsiEntryAlertAsync(TrishulSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendEntryAsync(title ?? MacdRsiTitle, signal.Bullish, indexName, signal.Spot, signal.CandleOpenTime.AddMinutes(5), instrument, entryPremium, lotSize,
+            new[]
+            {
+                ("Stop-loss", Rs(initialStopLoss)),
+                ("Trailing", "option candle closes above its EMA 9 → its low"),
+                ("Exit", signal.Bullish ? "MACD bearish crossover or SL" : "MACD bullish crossover or SL"),
+                ("EMA9 / RSI", $"{Num((decimal)signal.Ema, "N2")} / {signal.Rsi:0.0}")
+            },
+            $"{indexName} closed {(signal.Bullish ? "above" : "below")} EMA 9, RSI {(signal.Bullish ? "above" : "below")} 50 and MACD crossed {(signal.Bullish ? "above" : "below")} its signal line on the same 5-min candle.",
+            "<i>Intraday only · No fixed target · 📝 Virtual trade</i>", ct);
+
+    public Task SendMacdRsiUpdateAsync(TrishulPosition p, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeUpdateAsync(title ?? MacdRsiTitle, p.Instrument, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt,
+            new[] { ("Stop-loss", Rs(p.CurrentStopLoss) + (p.TrailingActive ? "  ▲ trailing" : "")) }, ct, indexName);
+
+    public Task SendMacdRsiExitAlertAsync(TrishulPosition p, string reason, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
+        SendTradeExitAsync(title ?? MacdRsiTitle, p.Instrument, reason, p.EntryPremium, p.LastKnownPremium, p.PnlRupees, (decimal)p.PnlPercent, p.OpenedAt, ct, indexName);
 }

@@ -20,12 +20,6 @@ public sealed class BankNiftyOptions
     [Setting(G, "Strike spacing of Bank Nifty options (100).")]
     public int StrikeStepPoints { get; set; } = 100;
 
-    [Setting(G, "No Bank Nifty entry before this time (HH:mm, IST).")]
-    public string EntryStartTime { get; set; } = "09:20";
-
-    [Setting(G, "No Bank Nifty entry at or after this time (HH:mm, IST). Open trades are not affected.")]
-    public string EntryEndTime { get; set; } = "15:15";
-
     // --- monthly expiry: which expiry and which premium ---
     [Setting(P, "Up to this day of the month (and from the expiry day on, for the next month's expiry) the option is picked in the FIRST-HALF premium band; after it, in the SECOND-HALF band until the day before expiry.")]
     public int FirstHalfUntilDay { get; set; } = 15;

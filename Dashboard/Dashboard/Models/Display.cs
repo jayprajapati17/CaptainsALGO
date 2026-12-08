@@ -16,6 +16,7 @@ public static class Display
         StrategyType.EmaCrossB => "MAHAYOG · EMA 9/21 1h",
         StrategyType.Breakout => "VAJRA · ORB",
         StrategyType.Reversal => "SUDARSHAN · Liquidity sweep",
+        StrategyType.MacdRsi => "TRISHUL · EMA9 + MACD + RSI",
         StrategyType.Macd => "MACD (retired)",   // removed strategy; its old trades stay visible in History
         _ => s.ToString()
     };
@@ -28,6 +29,7 @@ public static class Display
         StrategyType.EmaCrossB => "KALKI · EMA 9/21 1h",
         StrategyType.Breakout => "GANDIVA · ORB",
         StrategyType.Reversal => "BRAHMASTRA · Liquidity sweep",
+        StrategyType.MacdRsi => "PINAKA · EMA9 + MACD + RSI",
         _ => Strategy(s)
     };
 

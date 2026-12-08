@@ -1,4 +1,5 @@
 using AlgoWorker.Strategies.BankNifty;
+using AlgoWorker.Strategies.Trishul;
 using Microsoft.Extensions.Options;
 
 namespace AlgoWorker.Configuration;
@@ -22,11 +23,13 @@ public static class OptionSections
         (MahayogOptions.SectionName, typeof(MahayogOptions)),
         (VajraOptions.SectionName, typeof(VajraOptions)),
         (SudarshanOptions.SectionName, typeof(SudarshanOptions)),
+        (TrishulOptions.SectionName, typeof(TrishulOptions)),
         (AchalaOptions.SectionName, typeof(AchalaOptions)),
         (GarudaOptions.SectionName, typeof(GarudaOptions)),
         (KalkiOptions.SectionName, typeof(KalkiOptions)),
         (GandivaOptions.SectionName, typeof(GandivaOptions)),
         (BrahmastraOptions.SectionName, typeof(BrahmastraOptions)),
+        (PinakaOptions.SectionName, typeof(PinakaOptions)),
     };
 
     public static IServiceCollection Register(IServiceCollection services, IConfiguration config)

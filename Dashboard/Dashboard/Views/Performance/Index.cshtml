@@ -70,6 +70,7 @@
         <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossB, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">@Display.ChipLabel(AlgoData.Models.StrategyType.Breakout, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">@Display.ChipLabel(AlgoData.Models.StrategyType.Reversal, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "macdrsi")" href="@Link(strategy: "macdrsi")">@Display.ChipLabel(AlgoData.Models.StrategyType.MacdRsi, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">@Display.ChipLabel(AlgoData.Models.StrategyType.Macd, Model.IndexFilter)</a>
     </div>
 </div>
@@ -169,100 +170,104 @@ else
             {
                 var pct = Math.Max(2d, Math.Abs((double)d.Pnl) / maxAbs * 100);
                 <div class="perf-col" title="@d.Day.ToString("ddd d MMM", CultureInfo.InvariantCulture): @Display.Money(d.Pnl) (@d.Trades trades)">
-                    <div class="perf-half perf-top">@if (d.Pnl > 0) {
-                        <span class="perf-bar perf-gain" style="height:@N(pct)%"></span>
-                    }
+                    <div class="perf-half perf-top">
+                        @if (d.Pnl > 0)
+                        {
+                            <span class="perf-bar perf-gain" style="height:@N(pct)%"></span>
+                        }
+                    </div>
+                    <div class="perf-half perf-bot">
+                        @if (d.Pnl < 0)
+                        {
+                            <span class="perf-bar perf-loss" style="height:@N(pct)%"></span>
+                        }
+                    </div>
                 </div>
-                <div class="perf-half perf-bot">@if (d.Pnl < 0) {
-                    <span class="perf-bar perf-loss" style="height:@N(pct)%"></span>
+            }
+        </div>
+        <div class="perf-axis"><span>@Model.Days[0].Day.ToString("d MMM", CultureInfo.InvariantCulture)</span><span>@Model.Days[^1].Day.ToString("d MMM", CultureInfo.InvariantCulture)</span></div>
+    </section>
+
+    @* ---------- Calendar heatmap: last 12 weeks, Mon-Fri ---------- *@
+    <section class="ct-card ct-card-pad">
+        <h2 class="ct-section-title">Calendar</h2>
+        @{
+            var byDay = Model.Days.ToDictionary(d => d.Day);
+            var lastDay = Model.Days[^1].Day;
+            var lastMon = lastDay.AddDays(-(((int)lastDay.DayOfWeek + 6) % 7));
+            var firstMon = Model.Days[0].Day.AddDays(-(((int)Model.Days[0].Day.DayOfWeek + 6) % 7));
+            var startMon = lastMon.AddDays(-7 * 11) > firstMon ? lastMon.AddDays(-7 * 11) : firstMon;
+            var weeks = (lastMon.DayNumber - startMon.DayNumber) / 7 + 1;
+            var shown = Model.Days.Where(d => d.Day >= startMon).ToList();
+            var heatMax = Math.Max(1d, shown.Count == 0 ? 1d : shown.Max(d => Math.Abs((double)d.Pnl)));
+        }
+        <p class="ct-sub mb-0">Darker means a bigger day. Hover or tap a day for the amount. Dashed days had no trades.</p>
+        <div class="heat-scroll">
+            <div class="heat">
+                <span></span>
+                @foreach (var dn in new[] { "Mon", "Tue", "Wed", "Thu", "Fri" })
+                {
+                    <span class="heat-dow">@dn</span>
+                }
+                @for (var w = 0; w < weeks; w++)
+                {
+                    var wk = startMon.AddDays(7 * w);
+                    <span class="heat-wk">@wk.ToString("d MMM", CultureInfo.InvariantCulture)</span>
+                    for (var di = 0; di < 5; di++)
+                    {
+                        var day = wk.AddDays(di);
+                        var lbl = day.ToString("ddd d MMM", CultureInfo.InvariantCulture);
+                        if (day > lastDay || !byDay.TryGetValue(day, out var pd))
+                        {
+                            <span class="heat-cell none" tabindex="0" aria-label="@lbl: no trades"><span class="tip">@lbl &middot; no trades</span></span>
+                        }
+                        else
+                        {
+                            var a = Math.Min(85d, 18d + Math.Abs((double)pd.Pnl) / heatMax * 67d);
+                            <span class="heat-cell @(pd.Pnl >= 0 ? "g" : "l")" style="--a:@N(Math.Round(a))" tabindex="0" aria-label="@lbl: @Display.Money(pd.Pnl)"><span class="tip">@lbl &middot; @Display.Money(pd.Pnl) &middot; @pd.Trades @(pd.Trades == 1 ? "trade" : "trades")</span>@(Math.Abs(pd.Pnl) >= 1000 ? (pd.Pnl / 1000).ToString("0.0", CultureInfo.InvariantCulture) + "k" : "")</span>
+                        }
+                    }
                 }
             </div>
         </div>
-    }
-</div>
-<div class="perf-axis"><span>@Model.Days[0].Day.ToString("d MMM", CultureInfo.InvariantCulture)</span><span>@Model.Days[^1].Day.ToString("d MMM", CultureInfo.InvariantCulture)</span></div>
-</section>
-
-@* ---------- Calendar heatmap: last 12 weeks, Mon-Fri ---------- *@
-<section class="ct-card ct-card-pad">
-    <h2 class="ct-section-title">Calendar</h2>
-    @{
-        var byDay = Model.Days.ToDictionary(d => d.Day);
-        var lastDay = Model.Days[^1].Day;
-        var lastMon = lastDay.AddDays(-(((int)lastDay.DayOfWeek + 6) % 7));
-        var firstMon = Model.Days[0].Day.AddDays(-(((int)Model.Days[0].Day.DayOfWeek + 6) % 7));
-        var startMon = lastMon.AddDays(-7 * 11) > firstMon ? lastMon.AddDays(-7 * 11) : firstMon;
-        var weeks = (lastMon.DayNumber - startMon.DayNumber) / 7 + 1;
-        var shown = Model.Days.Where(d => d.Day >= startMon).ToList();
-        var heatMax = Math.Max(1d, shown.Count == 0 ? 1d : shown.Max(d => Math.Abs((double)d.Pnl)));
-    }
-    <p class="ct-sub mb-0">Darker means a bigger day. Hover or tap a day for the amount. Dashed days had no trades.</p>
-    <div class="heat-scroll">
-        <div class="heat">
-            <span></span>
-            @foreach (var dn in new[] { "Mon", "Tue", "Wed", "Thu", "Fri" })
-            {
-                <span class="heat-dow">@dn</span>
-            }
-            @for (var w = 0; w < weeks; w++)
-            {
-                var wk = startMon.AddDays(7 * w);
-                <span class="heat-wk">@wk.ToString("d MMM", CultureInfo.InvariantCulture)</span>
-                for (var di = 0; di < 5; di++)
-                {
-                    var day = wk.AddDays(di);
-                    var lbl = day.ToString("ddd d MMM", CultureInfo.InvariantCulture);
-                    if (day > lastDay || !byDay.TryGetValue(day, out var pd))
-                    {
-                        <span class="heat-cell none" tabindex="0" aria-label="@lbl: no trades"><span class="tip">@lbl &middot; no trades</span></span>
-                    }
-                    else
-                    {
-                        var a = Math.Min(85d, 18d + Math.Abs((double)pd.Pnl) / heatMax * 67d);
-                        <span class="heat-cell @(pd.Pnl >= 0 ? "g" : "l")" style="--a:@N(Math.Round(a))" tabindex="0" aria-label="@lbl: @Display.Money(pd.Pnl)"><span class="tip">@lbl &middot; @Display.Money(pd.Pnl) &middot; @pd.Trades @(pd.Trades == 1 ? "trade" : "trades")</span>@(Math.Abs(pd.Pnl) >= 1000 ? (pd.Pnl / 1000).ToString("0.0", CultureInfo.InvariantCulture) + "k" : "")</span>
-                    }
-                }
-            }
+        <div class="heat-legend">
+            <i style="background:color-mix(in srgb, var(--loss) 80%, var(--surface))"></i>Big loss
+            <i style="background:color-mix(in srgb, var(--loss) 30%, var(--surface))"></i>Small loss
+            <i style="background:color-mix(in srgb, var(--gain) 30%, var(--surface))"></i>Small win
+            <i style="background:color-mix(in srgb, var(--gain) 80%, var(--surface))"></i>Big win
         </div>
-    </div>
-    <div class="heat-legend">
-        <i style="background:color-mix(in srgb, var(--loss) 80%, var(--surface))"></i>Big loss
-        <i style="background:color-mix(in srgb, var(--loss) 30%, var(--surface))"></i>Small loss
-        <i style="background:color-mix(in srgb, var(--gain) 30%, var(--surface))"></i>Small win
-        <i style="background:color-mix(in srgb, var(--gain) 80%, var(--surface))"></i>Big win
-    </div>
-</section>
+    </section>
 
-@* ---------- Breakdowns ---------- *@
-void Table(string title, List<PerfSlice> slices)
-{
-    <div class="ct-card ct-card-pad perf-table-card">
-        <h2 class="ct-section-title">@title</h2>
-        <div class="table-responsive">
-            <table class="perf-table">
-                <thead><tr><th></th><th>Trades</th><th>Win %</th><th>Avg win</th><th>Avg loss</th><th>PF</th><th>Net P&amp;L</th></tr></thead>
-                <tbody>
-                    @foreach (var s in slices)
-                    {
-                        <tr>
-                            <td>@s.Label</td>
-                            <td>@s.Trades</td>
-                            <td>@s.WinRate.ToString("0", CultureInfo.InvariantCulture)%</td>
-                            <td>@Display.Money(s.AvgWin)</td>
-                            <td>@Display.Money(-s.AvgLoss)</td>
-                            <td>@PF(s.ProfitFactor)</td>
-                            <td class="@Display.PnlClass(s.NetPnl)">@Display.Money(s.NetPnl)</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    @* ---------- Breakdowns ---------- *@
+    void Table(string title, List<PerfSlice> slices)
+    {
+        <div class="ct-card ct-card-pad perf-table-card">
+            <h2 class="ct-section-title">@title</h2>
+            <div class="table-responsive">
+                <table class="perf-table">
+                    <thead><tr><th></th><th>Trades</th><th>Win %</th><th>Avg win</th><th>Avg loss</th><th>PF</th><th>Net P&amp;L</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in slices)
+                        {
+                            <tr>
+                                <td>@s.Label</td>
+                                <td>@s.Trades</td>
+                                <td>@s.WinRate.ToString("0", CultureInfo.InvariantCulture)%</td>
+                                <td>@Display.Money(s.AvgWin)</td>
+                                <td>@Display.Money(-s.AvgLoss)</td>
+                                <td>@PF(s.ProfitFactor)</td>
+                                <td class="@Display.PnlClass(s.NetPnl)">@Display.Money(s.NetPnl)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-}
-<section class="perf-two">
-    @{
-        Table("By strategy", Model.ByStrategy);
     }
-</section>
-Table("By exit reason", Model.ByExit);
+    <section class="perf-two">
+        @{
+            Table("By strategy", Model.ByStrategy);
+        }
+    </section>
+    Table("By exit reason", Model.ByExit);
 }

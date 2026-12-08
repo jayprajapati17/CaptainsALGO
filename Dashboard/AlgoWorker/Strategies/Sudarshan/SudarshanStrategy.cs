@@ -31,7 +31,7 @@ public sealed class SudarshanStrategy : IStrategy
     public bool CarriesOvernight => false;
 
     // Intraday only: a trade of today continues after a mid-session restart; anything older is closed as an orphan.
-    public bool ShouldRestore(PositionEntity row) => RestoreRule.OpenedTodayBefore(row, _options.ForceExitTime);
+    public bool ShouldRestore(PositionEntity row) => RestoreRule.OpenedTodayBefore(row, _profile.ForceExitTime);
 
     public async Task RestoreAsync(IReadOnlyList<PositionEntity> rows, CancellationToken ct)
     {
@@ -62,6 +62,7 @@ public sealed class SudarshanStrategy : IStrategy
         try
         {
             _engine.OnCandleClosed(candle);
+            if (_engine.IsSeeding) return;   // history replay must never touch an open (restored) trade: a previous day's 15:15 candle would force-exit it
             await _tracker.OnCandleClosedAsync(candle.OpenTime, candle.Close, _engine.EmaShort, _engine.EmaLong, CancellationToken.None);
         }
         catch (Exception ex)

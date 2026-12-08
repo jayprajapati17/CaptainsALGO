@@ -54,7 +54,7 @@ public static class ServiceRegistration
     }
 
     /// <summary>
-    /// The strategies of both indices (Nifty: DHRUVA, PRAJNA, MAHAYOG, VAJRA, SUDARSHAN; Bank Nifty: ACHALA, GARUDA, KALKI, GANDIVA, BRAHMASTRA)
+    /// The strategies of both indices (Nifty: DHRUVA, PRAJNA, MAHAYOG, VAJRA, SUDARSHAN, TRISHUL; Bank Nifty: ACHALA, GARUDA, KALKI, GANDIVA, BRAHMASTRA, PINAKA)
     /// built by <see cref="Strategies.StrategyFactory"/>, the shared services they use, CPR / PCR -- and the Worker that drives them all.
     /// </summary>
     public static IServiceCollection AddStrategies(this IServiceCollection services, IConfiguration config)
@@ -92,6 +92,7 @@ public static class ServiceRegistration
         services.AddSingleton<IStrategy>(sp => set(sp).Ema921);
         services.AddSingleton<IStrategy>(sp => set(sp).Orb);
         services.AddSingleton<IStrategy>(sp => set(sp).Sweep);
+        services.AddSingleton<IStrategy>(sp => set(sp).MacdRsi);
         services.AddSingleton(sp => set(sp).Pipeline);
         services.AddHostedService(sp => set(sp).Ema921);   // the EMA 9/21 strategies run their own loop
     }

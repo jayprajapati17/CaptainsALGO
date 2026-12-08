@@ -10,16 +10,9 @@ public class VajraOptions
     [Setting(G, "Turn VAJRA on/off (restart needed).", RestartRequired = true)]
     public bool Enabled { get; set; } = true;
 
-    /// <summary>IST time-of-day at which any open breakout position is force-closed (no overnight carry).</summary>
-    [Setting(G, "Open Breakout positions are force-closed at this time (HH:mm, IST).")]
-    public string ForceExitTime { get; set; } = "15:15";
-
     /// <summary>Maximum number of ORB trades opened per day (re-entries after a stop-loss count). Signals beyond this are logged as skipped.</summary>
     [Setting(G, "Maximum ORB trades opened per day (re-entries after a stop-loss count). Extra signals are logged as skipped.")]
     public int MaxTradesPerDay { get; set; } = 2;
-
-    [Setting(G, "No new ORB entry is taken at / after this time (HH:mm, IST). An open position keeps running until its stop-loss or the force-exit time.")]
-    public string LastEntryTime { get; set; } = "15:15";
 
     [Setting(G, "Initial stop-loss = the option's previous 5-min candle low, but at least this many points below the entry premium.")]
     public double SlMinRiskPoints { get; set; } = 15.0;

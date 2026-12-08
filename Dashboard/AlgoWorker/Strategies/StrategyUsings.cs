@@ -11,6 +11,7 @@ global using AlgoWorker.Strategies.Prajna;
 global using AlgoWorker.Strategies.Mahayog;
 global using AlgoWorker.Strategies.Vajra;
 global using AlgoWorker.Strategies.Sudarshan;
+global using AlgoWorker.Strategies.Trishul;
 global using AlgoWorker.Strategies.Shared;
 global using AlgoWorker.Strategies.Shared.EmaTrail;
 global using AlgoWorker.Strategies.Shared.FiveMin;
