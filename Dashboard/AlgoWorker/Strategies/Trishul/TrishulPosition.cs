@@ -13,6 +13,9 @@ public sealed class TrishulPosition
     public required DateTimeOffset OpenedAt { get; init; }
 
     public decimal LastKnownPremium { get; set; }
+    /// <summary>When a live tick for this option last arrived (used to detect a silent feed).</summary>
+    public DateTimeOffset LastTickAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset LastFeedCheckAt { get; set; }
     public DateTimeOffset LastUpdateSentAt { get; set; }
     public bool IsOpen { get; set; } = true;
 

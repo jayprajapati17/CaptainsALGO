@@ -24,6 +24,9 @@ public sealed class BankNiftyOptions
     [Setting(P, "Up to this day of the month (and from the expiry day on, for the next month's expiry) the option is picked in the FIRST-HALF premium band; after it, in the SECOND-HALF band until the day before expiry.")]
     public int FirstHalfUntilDay { get; set; } = 15;
 
+    [Setting(P, "Manual switch: ON = always use the FIRST-HALF premium band (the start-of-cycle band, expiry to the 15th of the next month) whatever today's date is. OFF = automatic by date.")]
+    public bool ForceFirstHalf { get; set; } = false;
+
     [Setting(P, "First-half band: lowest premium accepted.")]
     public double FirstHalfPremiumMin { get; set; } = 450;
 

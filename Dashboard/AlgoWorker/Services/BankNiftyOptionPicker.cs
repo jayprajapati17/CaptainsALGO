@@ -17,7 +17,7 @@ public sealed record BankNiftyChoiceRule(DateOnly Expiry, bool FirstHalf);
 /// </summary>
 public static class BankNiftyExpiryRule
 {
-    public static BankNiftyChoiceRule? Resolve(DateOnly today, IReadOnlyList<DateOnly> expiries, int firstHalfUntilDay, bool skipCurrentExpiry = false)
+    public static BankNiftyChoiceRule? Resolve(DateOnly today, IReadOnlyList<DateOnly> expiries, int firstHalfUntilDay, bool skipCurrentExpiry = false, bool forceFirstHalf = false)
     {
         var upcoming = expiries.Where(e => e >= today).OrderBy(e => e).ToList();
         if (upcoming.Count == 0) return null;
@@ -28,7 +28,7 @@ public static class BankNiftyExpiryRule
 
         var expiry = upcoming[index];
         var lastDay = Math.Clamp(firstHalfUntilDay, 1, DateTime.DaysInMonth(expiry.Year, expiry.Month));
-        var firstHalf = today <= new DateOnly(expiry.Year, expiry.Month, lastDay);
+        var firstHalf = forceFirstHalf || today <= new DateOnly(expiry.Year, expiry.Month, lastDay);   // forceFirstHalf = the manual switch in Settings
         return new BankNiftyChoiceRule(expiry, firstHalf);
     }
 }
@@ -51,7 +51,7 @@ public sealed class BankNiftyOptionPicker : IPremiumPicker
     {
         var key = _upstox.BankNiftyInstrumentKey;
         var listed = await _expiries.GetExpiriesAsync(key, ct);
-        var rule = BankNiftyExpiryRule.Resolve(today, listed, _o.FirstHalfUntilDay, skipCurrentExpiry);
+        var rule = BankNiftyExpiryRule.Resolve(today, listed, _o.FirstHalfUntilDay, skipCurrentExpiry, _o.ForceFirstHalf);
         if (rule is null) return (null, "No listed Bank Nifty expiry to trade");
 
         var (min, max, target) = rule.FirstHalf

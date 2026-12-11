@@ -8,7 +8,7 @@ namespace AlgoWorker.Strategies.Trishul;
 /// <summary>
 /// Virtual position lifecycle of TRISHUL (EMA 9 + MACD + RSI). One position per index at a time; ATM CE (bullish) / PE (bearish).
 ///   initial stop-loss : low of the previous COMPLETED 5-min candle of the chosen option (trade rejected if it is at / above the entry price)
-///   trailing          : after each completed option candle, if it CLOSES above the option's EMA 9, its low becomes the new stop-loss
+///   trailing          : starting with the VERY NEXT completed option candle after the entry, if it CLOSES above the option's EMA 9, its low becomes the new stop-loss
 ///                       when higher than the active one; the stop-loss never moves down
 ///   exits             : option price touches the active stop-loss (checked on every tick) | the opposite MACD crossover on a
 ///                       completed index candle | the force-exit time. No fixed target. No automatic reversal.
@@ -217,6 +217,7 @@ public sealed class TrishulTracker
     public async Task OnOptionTick(MarketTick tick, CancellationToken ct)
     {
         if (_active is not { IsOpen: true } position || position.Instrument.InstrumentKey != tick.InstrumentKey) return;
+        position.LastTickAt = DateTimeOffset.UtcNow;
         position.LastKnownPremium = tick.LastTradedPrice;
         if (tick.LastTradedPrice > position.PeakPremium) position.PeakPremium = tick.LastTradedPrice;
 
@@ -235,10 +236,46 @@ public sealed class TrishulTracker
     public async Task SendDueUpdatesAsync(CancellationToken ct)
     {
         if (_active is not { IsOpen: true } position) return;
+        await CheckFeedAsync(position, ct);      // silent feed -> re-subscribe and fall back to REST candles
+        if (!position.IsOpen) return;
         await AdvanceTrailAsync(position, ct);   // the option candle may complete after the index candle did
         if (!position.IsOpen) return;
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes)) return;
         await SendUpdateAsync(position, ct);
+    }
+
+    /// <summary>
+    /// Safety net: if no live tick for the open option arrived for 20s, re-send the subscription and take the latest 5-min candle close
+    /// from REST as the premium, so the displayed price and the stop-loss check never freeze with the feed.
+    /// </summary>
+    private async Task CheckFeedAsync(TrishulPosition position, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (now - position.LastTickAt < TimeSpan.FromSeconds(20)) return;
+        if (now - position.LastFeedCheckAt < TimeSpan.FromSeconds(20)) return;
+        position.LastFeedCheckAt = now;
+        _logger.LogWarning("{Brand}: no tick for {Key} in {Sec:N0}s - re-subscribing and using REST candles.", _brand.Name, position.Instrument.InstrumentKey, (now - position.LastTickAt).TotalSeconds);
+        try
+        {
+            await _webSocketClient.SubscribeAsync(position.Instrument.InstrumentKey, ct);
+            var candles = await _restClient.GetIntraday5MinCandlesAsync(position.Instrument.InstrumentKey, ct);
+            var last = candles.OrderBy(c => c.OpenTime).LastOrDefault();
+            if (last is null || last.Close <= 0) return;
+            position.LastKnownPremium = last.Close;
+            if (last.High > position.PeakPremium) position.PeakPremium = last.High;
+            await CheckStopLossAsync(position, ct);
+            if (position.IsOpen) await BroadcastAsync(position, "Open", null, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "{Brand}: feed fallback failed.", _brand.Name);
+        }
+    }
+
+    private async Task CheckStopLossAsync(TrishulPosition position, CancellationToken ct)
+    {
+        if (!position.IsOpen || position.LastKnownPremium > position.CurrentStopLoss) return;
+        await CloseAsync(position, $"{(position.TrailingActive ? "Trailing stop-loss" : "Stop-loss")} hit at ₹{position.CurrentStopLoss:N2} (peak ₹{position.PeakPremium:N2})", ct);
     }
 
     private async Task SendUpdateAsync(TrishulPosition position, CancellationToken ct)
@@ -285,7 +322,6 @@ public sealed class TrishulTracker
                 if (start <= position.LastProcessedCandleStart) continue;                              // already used
                 position.LastProcessedCandleStart = start;
                 if (c.High > position.PeakPremium) position.PeakPremium = c.High;
-                if (start <= AlgoData.Models.MarketTime.ToIst(position.OpenedAt).DateTime) continue;  // candles that completed before the entry
                 if (close > ema.Value && c.Low > position.CurrentStopLoss)
                 {
                     position.CurrentStopLoss = c.Low;
@@ -299,6 +335,7 @@ public sealed class TrishulTracker
                 await _positionRepository.UpdateStopLossAsync(position.Id, position.CurrentStopLoss, null, ct);
                 await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
                 await BroadcastAsync(position, "Open", null, ct);
+                await CheckStopLossAsync(position, ct);   // the new stop may already be above the last known price
             }
         }
         finally { _trailLock.Release(); }
