@@ -21,6 +21,7 @@
         AlgoData.Models.StrategyType.Macd => "st-chip st-macd",
         AlgoData.Models.StrategyType.Reversal => "st-chip st-reversal",
         AlgoData.Models.StrategyType.MacdRsi => "st-chip st-macdrsi",
+        AlgoData.Models.StrategyType.Sweep3Tf => "st-chip st-sweep3tf",
         AlgoData.Models.StrategyType.EmaCrossA or AlgoData.Models.StrategyType.EmaCrossB => "st-chip st-ema",
         _ => "st-chip st-ema"
     };
@@ -54,6 +55,7 @@
         <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">@Display.ChipLabel(AlgoData.Models.StrategyType.Breakout, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">@Display.ChipLabel(AlgoData.Models.StrategyType.Reversal, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "macdrsi")" href="@Link(strategy: "macdrsi")">@Display.ChipLabel(AlgoData.Models.StrategyType.MacdRsi, Model.IndexFilter)</a>
+        <a class="@Chip(Model.StrategyFilter == "sweep3tf")" href="@Link(strategy: "sweep3tf")">@Display.ChipLabel(AlgoData.Models.StrategyType.Sweep3Tf, Model.IndexFilter)</a>
         <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">@Display.ChipLabel(AlgoData.Models.StrategyType.Macd, Model.IndexFilter)</a>
     </div>
     <div class="chip-group">

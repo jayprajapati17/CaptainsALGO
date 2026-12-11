@@ -5,7 +5,7 @@ namespace AlgoWorker.Services;
 
 /// <summary>
 /// Idempotent schema upgrades the Worker applies itself at startup, so nobody has to run SQL by hand.
-/// Currently: add the StopLossPremium / StopLossSpot / PeakPremium / PeakSpot columns, and allow 'Reversal', 'EmaCrossA', 'EmaCrossB' and 'MacdRsi' in the Strategy CHECK constraints of Positions and SignalLog.
+/// Currently: add the StopLossPremium / StopLossSpot / PeakPremium / PeakSpot columns, and allow 'Reversal', 'EmaCrossA', 'EmaCrossB' 'MacdRsi' and 'Sweep3Tf' in the Strategy CHECK constraints of Positions and SignalLog.
 /// </summary>
 public static class SchemaMigrator
 {
@@ -16,7 +16,7 @@ BEGIN
     DECLARE ck CURSOR LOCAL FAST_FORWARD FOR
         SELECT cc.name FROM sys.check_constraints cc
         WHERE cc.parent_object_id = OBJECT_ID('{TABLE}')
-          AND cc.definition LIKE '%Strategy%' AND cc.definition NOT LIKE '%MacdRsi%';
+          AND cc.definition LIKE '%Strategy%' AND cc.definition NOT LIKE '%Sweep3Tf%';
     OPEN ck;
     FETCH NEXT FROM ck INTO @name;
     WHILE @@FETCH_STATUS = 0
@@ -29,7 +29,7 @@ BEGIN
     CLOSE ck; DEALLOCATE ck;
 
     IF @changed = 1
-        EXEC (N'ALTER TABLE {TABLE} ADD CONSTRAINT CK_{TABLE}_Strategy_v2 CHECK (Strategy IN (''Ema'', ''Breakout'', ''Macd'', ''Reversal'', ''EmaCrossA'', ''EmaCrossB'', ''MacdRsi''))');
+        EXEC (N'ALTER TABLE {TABLE} ADD CONSTRAINT CK_{TABLE}_Strategy_v2 CHECK (Strategy IN (''Ema'', ''Breakout'', ''Macd'', ''Reversal'', ''EmaCrossA'', ''EmaCrossB'', ''MacdRsi'', ''Sweep3Tf''))');
 END";
 
     private const string DailyCprUnderlyingSql = @"

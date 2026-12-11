@@ -786,6 +786,11 @@ h1, h2, h3, h4 {
     color: var(--chip-macd-ink);
 }
 
+.st-sweep3tf {
+    background: var(--chip-rev-bg);
+    color: var(--chip-rev-ink);
+}
+
 /* ---------- Tables ---------- */
 .ct-table-wrap {
     overflow-x: auto;

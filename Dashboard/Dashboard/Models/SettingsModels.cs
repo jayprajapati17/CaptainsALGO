@@ -83,6 +83,7 @@ public static class SettingsUi
         ("Vajra",     "VAJRA · Opening Range Breakout", "NIFTY · 5 MIN"),
         ("Sudarshan", "SUDARSHAN · Liquidity sweep CE", "NIFTY · 5 MIN"),
         ("Trishul",   "TRISHUL · EMA 9 + MACD + RSI",   "NIFTY · 5 MIN"),
+        ("Trinetra",  "TRINETRA · 3-TF liquidity sweep", "NIFTY · 1H + 15M + 5M"),
     };
 
     /// <summary>The same five strategies on Bank Nifty, each with its own settings section.</summary>
@@ -157,6 +158,8 @@ public static class SettingsUi
             new[] { ("Max trades / day", "Sudarshan:MaxTradesPerDay", "") }),
         new("trishul",   "TRISHUL · EMA 9 + MACD + RSI", "NIFTY · 5 MIN", "nifty", "Trishul:Enabled",
             new[] { ("Max trades / day", "Trishul:MaxTradesPerDay", "") }),
+        new("trinetra",  "TRINETRA · 3-TF liquidity sweep", "NIFTY · 1H + 15M + 5M", "nifty", "Trinetra:Enabled",
+            new[] { ("Paper trades", "Trinetra:TradingEnabled", ""), ("Max risk ₹", "Trinetra:MaxRiskRupees", ""), ("Max trades / day", "Trinetra:MaxTradesPerDay", "") }),
 
         // ---- Bank Nifty (Profile "bn"): same five strategies under their own names ----
         new("achala",     "ACHALA · EMA 21/50",        "BANKNIFTY · 15 MIN", "bn", "Achala:Enabled",

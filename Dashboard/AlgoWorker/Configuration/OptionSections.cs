@@ -1,4 +1,5 @@
 using AlgoWorker.Strategies.BankNifty;
+using AlgoWorker.Strategies.Trinetra;
 using AlgoWorker.Strategies.Trishul;
 using Microsoft.Extensions.Options;
 
@@ -24,6 +25,7 @@ public static class OptionSections
         (VajraOptions.SectionName, typeof(VajraOptions)),
         (SudarshanOptions.SectionName, typeof(SudarshanOptions)),
         (TrishulOptions.SectionName, typeof(TrishulOptions)),
+        (TrinetraOptions.SectionName, typeof(TrinetraOptions)),
         (AchalaOptions.SectionName, typeof(AchalaOptions)),
         (GarudaOptions.SectionName, typeof(GarudaOptions)),
         (KalkiOptions.SectionName, typeof(KalkiOptions)),

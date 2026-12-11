@@ -8,7 +8,8 @@ public enum StrategyType
     Reversal,
     EmaCrossA,   // EMA 9/21 options strategy, 15-minute candles (Strategy A)
     EmaCrossB,   // EMA 9/21 options strategy, 1-hour candles (Strategy B)
-    MacdRsi      // EMA 9 + MACD + RSI, 5-minute candles (TRISHUL / PINAKA)
+    MacdRsi,     // EMA 9 + MACD + RSI, 5-minute candles (TRISHUL / PINAKA)
+    Sweep3Tf     // 3-timeframe liquidity sweep (TRINETRA), multi-day carry-forward
 }
 
 public enum ConfidenceLevel

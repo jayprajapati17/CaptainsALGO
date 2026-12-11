@@ -81,6 +81,26 @@ public sealed class PositionRepository : IPositionRepository
         }
     }
 
+    public async Task<decimal> GetDayRealizedPnlAsync(StrategyType strategy, DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50)
+    {
+        try
+        {
+            await using var db = await _dbContextFactory.CreateDbContextAsync(ct);
+            var start = AlgoData.Models.MarketTime.StartOfDay(day);
+            var end = start.AddDays(1);
+            var values = await db.Positions.AsNoTracking()
+                .Where(p => p.Underlying == underlying && p.Strategy == strategy && p.Status == PositionStatus.Closed && p.ExitTime >= start && p.ExitTime < end)
+                .Select(p => p.FinalPnlRupees ?? 0m)
+                .ToListAsync(ct);
+            return values.Sum();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not read today's realised P&L of {Strategy}; assuming 0.", strategy);
+            return 0m;
+        }
+    }
+
     public Task<(int Opened, int ConsecutiveLosses)> GetReversalDayStatsAsync(DateOnly day, CancellationToken ct, string underlying = Underlyings.Nifty50) =>
         GetDayStatsAsync(StrategyType.Reversal, day, ct, underlying);
 

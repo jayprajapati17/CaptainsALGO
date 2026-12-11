@@ -27,12 +27,12 @@
     const bnTargetPoints = parseFloat(root.dataset.bnTargetPoints) || 50;
 
     const inr = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const STRATEGY_LABELS = { Ema: 'DHRUVA', EmaCrossA: 'PRAJNA', EmaCrossB: 'MAHAYOG', Breakout: 'VAJRA', Reversal: 'SUDARSHAN', MacdRsi: 'TRISHUL', Macd: 'MACD (retired)' };
+    const STRATEGY_LABELS = { Ema: 'DHRUVA', EmaCrossA: 'PRAJNA', EmaCrossB: 'MAHAYOG', Breakout: 'VAJRA', Reversal: 'SUDARSHAN', MacdRsi: 'TRISHUL', Sweep3Tf: 'TRINETRA', Macd: 'MACD (retired)' };
     const BN_LABELS = { Ema: 'ACHALA', EmaCrossA: 'GARUDA', EmaCrossB: 'KALKI', Breakout: 'GANDIVA', Reversal: 'BRAHMASTRA', MacdRsi: 'PINAKA' };
     const isBn = p => p.underlying === 'BANKNIFTY';
     const labelOf = p => (isBn(p) ? BN_LABELS[p.strategy] : STRATEGY_LABELS[p.strategy]) ?? p.strategy;
     const filterKey = p => (isBn(p) ? 'bn' : 'nifty');   // filter: all | nifty | bn (by index, not by strategy)
-    const STRATEGY_CLASS = { Ema: 'st-ema', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema', Breakout: 'st-breakout', Reversal: 'st-reversal', MacdRsi: 'st-macdrsi', Macd: 'st-macd' };
+    const STRATEGY_CLASS = { Ema: 'st-ema', EmaCrossA: 'st-ema', EmaCrossB: 'st-ema', Breakout: 'st-breakout', Reversal: 'st-reversal', MacdRsi: 'st-macdrsi', Sweep3Tf: 'st-sweep3tf', Macd: 'st-macd' };
 
     let activeFilter = 'all';
 
@@ -152,7 +152,7 @@
         }
 
         // Target column: entry + target points. Liquidity sweep and the EMA-cross strategies exit on spot-level / open-ended rules, so no premium target.
-        const hasPremiumTarget = p.strategy !== 'Reversal' && p.strategy !== 'MacdRsi' && !String(p.strategy).startsWith('EmaCross');
+        const hasPremiumTarget = p.strategy !== 'Reversal' && p.strategy !== 'MacdRsi' && p.strategy !== 'Sweep3Tf' && !String(p.strategy).startsWith('EmaCross');
         const targetPoints = isBn(p) ? bnTargetPoints : nifTargetPoints;
         tr.querySelector('.pos-target').textContent = hasPremiumTarget ? inr.format(Number(p.entryPremium) + targetPoints) : '—';
     }

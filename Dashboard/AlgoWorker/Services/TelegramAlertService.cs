@@ -395,6 +395,13 @@ public sealed class TelegramAlertService
     // ------------------------------------------------------------------
     private const string MacdRsiTitle = "TRISHUL · EMA9 + MACD + RSI";
 
+    // TRINETRA (3-timeframe liquidity sweep)
+    public Task SendTrinetraEntryAlertAsync(string title, bool bullish, string indexName, decimal spot, DateTimeOffset when, OptionInstrument instrument,
+        decimal entryPremium, int quantity, string stopLine, string targetLine, string why, CancellationToken ct) =>
+        SendEntryAsync(title, bullish, indexName, spot, when, instrument, entryPremium, quantity,
+            new[] { ("Index stop", stopLine), ("Targets", targetLine) }, why,
+            "<i>Carried overnight · Virtual trade</i>", ct);
+
     public Task SendMacdRsiEntryAlertAsync(TrishulSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
         SendEntryAsync(title ?? MacdRsiTitle, signal.Bullish, indexName, signal.Spot, signal.CandleOpenTime.AddMinutes(5), instrument, entryPremium, lotSize,
             new[]

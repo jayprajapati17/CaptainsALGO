@@ -1,11 +1,12 @@
 using AlgoData.Data;
 using AlgoWorker.Configuration;
-using AlgoWorker.Strategies;
-using AlgoWorker.Strategies.Shared.Ema9x21;
 using AlgoWorker.Services;
 using AlgoWorker.Services.Decoding;
 using AlgoWorker.Services.Indicators;
 using AlgoWorker.Services.Persistence;
+using AlgoWorker.Strategies;
+using AlgoWorker.Strategies.Shared.Ema9x21;
+using AlgoWorker.Strategies.Trinetra;
 using Microsoft.Extensions.Options;
 using Serilog;
 using Telegram.Bot;
@@ -67,6 +68,7 @@ public static class ServiceRegistration
 
         services.AddSingleton(sp => StrategyFactory.CreateNifty(sp));
         AddSet(services, sp => sp.GetRequiredService<NiftySet>().Set);
+        services.AddSingleton<IStrategy>(sp => TrinetraFactory.Create(sp, sp.GetRequiredService<NiftySet>().Set.Pipeline));   // TRINETRA: Nifty only
 
         // Bank Nifty is switched on/off at startup (BankNifty:Enabled, restart needed).
         if (config.GetValue("BankNifty:Enabled", true))

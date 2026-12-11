@@ -27,6 +27,9 @@ public interface IPositionRepository
     Task<(int Opened, int ConsecutiveLosses)> GetDayStatsAsync(AlgoData.Models.StrategyType strategy, DateOnly day, CancellationToken ct, string underlying = AlgoData.Models.Underlyings.Nifty50);
 
     /// <summary>Persists the position's current (trailing) stop-loss. Pass null for the kind that doesn't apply (premium for Reversal, spot for the others).</summary>
+    /// <summary>Sum of the final P&amp;L of this strategy's positions that closed on <paramref name="day"/> (0 when none / on error).</summary>
+    Task<decimal> GetDayRealizedPnlAsync(AlgoData.Models.StrategyType strategy, DateOnly day, CancellationToken ct, string underlying = AlgoData.Models.Underlyings.Nifty50);
+
     Task UpdateStopLossAsync(int positionId, decimal? stopLossPremium, decimal? stopLossSpot, CancellationToken ct);
 
     /// <summary>Open positions of the given strategies (used at startup to restore carried-forward trades).</summary>
