@@ -402,6 +402,13 @@ public sealed class TelegramAlertService
             new[] { ("Index stop", stopLine), ("Targets", targetLine) }, why,
             "<i>Carried overnight · Virtual trade</i>", ct);
 
+    // SHATKON (EMA 9 + Fibonacci pivots)
+    public Task SendShatkonEntryAlertAsync(string title, bool bullish, string indexName, decimal spot, DateTimeOffset when, OptionInstrument instrument,
+        decimal entryPremium, int quantity, decimal stopLoss, string why, CancellationToken ct) =>
+        SendEntryAsync(title, bullish, indexName, spot, when, instrument, entryPremium, quantity,
+            new[] { ("Stop-loss", Rs(stopLoss)), ("Trailing", "+3 for every +5 of peak premium"), ("Exit", "option candle closes below its EMA 9, or SL") }, why,
+            "<i>Intraday only · 📝 Virtual trade</i>", ct);
+
     public Task SendMacdRsiEntryAlertAsync(TrishulSignal signal, OptionInstrument instrument, decimal entryPremium, int lotSize, decimal initialStopLoss, CancellationToken ct, string indexName = "Nifty", string? title = null) =>
         SendEntryAsync(title ?? MacdRsiTitle, signal.Bullish, indexName, signal.Spot, signal.CandleOpenTime.AddMinutes(5), instrument, entryPremium, lotSize,
             new[]

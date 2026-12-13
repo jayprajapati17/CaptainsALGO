@@ -18,6 +18,7 @@ public static class Display
         StrategyType.Reversal => "SUDARSHAN · Liquidity sweep",
         StrategyType.MacdRsi => "TRISHUL · EMA9 + MACD + RSI",
         StrategyType.Sweep3Tf => "TRINETRA · 3-TF liquidity sweep",
+        StrategyType.FibPivot => "SHATKON · EMA9 + Fib pivots",
         StrategyType.Macd => "MACD (retired)",   // removed strategy; its old trades stay visible in History
         _ => s.ToString()
     };
@@ -42,7 +43,7 @@ public static class Display
     public static string ChipLabel(StrategyType s, string indexFilter)
     {
         if (indexFilter == "banknifty") return BankNiftyStrategy(s);
-        if (indexFilter == "nifty" || s == StrategyType.Macd || s == StrategyType.Sweep3Tf) return Strategy(s);
+        if (indexFilter == "nifty" || s == StrategyType.Macd || s == StrategyType.Sweep3Tf || s == StrategyType.FibPivot) return Strategy(s);
         var n = Strategy(s); var b = BankNiftyStrategy(s);
         var cut = n.IndexOf(" · ", StringComparison.Ordinal);
         return cut < 0 ? n : $"{n[..cut]} / {b[..b.IndexOf(" · ", StringComparison.Ordinal)]}{n[cut..]}";

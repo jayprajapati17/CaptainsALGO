@@ -791,6 +791,11 @@ h1, h2, h3, h4 {
     color: var(--chip-rev-ink);
 }
 
+.st-fibpivot {
+    background: var(--chip-ema-bg);
+    color: var(--chip-ema-ink);
+}
+
 /* ---------- Tables ---------- */
 .ct-table-wrap {
     overflow-x: auto;
