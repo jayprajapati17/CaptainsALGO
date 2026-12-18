@@ -23,9 +23,14 @@
         {
             <div class="wk-ctl" id="workerCtl" data-status-url="@Url.Action("WorkerStatus", "Live")" data-action-url="@Url.Action("WorkerAction", "Live")">
                 <span class="wk-state" role="status" aria-live="polite"><i class="status-dot status-connecting" id="wkDot"></i><span id="wkText">Worker: checking...</span></span>
-                <button type="button" class="btn-wk" data-wk="start" disabled>Start</button>
-                <button type="button" class="btn-wk" data-wk="stop" disabled>Stop</button>
-                <button type="button" class="btn-wk" data-wk="restart" disabled>Restart</button>
+                <div class="wk-drop" id="wkDrop">
+                    <button type="button" class="btn-wk" id="wkToggle" aria-haspopup="true" aria-expanded="false" aria-controls="wkMenu">Worker control <span aria-hidden="true">&#9662;</span></button>
+                    <div class="wk-menu" id="wkMenu" role="menu">
+                        <button type="button" role="menuitem" data-wk="start" disabled>Start</button>
+                        <button type="button" role="menuitem" data-wk="restart" disabled>Restart</button>
+                        <button type="button" role="menuitem" data-wk="stop" class="wk-danger" disabled>Stop</button>
+                    </div>
+                </div>
             </div>
         }
     </header>

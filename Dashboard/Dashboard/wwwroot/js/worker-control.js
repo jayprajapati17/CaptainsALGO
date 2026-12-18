@@ -6,7 +6,14 @@
     const dot = document.getElementById('wkDot');
     const text = document.getElementById('wkText');
     const btns = [...root.querySelectorAll('[data-wk]')];
+    const drop = document.getElementById('wkDrop');
+    const toggle = document.getElementById('wkToggle');
     let busyUntil = 0;
+
+    function setOpen(open) { drop.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); }
+    toggle.addEventListener('click', ev => { ev.stopPropagation(); setOpen(!drop.classList.contains('open')); });
+    document.addEventListener('click', ev => { if (!ev.target.closest('#wkDrop')) setOpen(false); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') setOpen(false); });
 
     const warn = {
         start: 'Start the Worker?',
@@ -17,12 +24,15 @@
     function show(state, note) {
         const kind = { running: 'live', stopped: 'offline', starting: 'connecting', stopping: 'connecting' }[state.code] || 'offline';
         dot.className = 'status-dot status-' + kind;
-        text.textContent = note || ('Worker: ' + state.text);
+        text.textContent = note || (state.error ? ('Worker: ' + state.error) : ('Worker: ' + state.text));
+        text.title = state.error || '';
+        if (state.error) dot.className = 'status-dot status-offline';
         const waiting = Date.now() < busyUntil;
         for (const b of btns) {
             const a = b.dataset.wk;
             b.disabled = waiting || (a === 'start' ? !state.canStart : !state.canStop);
         }
+        toggle.disabled = btns.every(b => b.disabled);
     }
 
     async function poll() {
@@ -39,6 +49,7 @@
         const b = ev.target.closest('[data-wk]');
         if (!b || b.disabled) return;
         const action = b.dataset.wk;
+        setOpen(false);
         if (!confirm(warn[action])) return;
         btns.forEach(x => { x.disabled = true; });
         try {

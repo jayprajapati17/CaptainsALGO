@@ -11,11 +11,12 @@ namespace Dashboard.Services;
 /// </summary>
 public sealed class WorkerControl
 {
-    public sealed record State(string Code, string Text, bool CanStart, bool CanStop);
+    public sealed record State(string Code, string Text, bool CanStart, bool CanStop, string? Error = null);
 
     private readonly string _name;
     private readonly ILogger<WorkerControl> _log;
     private readonly SemaphoreSlim _busy = new(1, 1);
+    private volatile string? _lastError;   // why the last start/stop did not work (shown on the Live page)
 
     public WorkerControl(IConfiguration config, ILogger<WorkerControl> log)
     {
@@ -24,6 +25,12 @@ public sealed class WorkerControl
     }
 
     public async Task<State> GetStateAsync(CancellationToken ct = default)
+    {
+        var s = await QueryAsync(ct);
+        return _busy.CurrentCount == 0 || _lastError is null ? s : s with { Error = _lastError };
+    }
+
+    private async Task<State> QueryAsync(CancellationToken ct)
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             return new("unsupported", "Only available when the Dashboard runs on Windows", false, false);
@@ -51,6 +58,7 @@ public sealed class WorkerControl
             default: return "Unknown action.";
         }
         if (!await _busy.WaitAsync(0, ct)) return "Another start/stop is already in progress.";
+        _lastError = null;
 
         _ = Task.Run(async () =>
         {
@@ -58,11 +66,16 @@ public sealed class WorkerControl
             {
                 if (action is "stop" or "restart")
                 {
-                    await RunScAsync($"stop {_name}", CancellationToken.None);
-                    await WaitForAsync("stopped", TimeSpan.FromSeconds(60));
+                    var (e1, o1) = await RunScAsync($"stop {_name}", CancellationToken.None);
+                    if (e1 != 0) { Fail(action, e1, o1); return; }
+                    if (!await WaitForAsync("stopped", TimeSpan.FromSeconds(90)))
+                    { _lastError = $"{action} did not finish: the Worker is still stopping after 90 seconds."; _log.LogError("Worker service '{Name}': {Err}", _name, _lastError); return; }
                 }
                 if (action is "start" or "restart")
-                    await RunScAsync($"start {_name}", CancellationToken.None);
+                {
+                    var (e2, o2) = await RunScAsync($"start {_name}", CancellationToken.None);
+                    if (e2 != 0) { Fail(action, e2, o2); return; }
+                }
                 _log.LogWarning("Worker service '{Name}': {Action} done.", _name, action);
             }
             catch (Exception ex) { _log.LogError(ex, "Worker {Action} failed.", action); }
@@ -71,19 +84,30 @@ public sealed class WorkerControl
         return null;
     }
 
-    private async Task WaitForAsync(string code, TimeSpan max)
+    private void Fail(string action, int exit, string output)
+    {
+        var line = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault(l => !l.StartsWith("[SC]") || l.Contains("FAILED")) ?? "";
+        _lastError = exit == 5
+            ? $"{action} failed: Windows denied access. The Dashboard must run as the Local System service (or as Administrator) to control the Worker."
+            : $"{action} failed (sc.exe code {exit}). {line}";
+        _log.LogError("Worker service '{Name}': {Err} | {Out}", _name, _lastError, output.Trim());
+    }
+
+    private async Task<bool> WaitForAsync(string code, TimeSpan max)
     {
         var until = DateTime.UtcNow + max;
         while (DateTime.UtcNow < until)
         {
-            if ((await GetStateAsync()).Code == code) return;
+            if ((await QueryAsync(CancellationToken.None)).Code == code) return true;
             await Task.Delay(1000);
         }
+        return false;
     }
 
     private static async Task<(int Exit, string Output)> RunScAsync(string args, CancellationToken ct)
     {
         var psi = new ProcessStartInfo("sc.exe", args) { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+        psi.Environment["LANG"] = "en_US";
         using var p = Process.Start(psi)!;
         var text = await p.StandardOutput.ReadToEndAsync(ct);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
