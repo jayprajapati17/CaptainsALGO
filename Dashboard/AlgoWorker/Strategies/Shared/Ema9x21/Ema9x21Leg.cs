@@ -17,6 +17,9 @@ public sealed class Ema9x21Leg
 
     public required decimal EntryPremium { get; init; }
     public decimal LastPremium { get; set; }
+    /// <summary>When a live tick for this option last arrived (used to detect a silent feed).</summary>
+    public DateTimeOffset LastTickAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset LastFeedCheckAt { get; set; }
     public required DateTimeOffset OpenedAt { get; init; }
     public DateTimeOffset LastBroadcastAt { get; set; } = DateTimeOffset.MinValue;
     public DateTimeOffset LastUpdateSentAt { get; set; } = DateTimeOffset.UtcNow;   // Telegram position updates

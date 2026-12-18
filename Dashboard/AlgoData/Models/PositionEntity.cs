@@ -55,6 +55,14 @@ public sealed class PositionEntity
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    // ---- Multi-user (paper). The engine's own position (the "master") has both fields null and belongs to the Owner.
+    // For every other user the Worker writes a copy ("child") of each master position with that user's lots.
+    /// <summary>Owner of this row. Null = the Owner's own (master) position.</summary>
+    public int? UserId { get; set; }
+
+    /// <summary>For a user's copy: the Id of the master position it mirrors. Null on a master row.</summary>
+    public int? SourcePositionId { get; set; }
+
     // ---- Convenience (not mapped columns, computed for display) ----
     public decimal LivePnlRupees => (LastKnownPremium - EntryPremium) * LotSize;
     public double LivePnlPercent => EntryPremium == 0 ? 0 : (double)((LastKnownPremium - EntryPremium) / EntryPremium) * 100.0;

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Dashboard.Models;
 using AlgoData.Data;
 using AlgoData.Models;
+using Dashboard.Auth;
 
 namespace Dashboard.Controllers;
 
@@ -14,6 +15,7 @@ namespace Dashboard.Controllers;
 /// (wwwroot/js/live.js) takes over for real-time updates. "Exit" clicks come here first
 /// (same-origin, so no CORS) and are forwarded to the Worker's Command API.
 /// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.ViewOwn)]
 public sealed class LiveController : Controller
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -22,8 +24,11 @@ public sealed class LiveController : Controller
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly NiftyBotDbContext _db;
     private readonly ILogger<LiveController> _logger;
+    private readonly IConfiguration _config;
+    private readonly Dashboard.Services.WorkerControl _workerControl;
+    private readonly AuditService _audit;
 
-    public LiveController(
+    public LiveController(Dashboard.Services.WorkerControl workerControl, AuditService audit, IConfiguration config,
         WorkerEndpoints workerEndpoints,
         IHttpClientFactory httpClientFactory,
         NiftyBotDbContext db,
@@ -33,6 +38,9 @@ public sealed class LiveController : Controller
         _httpClientFactory = httpClientFactory;
         _db = db;
         _logger = logger;
+        _config = config;
+        _workerControl = workerControl;
+        _audit = audit;
     }
 
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -73,6 +81,32 @@ public sealed class LiveController : Controller
         }
     }
 
+    /// <summary>Worker service state for the control buttons (Owner / Admin).</summary>
+    [HttpGet, Microsoft.AspNetCore.Authorization.Authorize(Policy = Permissions.WorkerControl)]
+    public async Task<IActionResult> WorkerStatus(CancellationToken ct) => Json(await _workerControl.GetStateAsync(ct), JsonOptions);
+
+    /// <summary>Start, stop or restart the Worker's Windows service. Needs the X-CT-Action header, which a cross-site form cannot send.</summary>
+    [HttpPost, Microsoft.AspNetCore.Authorization.Authorize(Policy = Permissions.WorkerControl)]
+    public async Task<IActionResult> WorkerAction(string? action, CancellationToken ct)
+    {
+        if (Request.Headers["X-CT-Action"] != "1") return BadRequest(new { ok = false, message = "Bad request." });
+        action = (action ?? "").ToLowerInvariant();
+        var problem = await _workerControl.RequestAsync(action, ct);
+        if (problem is not null) return Conflict(new { ok = false, message = problem });
+        await _audit.WriteAsync("Worker." + char.ToUpperInvariant(action[0]) + action[1..], $"Worker service {action} requested", User.UserId(), User.Email(), ct);
+        return Json(new { ok = true });
+    }
+
+    /// <summary>A short-lived signed pass for the browser's SignalR connection, so the Worker pushes only this person's trades. Empty when no service key is set.</summary>
+    [HttpGet]
+    public IActionResult HubTicket()
+    {
+        var key = _config["NiftyBot:ServiceKey"];
+        if (string.IsNullOrWhiteSpace(key) || User.UserId() is not { } uid) return Content("", "text/plain");
+        Response.Headers.CacheControl = "no-store";
+        return Content(AlgoData.Models.HubTicket.Create(key, uid, User.RoleName() == Roles.Owner, TimeSpan.FromMinutes(10)), "text/plain");
+    }
+
     /// <summary>Option chain tab: the Worker's latest snapshot (first paint, and after hours when nothing is pushed). 204 = none yet.</summary>
     [HttpGet]
     public async Task<IActionResult> OptionChain(CancellationToken ct)
@@ -93,13 +127,23 @@ public sealed class LiveController : Controller
     }
 
     /// <summary>"Exit" button: forwards to the Worker's POST /api/positions/{id}/close.</summary>
-    [HttpPost]
+    [HttpPost, Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.TradeExit)]
     public async Task<IActionResult> Close(int id, CancellationToken ct)
     {
         try
         {
+            // Whose trade is it? A user may close only their own copy; the strategy's master position is the Owner's.
+            var row = await _db.Positions.AsNoTracking().Where(p => p.Id == id && p.Status == PositionStatus.Open)
+                .Select(p => new { p.UserId }).FirstOrDefaultAsync(ct);
+            if (row is null) return NotFound(new { closed = false, message = "Position already closed." });
+            var me = User.UserId();
+            var isMaster = row.UserId is null;
+            if (isMaster ? User.RoleName() != Roles.Owner : row.UserId != me)
+                return StatusCode(403, new { closed = false, message = "This is not your position." });
+
             var client = _httpClientFactory.CreateClient("WorkerApi");
-            using var response = await client.PostAsync($"/api/positions/{id}/close", content: null, ct);
+            var path = isMaster ? $"/api/positions/{id}/close" : $"/api/user-positions/{id}/close?userId={me}";
+            using var response = await client.PostAsync(path, content: null, ct);
 
             if (response.IsSuccessStatusCode)
                 return Json(new { closed = true });
@@ -137,11 +181,17 @@ public sealed class LiveController : Controller
 
     private async Task<List<OpenPositionDto>> FetchOpenPositionsAsync(CancellationToken ct)
     {
-        var client = _httpClientFactory.CreateClient("WorkerApi");
-        var positions = await client.GetFromJsonAsync<List<OpenPositionDto>>("/api/positions/open", JsonOptions, ct)
-                        ?? new List<OpenPositionDto>();
-
-        return positions;
+        // Each person sees only their own open trades (the Owner's are the strategy's master rows). The Worker keeps these rows current.
+        var rows = await _db.Positions.AsNoTracking()
+            .Where(p => p.Status == PositionStatus.Open)
+            .Scoped(User, null)
+            .OrderBy(p => p.Id)
+            .ToListAsync(ct);
+        return rows.Select(p => new OpenPositionDto(
+            p.Id, p.Strategy.ToString(), p.Direction, p.Leg?.ToString(), p.TradingSymbol, p.Strike, p.OptionType.ToString(), p.Expiry,
+            p.EntryPremium, p.EntryTime, p.LastKnownPremium == 0 ? p.EntryPremium : p.LastKnownPremium,
+            p.LivePnlRupees, p.LivePnlPercent, p.Status.ToString(), p.ExitReason,
+            p.StopLossPremium ?? 0m, p.StopLossSpot ?? 0m, false, p.Underlying)).ToList();
     }
 
     /// <summary>

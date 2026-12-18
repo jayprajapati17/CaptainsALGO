@@ -32,6 +32,8 @@ public static class StartupTasks
 
             // The schema upgrade runs FIRST and on its own: a problem while seeding settings must never stop the Strategy CHECK constraint update.
             await SchemaMigrator.ApplyAsync(factory, logger, CancellationToken.None);
+            // Per-user tables and the UserId / SourcePositionId columns (idempotent; the Dashboard runs the same script).
+            await using (var userDb = await factory.CreateDbContextAsync()) await AlgoData.Data.UserSchema.EnsureAsync(userDb);
             await SettingsSeeder.SeedAsync(factory, sections, logger, CancellationToken.None);
 
             dbConfigSource?.Provider?.Reload();

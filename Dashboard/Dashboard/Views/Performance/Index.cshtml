@@ -5,12 +5,13 @@
     var o = Model.Overall;
 }
 @functions {
-    string Link(string? strategy = null, string? index = null, string? period = null) =>
+    string Link(string? strategy = null, string? index = null, string? period = null, string? who = null) =>
         Url.Action("Index", "Performance", new
         {
             strategy = strategy ?? Model.StrategyFilter,
             index = index ?? Model.IndexFilter,
-            period = period ?? Model.Period
+            period = period ?? Model.Period,
+            user = who ?? (ViewData["Who"] as string ?? "")
         })!;
 
     string Chip(bool active) => active ? "chip chip-active" : "chip";
@@ -56,6 +57,22 @@
 }
 
 <div class="ct-toolbar">
+    @{
+        var whoOptions = ViewData["WhoOptions"] as List<(string Value, string Label)> ?? new();
+        var who = ViewData["Who"] as string ?? "";
+    }
+    @if (whoOptions.Count > 0)
+    {
+        <div class="chip-group">
+            <span class="chip-label">User</span>
+            <select class="ct-input ct-input-sm" aria-label="Whose trades" onchange="location.href=this.value">
+                @foreach (var wo in whoOptions)
+                {
+                    <option value="@Link(who: wo.Value)" selected="@(wo.Value == who)">@wo.Label</option>
+                }
+            </select>
+        </div>
+    }
     <div class="chip-group">
         <span class="chip-label">Index</span>
         <a class="@Chip(Model.IndexFilter == "all")" href="@Link(index: "all")">All</a>

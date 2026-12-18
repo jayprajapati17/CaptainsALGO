@@ -364,7 +364,11 @@
     }
 
     const connection = new signalR.HubConnectionBuilder()
-        .withUrl(hubUrl)
+        .withUrl(hubUrl, {
+            // A fresh signed pass on every (re)connect tells the Worker whose positions to send.
+            accessTokenFactory: () => fetch(root.dataset.ticketUrl, { credentials: 'same-origin', cache: 'no-store' })
+                .then(r => r.ok ? r.text() : '').catch(() => '')
+        })
         .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
         .build();
 

@@ -8,6 +8,9 @@ public static class Underlyings
 {
     public const string Nifty50 = "NIFTY50";
     public const string BankNifty = "BANKNIFTY";
+
+    /// <summary>Contract size of one lot, used to size each user's copy of a trade (lots x this). Change here if the exchange revises it.</summary>
+    public static int LotSize(string underlying) => underlying == BankNifty ? 30 : 65;
 }
 
 /// <summary>Shared "filter by underlying" step, so every query spells it the same way.</summary>

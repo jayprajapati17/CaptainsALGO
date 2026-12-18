@@ -172,7 +172,21 @@ h1, h2, h3, h4 {
     display: flex;
     flex-direction: column;
     gap: 28px;
+    /* Desktop: the side panel stays in view and scrolls on its own when its content is taller than the window. */
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
 }
+
+    .ct-rail > * {
+        flex-shrink: 0;
+    }
+/* in a fixed-height rail, scroll instead of squashing the items */
 
 .ct-brand {
     display: flex;
@@ -4345,5 +4359,735 @@ h1, h2, h3, h4 {
     .pr-x {
         grid-column: 1 / -1;
         justify-content: flex-end;
+    }
+}
+
+/* ---------- Login, users, audit ---------- */
+.ct-auth-body {
+    background: var(--bg);
+    min-height: 100vh;
+}
+
+.ct-auth-wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 8vh max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ct-auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.ct-auth-card {
+    min-width: 0;
+}
+
+.ct-auth-inline {
+    max-width: 460px;
+}
+
+.ct-auth-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 14px 0 5px;
+    color: var(--ink-2);
+}
+
+.ct-auth-submit {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.ct-auth-secondary {
+    margin-top: 12px;
+}
+
+.ct-auth-note {
+    margin: 14px 0 0;
+}
+
+.ct-auth-error {
+    background: var(--loss-tint);
+    color: var(--loss-ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.ct-auth-ok {
+    background: var(--surface);
+    border: 1px solid var(--teal);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 14px;
+    font-size: 14px;
+}
+
+.ct-users-h {
+    font-size: 16px;
+    margin: 0 0 4px;
+}
+
+.ct-users-create {
+    margin-bottom: 16px;
+}
+
+.ct-users-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.ct-users-go {
+    padding-bottom: 1px;
+}
+
+.ct-inline {
+    display: inline-block;
+    margin: 0 4px 4px 0;
+}
+
+.ct-input-sm {
+    padding: 4px 8px;
+    font-size: 13px;
+    min-width: 96px;
+}
+
+.ct-users-actions {
+    white-space: nowrap;
+}
+
+.ct-users-note {
+    margin-top: 14px;
+    max-width: 70ch;
+}
+
+.ct-issued-pw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 6px 0 14px;
+}
+
+    .ct-issued-pw code {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        padding: 8px 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        user-select: all;
+    }
+
+.ct-userbox {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.ct-userbox-name {
+    font-weight: 600;
+}
+
+.ct-userbox-role {
+    color: var(--ink-2);
+    font-size: 12px;
+}
+
+.ct-userbox-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Phone: the rail is a top bar, so it never gets a fixed height or its own scroll; only Log out stays in it. */
+@media (max-width: 767px) {
+    .ct-rail {
+        height: auto;
+        overflow-y: visible;
+        align-self: auto;
+    }
+
+    .ct-userbox {
+        border-top: 0;
+        padding-top: 0;
+        margin-top: 0;
+    }
+
+    .ct-userbox-name, .ct-userbox-role, .ct-userbox-links > a {
+        display: none;
+    }
+}
+
+/* Viewers cannot exit trades: hide the button instead of showing one that answers 403. */
+.no-exit .btn-exit, .no-exit .pr-x {
+    display: none !important;
+}
+
+/* Worker start / stop / restart (Live page header, Owner and Admin only). */
+.ct-head:has(.wk-ctl) {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.wk-ctl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.wk-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.btn-wk {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong, #CFC9B9);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .btn-wk:hover:not(:disabled) {
+        background: rgba(127, 127, 127, .12);
+    }
+
+    .btn-wk:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+@media (max-width: 767px) {
+    .btn-wk {
+        min-height: 44px;
+    }
+}
+
+/* =====================================================================
+   Top navigation (replaces the left rail). Old .ct-rail / .ct-nav rules above are now unused.
+   ===================================================================== */
+.ct-shell {
+    display: block;
+    min-height: 100vh;
+}
+
+.ct-main {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    border: 0;
+    white-space: nowrap;
+}
+
+.tn {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.tn-in {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-sizing: border-box;
+}
+
+.tn-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    flex: none;
+}
+
+    .tn-brand .ct-brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+.tn-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.tn-brand .ct-brand-name {
+    font-size: 17px;
+}
+
+.tn-panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tn-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+    .tn-links > a, .tn-morebtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        color: var(--ink-2);
+        font: 500 14.5px var(--font-ui);
+        text-decoration: none;
+        white-space: nowrap;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        min-height: 40px;
+    }
+
+        .tn-links > a:hover, .tn-morebtn:hover {
+            background: var(--surface-sunken);
+            color: var(--teal);
+        }
+
+        .tn-links > a.active {
+            background: var(--teal-tint);
+            color: var(--teal-ink);
+            font-weight: 600;
+        }
+
+.tn-more, .tn-user {
+    position: relative;
+}
+
+.tn-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 190px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 10px 28px rgba(20, 32, 43, .16);
+    z-index: 50;
+}
+
+.tn-menu-right {
+    left: auto;
+    right: 0;
+}
+
+.tn-more.open .tn-menu, .tn-user.open .tn-menu {
+    display: block;
+}
+
+.tn-menu a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+    .tn-menu a:hover {
+        background: var(--surface-sunken);
+        color: var(--teal);
+    }
+
+    .tn-menu a.active {
+        background: var(--teal-tint);
+        color: var(--teal-ink);
+        font-weight: 600;
+    }
+
+.tn-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+}
+
+.tn-token {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 12.5px;
+}
+
+.tn-token-label {
+    color: var(--ink-muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tn-token #tokenWidget {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.tn-token .ct-btn {
+    padding: 4px 10px;
+    font-size: 12.5px;
+}
+
+.tn-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 12px 3px 3px;
+    min-height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+}
+
+    .tn-chip:hover {
+        background: var(--surface-sunken);
+    }
+
+.tn-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: var(--surface);
+    display: grid;
+    place-items: center;
+    font: 600 12px var(--font-ui);
+    flex: none;
+}
+
+.tn-uname {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.15;
+    font-weight: 600;
+    font-size: 13px;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+    .tn-uname small {
+        font-weight: 500;
+        color: var(--ink-muted);
+        font-size: 11.5px;
+    }
+
+.tn-signout-form {
+    margin: 0;
+}
+
+.tn-signout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 13.5px var(--font-ui);
+    cursor: pointer;
+}
+
+    .tn-signout:hover {
+        background: var(--surface-sunken);
+    }
+
+.tn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+    flex: none;
+}
+
+    .tn-icon:hover {
+        background: var(--surface-sunken);
+    }
+
+.tn-burger {
+    display: none;
+}
+
+.tn-ico-sun {
+    display: none;
+}
+
+[data-bs-theme="dark"] .tn-ico-sun {
+    display: inline;
+}
+
+[data-bs-theme="dark"] .tn-ico-moon {
+    display: none;
+}
+
+.tn a:focus-visible, .tn button:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+}
+
+.tn-plain-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tn-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--teal);
+    color: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .tn-signin:hover {
+        background: var(--teal-ink);
+        color: var(--surface);
+    }
+
+.tn-plain .tn-in {
+    min-height: 64px;
+}
+
+.ct-auth-wrap {
+    padding-top: 6vh;
+}
+
+/* The Worker / market status strip now shows on every width (the rail that used to hold it is gone). */
+.strip.strip-phone {
+    display: flex;
+}
+
+@media (max-width: 1180px) {
+    .tn-uname {
+        display: none;
+    }
+
+    .tn-chip {
+        padding-right: 3px;
+    }
+
+    .tn-token-label {
+        display: none;
+    }
+}
+
+@media (max-width: 991px) {
+    .tn-in {
+        padding: 8px 16px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .tn-brand-text .ct-brand-sub {
+        display: none;
+    }
+
+    .tn-burger {
+        display: inline-grid;
+        margin-left: auto;
+    }
+
+    .tn-theme {
+        order: 3;
+    }
+
+    .tn-burger {
+        order: 4;
+        margin-left: 0;
+    }
+
+    .tn-brand {
+        margin-right: auto;
+    }
+
+    .tn-panel {
+        display: none;
+        order: 9;
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 8px 0 12px;
+        border-top: 1px solid var(--border);
+    }
+
+        .tn-panel.open {
+            display: flex;
+        }
+
+    .tn-links {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+    }
+
+        .tn-links > a, .tn-morebtn {
+            min-height: 46px;
+        }
+
+    .tn-more .tn-morebtn {
+        display: none;
+    }
+
+    .tn-more .tn-menu {
+        display: flex;
+        flex-direction: column;
+        position: static;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+        min-width: 0;
+        background: none;
+    }
+
+    .tn-menu a {
+        padding: 12px;
+        min-height: 22px;
+        font-size: 14.5px;
+        color: var(--ink-2);
+    }
+
+    .tn-account {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+    }
+
+    .tn-token {
+        justify-content: space-between;
+        padding: 10px 12px;
+    }
+
+    .tn-token-label {
+        display: inline;
+    }
+
+    .tn-uname {
+        display: flex;
+        max-width: none;
+    }
+
+    .tn-chip {
+        padding-right: 12px;
+    }
+
+    .tn-user .tn-menu {
+        position: static;
+        border: 0;
+        box-shadow: none;
+        padding: 0 0 0 4px;
+        background: none;
+    }
+
+    .tn-user .tn-chip {
+        width: 100%;
+    }
+
+    .tn-user.open .tn-menu, .tn-user .tn-menu {
+        display: block;
+    }
+
+    .tn-signout {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+    }
+
+    .ct-main {
+        padding: 18px 16px 32px;
+    }
+}
+
+@media (max-width: 767px) {
+    :root {
+        --ct-bottomnav-h: 0px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tn * {
+        transition: none !important;
     }
 }

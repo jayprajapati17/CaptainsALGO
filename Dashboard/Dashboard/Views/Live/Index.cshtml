@@ -3,8 +3,9 @@
     ViewData["Title"] = "Live";
 }
 
-<div id="liveRoot" class="d-flex flex-column gap-4"
+<div id="liveRoot" class="d-flex flex-column gap-4@(User.Can(Permissions.TradeExit) ? "" : " no-exit")"
      data-hub-url="@Model.PositionsHubUrl"
+     data-ticket-url="@Url.Action("HubTicket", "Live")"
      data-close-url="@Url.Action("Close", "Live")"
      data-open-url="@Url.Action("Open", "Live")"
      data-chain-url="@Url.Action("OptionChain", "Live")"
@@ -18,9 +19,18 @@
             <div class="ct-eyebrow">@AlgoData.Models.MarketTime.Today.ToString("ddd, dd MMM yyyy")<span class="ct-clock" id="liveClock"></span></div>
             <h1 class="ct-title">Live trading</h1>
         </div>
+        @if (User.Can(Permissions.WorkerControl))
+        {
+            <div class="wk-ctl" id="workerCtl" data-status-url="@Url.Action("WorkerStatus", "Live")" data-action-url="@Url.Action("WorkerAction", "Live")">
+                <span class="wk-state" role="status" aria-live="polite"><i class="status-dot status-connecting" id="wkDot"></i><span id="wkText">Worker: checking...</span></span>
+                <button type="button" class="btn-wk" data-wk="start" disabled>Start</button>
+                <button type="button" class="btn-wk" data-wk="stop" disabled>Stop</button>
+                <button type="button" class="btn-wk" data-wk="restart" disabled>Restart</button>
+            </div>
+        }
     </header>
 
-    @* ---------- Status strip: phones only. On desktop the same status sits at the bottom of the left rail (Sidebar section below). ---------- *@
+    @* ---------- Status strip: Worker connection, market state and last tick (shown at every width now that the side rail is gone). ---------- *@
     <div class="strip strip-phone" role="status" aria-live="polite">
         <span class="strip-item"><i class="status-dot status-connecting" data-sys="dot"></i><b data-sys="status">Connecting...</b></span>
         <span class="strip-item">Market <b class="strip-val" data-sys="market">&hellip;</b></span>
@@ -139,17 +149,12 @@
 
 <script type="application/json" id="initialPositions">@Html.Raw(Json.Serialize(Model.Positions))</script>
 
-@section Sidebar {
-    <div class="ct-sys" role="status" aria-live="polite">
-        <div class="ct-token-title">System</div>
-        <div class="ct-sys-row"><small>Worker</small><b><i class="status-dot status-connecting" data-sys="dot"></i><span data-sys="status">Connecting...</span></b></div>
-        <div class="ct-sys-row"><small>Market</small><b class="strip-val" data-sys="market">&hellip;</b></div>
-        <div class="ct-sys-row" data-sys-wrap="tick"><small>Last tick</small><b class="strip-val num" data-sys="tick">&mdash;</b></div>
-    </div>
-}
-
 @section Scripts {
     @* signalr.min.js is loaded once, globally, from _Layout.cshtml (the token widget needs it on every page). *@
     <script src="~/js/live.js" asp-append-version="true"></script>
     <script src="~/js/optionchain.js" asp-append-version="true"></script>
+    @if (User.Can(Permissions.WorkerControl))
+    {
+        <script src="~/js/worker-control.js" asp-append-version="true"></script>
+    }
 }

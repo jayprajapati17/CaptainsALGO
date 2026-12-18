@@ -1,0 +1,23 @@
+﻿@model SetupViewModel
+@{
+    ViewData["Title"] = "First-time setup"; Layout = "_AuthLayout";
+}
+<div class="ct-card ct-card-pad ct-auth-card">
+    <h1 class="ct-title">Create the Owner account</h1>
+    <p class="ct-sub">There are no users yet. This first account is the Owner and can create everyone else. This page works only on this PC.</p>
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="ct-auth-error" role="alert">@Model.Error</div>
+    }
+    <form asp-action="Setup" method="post" autocomplete="off">
+        <label class="ct-auth-label" for="DisplayName">Your name</label>
+        <input class="ct-input" id="DisplayName" name="DisplayName" value="@Model.DisplayName" required autofocus />
+        <label class="ct-auth-label" for="Email">Email (used to log in)</label>
+        <input class="ct-input" id="Email" name="Email" type="email" value="@Model.Email" required />
+        <label class="ct-auth-label" for="Password">Password (8+ characters, with a letter and a digit)</label>
+        <input class="ct-input" id="Password" name="Password" type="password" autocomplete="new-password" required />
+        <label class="ct-auth-label" for="Confirm">Repeat password</label>
+        <input class="ct-input" id="Confirm" name="Confirm" type="password" autocomplete="new-password" required />
+        <button type="submit" class="ct-btn ct-btn-primary ct-auth-submit">Create Owner</button>
+    </form>
+</div>

@@ -34,6 +34,7 @@ builder.Services
 var app = builder.Build();
 
 app.UseCors("DashboardCors");   // must come before endpoint mapping
+app.UseServiceKey(app.Configuration, app.Logger);
 app.MapWorkerEndpoints(dbConfigSource);
 
 await app.SeedSettingsAsync(dbConfigSource);

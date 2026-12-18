@@ -250,6 +250,7 @@ public sealed class VajraTracker
         if (_active is not { IsOpen: true } position || position.Instrument.InstrumentKey != tick.InstrumentKey)
             return;
 
+        position.LastTickAt = DateTimeOffset.UtcNow;
         position.LastKnownPremium = tick.LastTradedPrice;
 
         if (tick.LastTradedPrice <= position.CurrentStopLossPremium)
@@ -271,6 +272,8 @@ public sealed class VajraTracker
     public async Task SendDueUpdatesAsync(CancellationToken ct)
     {
         if (_active is not { IsOpen: true } position) return;
+        await CheckFeedAsync(position, ct);      // silent feed -> re-subscribe and fall back to REST candles
+        if (!position.IsOpen) return;
         await AdvanceTrailAsync(position, ct);   // also polled here: the option's candle may not be available yet when the Nifty candle closes
         if (!position.IsOpen) return;
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes)) return;
@@ -278,6 +281,37 @@ public sealed class VajraTracker
         await _telegram.SendBreakoutPositionUpdateAsync(position, ct, _profile.Name, _brand.Title);
         await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
         position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// Safety net: if no live tick for the open option arrived for 20s, re-send the subscription and take the latest 5-min candle close
+    /// from REST as the premium, so the displayed price and the stop-loss check never freeze with the feed.
+    /// </summary>
+    private async Task CheckFeedAsync(VajraPosition position, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (now - position.LastTickAt < TimeSpan.FromSeconds(20) || now - position.LastFeedCheckAt < TimeSpan.FromSeconds(20)) return;
+        position.LastFeedCheckAt = now;
+        _logger.LogWarning("{Brand}: no tick for {Key} in {Sec:N0}s - re-subscribing and using REST candles.", _brand.Name, position.Instrument.InstrumentKey, (now - position.LastTickAt).TotalSeconds);
+        try
+        {
+            await _webSocketClient.SubscribeAsync(position.Instrument.InstrumentKey, ct);
+            var candles = await _restClient.GetIntraday5MinCandlesAsync(position.Instrument.InstrumentKey, ct);
+            var last = candles.OrderBy(c => c.OpenTime).LastOrDefault();
+            if (last is null || last.Close <= 0) return;
+            position.LastKnownPremium = last.Close;
+            if (last.High > position.PeakPremium) position.PeakPremium = last.High;
+            if (position.LastKnownPremium <= position.CurrentStopLossPremium)
+            {
+                await CloseAsync(position, $"Stop-loss hit at ₹{position.CurrentStopLossPremium:N2} (peak ₹{position.PeakPremium:N2}) -- detected from REST candles, live feed was silent", ct);
+                return;
+            }
+            await BroadcastAsync(position, "Open", null, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "{Brand}: feed fallback failed.", _brand.Name);
+        }
     }
 
     /// <summary>Call once per closed 5-min candle -- checks the hard intraday cutoff and sends periodic P&amp;L updates.</summary>

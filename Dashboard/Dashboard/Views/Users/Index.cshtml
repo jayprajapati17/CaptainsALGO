@@ -1,0 +1,96 @@
+﻿@model UsersViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+<div class="ct-head"><h1 class="ct-title">Users</h1></div>
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="ct-auth-ok" role="status">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="ct-auth-error" role="alert">@Model.Error</div>
+}
+
+<div class="ct-card ct-card-pad ct-users-create">
+    <h2 class="ct-users-h">Add a user</h2>
+    <p class="ct-sub">A random 10-character password is generated and shown once. The user must change it at the first login.</p>
+    <form asp-action="Create" method="post" class="ct-users-form">
+        <div><label class="ct-auth-label" for="displayName">Name</label><input class="ct-input" id="displayName" name="displayName" required /></div>
+        <div><label class="ct-auth-label" for="email">Email</label><input class="ct-input" id="email" name="email" type="email" required /></div>
+        <div>
+            <label class="ct-auth-label" for="role">Role</label>
+            <select class="ct-input" id="role" name="role">
+                @foreach (var r in Model.AssignableRoles)
+                {
+                    <option value="@r" selected="@(r == "Viewer")">@r</option>
+                }
+            </select>
+        </div>
+        <div class="ct-users-go"><button type="submit" class="ct-btn ct-btn-primary">Create user</button></div>
+    </form>
+</div>
+
+<div class="ct-card ct-table-wrap">
+    <table class="ct-table ct-compact">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Live approved</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr>
+                    <td>@u.DisplayName</td>
+                    <td>@u.Email</td>
+                    <td>
+                        @if (u.CanManage)
+                        {
+                            <form asp-action="SetRole" method="post" class="ct-inline">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <select class="ct-input ct-input-sm" name="role" onchange="this.form.submit()" aria-label="Role of @u.Email">
+                                    @foreach (var r in Model.AssignableRoles)
+                                    {
+                                        <option value="@r" selected="@(r == u.Role)">@r</option>
+                                    }
+                                </select>
+                            </form>
+                        }
+                        else
+                        {
+
+                            @u.Role
+                        }
+                    </td>
+                    <td>
+                        @(u.IsActive ? (u.Locked ? "Locked" : "Active") : "Disabled")
+                        @if (u.MustChangePassword)
+                        {
+                            <span class="ct-sub"> · must change password</span>
+                        }
+                    </td>
+                    <td>@(u.LastLoginAt is { } l ? l.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "never")</td>
+                    <td>
+                        @if (Model.CanApproveLive && u.CanManage)
+                        {
+                            <form asp-action="SetLive" method="post" class="ct-inline">
+                                <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="approved" value="@((!u.LiveApproved).ToString().ToLower())" />
+                                <button type="submit" class="ct-btn">@(u.LiveApproved ? "On · turn off" : "Off · turn on")</button>
+                            </form>
+                        }
+                        else
+                        {
+
+                            @(u.LiveApproved ? "On" : "Off")
+                        }
+                    </td>
+                    <td class="ct-users-actions">
+                        @if (u.CanManage)
+                        {
+                            <form asp-action="ResetPassword" method="post" class="ct-inline"><input type="hidden" name="id" value="@u.Id" /><button type="submit" class="ct-btn">Reset password</button></form>
+                            <form asp-action="SetActive" method="post" class="ct-inline"><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="active" value="@((!u.IsActive).ToString().ToLower())" /><button type="submit" class="ct-btn">@(u.IsActive ? "Disable" : "Enable")</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="ct-sub ct-users-note">Every trader currently sees the same shared positions and history. Separate per-user trades come in a later phase, so give the Trader and Viewer roles only to people you are happy to show your trades to.</p>

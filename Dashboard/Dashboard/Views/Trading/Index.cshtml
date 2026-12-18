@@ -1,0 +1,64 @@
+﻿@model TradingViewModel
+@{
+    ViewData["Title"] = "My trading";
+}
+<div class="ct-head"><h1 class="ct-title">My trading</h1></div>
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="ct-auth-ok" role="status">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="ct-auth-error" role="alert">@Model.Error</div>
+}
+
+@if (Model.IsOwner)
+{
+    <div class="ct-card ct-card-pad"><p class="ct-sub">Your own trades follow the strategy settings on the Settings page. This page is for the other users' paper copies.</p></div>
+}
+else
+{
+    <div class="ct-card ct-card-pad">
+        <p class="ct-sub">
+            Every time a strategy takes a trade, you get your own paper copy at the same prices, with the lots you choose here. Paper only: no real order is placed.
+            New settings apply from the next trade. Lots: 0 to @Model.MaxLots.
+        </p>
+        <form asp-action="Save" method="post">
+            <div class="ct-table-wrap">
+                <table class="ct-table ct-compact">
+                    <thead><tr><th>Strategy</th><th>Copy it</th><th>Lots</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Rows.Count; i++)
+                        {
+                            <tr>
+                                <td>@Model.Rows[i].Label<input type="hidden" name="rows[@i].Strategy" value="@Model.Rows[i].Strategy" /></td>
+                                <td><input type="hidden" name="rows[@i].Enabled" value="false" /><input type="checkbox" name="rows[@i].Enabled" value="true" checked="@Model.Rows[i].Enabled" aria-label="Copy @Model.Rows[i].Label" /></td>
+                                <td><input class="ct-input ct-input-sm" type="number" min="0" max="@Model.MaxLots" name="rows[@i].Lots" value="@Model.Rows[i].Lots" aria-label="Lots for @Model.Rows[i].Label" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="ct-users-form" style="margin-top:14px">
+                <div>
+                    <label class="ct-auth-label" for="dailyLossLimit">Daily loss limit (₹) <span class="ct-sub">blank = none</span></label>
+                    <input class="ct-input" id="dailyLossLimit" name="dailyLossLimit" type="number" min="0" step="1" value="@(Model.DailyLossLimit is { } d ? d.ToString("0") : "")" />
+                </div>
+                <div>
+                    <label class="ct-auth-label" for="telegramChatId">Telegram chat id <span class="ct-sub">blank = no alerts</span></label>
+                    <input class="ct-input" id="telegramChatId" name="telegramChatId" inputmode="numeric" autocomplete="off" value="@Model.TelegramChatId" placeholder="e.g. 123456789" />
+                </div>
+                <div class="ct-users-go"><button type="submit" class="ct-btn ct-btn-primary">Save</button></div>
+            </div>
+            <p class="ct-sub">When today's loss (closed plus open) reaches the limit, your open trades are closed and no new ones are copied for the rest of the day.</p>
+            <p class="ct-sub">
+                Telegram: you get a message when a paper trade opens or closes, and a morning reminder when your broker login needs renewing.
+                First open the bot in Telegram and press Start, then paste your numeric chat id here (the bot &#64;userinfobot shows it).
+            </p>
+        </form>
+        @if (!string.IsNullOrWhiteSpace(Model.TelegramChatId))
+        {
+            <form asp-action="TelegramTest" method="post" style="margin-top:8px"><button type="submit" class="ct-btn">Send test message</button></form>
+        }
+    </div>
+}

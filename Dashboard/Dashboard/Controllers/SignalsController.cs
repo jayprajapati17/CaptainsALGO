@@ -10,6 +10,7 @@ namespace Dashboard.Controllers;
 /// Signals Log (Task 11): every confirmed signal from all three strategies, whether or not it
 /// turned into a trade (skipped ones carry their reason). Filters and paging run in SQL.
 /// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.ViewOwn)]
 public sealed class SignalsController : Controller
 {
     private const int PageSize = 10;

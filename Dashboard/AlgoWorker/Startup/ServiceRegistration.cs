@@ -1,12 +1,11 @@
 using AlgoData.Data;
 using AlgoWorker.Configuration;
+using AlgoWorker.Strategies;
+using AlgoWorker.Strategies.Shared.Ema9x21;
 using AlgoWorker.Services;
 using AlgoWorker.Services.Decoding;
 using AlgoWorker.Services.Indicators;
 using AlgoWorker.Services.Persistence;
-using AlgoWorker.Strategies;
-using AlgoWorker.Strategies.Shared.Ema9x21;
-using AlgoWorker.Strategies.Shatkon;
 using Microsoft.Extensions.Options;
 using Serilog;
 using Telegram.Bot;
@@ -45,7 +44,12 @@ public static class ServiceRegistration
         services.AddSingleton<TelegramAlertService>();
         services.AddSingleton<WorkerRestarter>();
 
-        services.AddSingleton<IPositionRepository, PositionRepository>();
+        services.AddSingleton<PositionRepository>();
+        services.AddSingleton<AlgoWorker.Services.MultiUser.UserNotifier>();
+        services.AddSingleton<AlgoWorker.Services.MultiUser.UserTradeMirror>();
+        services.AddSingleton<IPositionRepository, AlgoWorker.Services.MultiUser.MirroringPositionRepository>();
+        services.AddHostedService<AlgoWorker.Services.MultiUser.UserRiskMonitor>();
+        services.AddHostedService<AlgoWorker.Services.MultiUser.BrokerTokenReminder>();
         services.AddSingleton<ISignalLogRepository, SignalLogRepository>();
         services.AddSingleton<ICprRepository, CprRepository>();
         services.AddSingleton<IPcrRepository, PcrRepository>();

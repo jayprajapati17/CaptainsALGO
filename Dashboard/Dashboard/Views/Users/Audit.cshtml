@@ -1,0 +1,16 @@
+﻿@model AuditViewModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<div class="ct-head"><h1 class="ct-title">Audit log</h1><p class="ct-sub">Latest 300 events: logins, password changes and user changes.</p></div>
+<div class="ct-card ct-table-wrap">
+    <table class="ct-table ct-compact">
+        <thead><tr><th>Time</th><th>User</th><th>Event</th><th>Detail</th><th>IP</th></tr></thead>
+        <tbody>
+            @foreach (var a in Model.Rows)
+            {
+                <tr><td>@a.At.ToLocalTime().ToString("dd MMM HH:mm:ss")</td><td>@a.UserEmail</td><td>@a.Action</td><td>@a.Detail</td><td>@a.Ip</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

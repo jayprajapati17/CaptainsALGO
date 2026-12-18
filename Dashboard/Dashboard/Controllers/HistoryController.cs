@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Dashboard.Models;
 using AlgoData.Data;
+using Dashboard.Auth;
 using AlgoData.Models;
 
 namespace Dashboard.Controllers;
@@ -13,6 +14,7 @@ namespace Dashboard.Controllers;
 /// set (not just the visible page). Uses LINQ over Positions rather than the vw_ClosedPositions /
 /// vw_HistorySummary views, because those views are all-time only and can't honour the filters.
 /// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.ViewOwn)]
 public sealed class HistoryController : Controller
 {
     private const int PageSize = 10;
@@ -26,7 +28,7 @@ public sealed class HistoryController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index(string? strategy, string? index, string? from, string? to, string? sort, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? from, string? to, string? sort, string? user = null, int page = 1, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
             ? parsed
@@ -55,7 +57,10 @@ public sealed class HistoryController : Controller
 
         try
         {
-            var q = _db.Positions.AsNoTracking().Where(p => p.Status == PositionStatus.Closed);
+            var who = Dashboard.Auth.PositionScope.Who(User, user);
+            ViewData["Who"] = who;
+            ViewData["WhoOptions"] = await Dashboard.Auth.PositionScope.OptionsAsync(_db, User, ct);
+            var q = _db.Positions.AsNoTracking().Where(p => p.Status == PositionStatus.Closed).Scoped(User, who);
 
             if (strategyFilter is { } s)
                 q = q.Where(p => p.Strategy == s);

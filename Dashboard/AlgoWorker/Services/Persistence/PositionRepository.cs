@@ -44,7 +44,7 @@ public sealed class PositionRepository : IPositionRepository
             var start = AlgoData.Models.MarketTime.StartOfDay(day);
             var end = start.AddDays(1);
             return await db.Positions.AsNoTracking()
-                .CountAsync(p => p.Underlying == underlying && p.Strategy == StrategyType.Breakout && p.EntryTime >= start && p.EntryTime < end, ct);
+                .CountAsync(p => p.SourcePositionId == null && p.Underlying == underlying && p.Strategy == StrategyType.Breakout && p.EntryTime >= start && p.EntryTime < end, ct);
         }
         catch (Exception ex)
         {
@@ -61,7 +61,7 @@ public sealed class PositionRepository : IPositionRepository
             var start = AlgoData.Models.MarketTime.StartOfDay(day);
             var end = start.AddDays(1);
             var rows = await db.Positions.AsNoTracking()
-                .Where(p => p.Underlying == underlying && p.Strategy == strategy && p.EntryTime >= start && p.EntryTime < end)
+                .Where(p => p.SourcePositionId == null && p.Underlying == underlying && p.Strategy == strategy && p.EntryTime >= start && p.EntryTime < end)
                 .OrderByDescending(p => p.EntryTime)
                 .Select(p => new { p.Status, p.FinalPnlRupees })
                 .ToListAsync(ct);
@@ -89,7 +89,7 @@ public sealed class PositionRepository : IPositionRepository
             var start = AlgoData.Models.MarketTime.StartOfDay(day);
             var end = start.AddDays(1);
             var values = await db.Positions.AsNoTracking()
-                .Where(p => p.Underlying == underlying && p.Strategy == strategy && p.Status == PositionStatus.Closed && p.ExitTime >= start && p.ExitTime < end)
+                .Where(p => p.SourcePositionId == null && p.Underlying == underlying && p.Strategy == strategy && p.Status == PositionStatus.Closed && p.ExitTime >= start && p.ExitTime < end)
                 .Select(p => p.FinalPnlRupees ?? 0m)
                 .ToListAsync(ct);
             return values.Sum();
@@ -182,7 +182,7 @@ public sealed class PositionRepository : IPositionRepository
             await using var db = await _dbContextFactory.CreateDbContextAsync(ct);
             var wanted = strategies.ToArray();
             return await db.Positions.AsNoTracking()
-                .Where(p => p.Status == PositionStatus.Open && p.Underlying == underlying && wanted.Contains(p.Strategy))
+                .Where(p => p.SourcePositionId == null && p.Status == PositionStatus.Open && p.Underlying == underlying && wanted.Contains(p.Strategy))
                 .OrderBy(p => p.Id)
                 .ToListAsync(ct);
         }

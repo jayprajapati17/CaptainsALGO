@@ -214,6 +214,7 @@ public sealed class DhruvaTracker
             if (!position.IsOpen || position.Instrument.InstrumentKey != tick.InstrumentKey)
                 continue;
 
+            position.LastTickAt = DateTimeOffset.UtcNow;
             position.LastKnownPremium = tick.LastTradedPrice;
 
             if (tick.LastTradedPrice > position.PeakPremium)
@@ -252,11 +253,38 @@ public sealed class DhruvaTracker
     {
         foreach (var position in _activePositions.Where(p => p.IsOpen).ToList())
         {
+            await CheckFeedAsync(position, ct);   // silent feed -> re-subscribe and take the premium from REST
             if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes)) continue;
 
             await _telegram.SendEmaTrailUpdateAsync(Label, position, _target.Name, ct);
             await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
             position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+        }
+    }
+
+    /// <summary>
+    /// Safety net: if no tick for a leg's option arrived for 20s, re-send the subscription and take the latest 5-min candle close from REST
+    /// as the premium, so the displayed price and P&amp;L never freeze. (The trailing exit itself is candle-based and already reads REST.)
+    /// </summary>
+    private async Task CheckFeedAsync(DhruvaPosition position, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (now - position.LastTickAt < TimeSpan.FromSeconds(20) || now - position.LastFeedCheckAt < TimeSpan.FromSeconds(20)) return;
+        position.LastFeedCheckAt = now;
+        _logger.LogWarning("Dhruva [{Leg}]: no tick for {Key} in {Sec:N0}s - re-subscribing and using REST candles.", position.Leg, position.Instrument.InstrumentKey, (now - position.LastTickAt).TotalSeconds);
+        try
+        {
+            await _webSocketClient.SubscribeAsync(position.Instrument.InstrumentKey, ct);
+            var candles = await _restClient.GetIntraday5MinCandlesAsync(position.Instrument.InstrumentKey, ct);
+            var last = candles.OrderBy(c => c.OpenTime).LastOrDefault();
+            if (last is null || last.Close <= 0) return;
+            position.LastKnownPremium = last.Close;
+            if (last.High > position.PeakPremium) position.PeakPremium = last.High;
+            await BroadcastAsync(position, "Open", null, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Dhruva [{Leg}]: feed fallback failed.", position.Leg);
         }
     }
 

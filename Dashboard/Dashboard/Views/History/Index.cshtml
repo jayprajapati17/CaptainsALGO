@@ -4,7 +4,7 @@
 }
 @functions {
     // Builds a link that keeps the current filters and overrides only what's passed in.
-    string Link(string? strategy = null, string? index = null, string? sort = null, int page = 1) =>
+    string Link(string? strategy = null, string? index = null, string? sort = null, int page = 1, string? who = null) =>
         Url.Action("Index", "History", new
         {
             strategy = strategy ?? Model.StrategyFilter,
@@ -12,6 +12,7 @@
             from = Model.From,
             to = Model.To,
             sort = sort ?? Model.Sort,
+            user = who ?? (ViewData["Who"] as string ?? ""),
             page
         })!;
 
@@ -39,6 +40,7 @@
         <input type="hidden" name="strategy" value="@Model.StrategyFilter" />
         <input type="hidden" name="index" value="@Model.IndexFilter" />
         <input type="hidden" name="sort" value="@Model.Sort" />
+        <input type="hidden" name="user" value="@(ViewData["Who"] as string ?? "")" />
         <label>From <input type="date" class="ct-input" name="from" value="@Model.From" /></label>
         <label>To <input type="date" class="ct-input" name="to" value="@Model.To" /></label>
         <button type="submit" class="ct-btn ct-btn-primary border-0">Apply</button>
@@ -64,6 +66,23 @@
 @* ---------- Trades ---------- *@
 <section class="d-flex flex-column gap-3">
     <div class="ct-toolbar">
+        @{
+            var whoOptions = ViewData["WhoOptions"] as List<(string Value, string Label)> ?? new();
+            var who = ViewData["Who"] as string ?? "";
+        }
+        @if (whoOptions.Count > 0)
+        {
+            <div class="chip-group">
+                <span class="chip-label">User</span>
+                <select class="ct-input ct-input-sm" aria-label="Whose trades" onchange="location.href=this.value">
+                    @foreach (var wo in whoOptions)
+                    {
+                        <option value="@Link(who: wo.Value)" selected="@(wo.Value == who)">@wo.Label</option>
+                    }
+                </select>
+            </div>
+        }
+
         <h2 class="ct-section-title">Trades</h2>
         <div class="chip-group">
             <span class="chip-label">Index</span>

@@ -11,6 +11,11 @@ public sealed class NiftyBotDbContext : DbContext
     public DbSet<PcrSnapshotEntity> PcrSnapshots => Set<PcrSnapshotEntity>();
     public DbSet<AccessTokenEntity> AccessTokens => Set<AccessTokenEntity>();
     public DbSet<AppSettingEntity> AppSettings => Set<AppSettingEntity>();
+    public DbSet<UserEntity> Users => Set<UserEntity>();
+    public DbSet<AuditLogEntity> AuditLogs => Set<AuditLogEntity>();
+    public DbSet<BrokerAccountEntity> BrokerAccounts => Set<BrokerAccountEntity>();
+    public DbSet<UserStrategyPrefEntity> UserStrategyPrefs => Set<UserStrategyPrefEntity>();
+    public DbSet<UserTradeSettingEntity> UserTradeSettings => Set<UserTradeSettingEntity>();
 
     public NiftyBotDbContext(DbContextOptions<NiftyBotDbContext> options) : base(options)
     {
@@ -63,6 +68,8 @@ public sealed class NiftyBotDbContext : DbContext
             e.Property(p => p.FinalPnlPercent).HasColumnName("FinalPnlPercent");
 
             e.Property(p => p.CreatedAt).HasColumnName("CreatedAt").IsRequired();
+            e.Property(p => p.UserId).HasColumnName("UserId");
+            e.Property(p => p.SourcePositionId).HasColumnName("SourcePositionId");
 
             // Computed, not-mapped convenience properties.
             e.Ignore(p => p.LivePnlRupees);
@@ -72,6 +79,8 @@ public sealed class NiftyBotDbContext : DbContext
             e.HasIndex(p => p.EntryTime);
             e.HasIndex(p => p.Strategy);
             e.HasIndex(p => p.Underlying); // >>> NEW (multi-instrument): Dashboard will filter by this
+            e.HasIndex(p => p.UserId);
+            e.HasIndex(p => p.SourcePositionId);
         });
 
         // ---- SignalLog ----
@@ -158,6 +167,58 @@ public sealed class NiftyBotDbContext : DbContext
             e.Property(a => a.UpdatedAt).IsRequired();
 
             e.HasIndex(a => new { a.Section, a.Key }).IsUnique();
+        });
+
+        // ---- Users and audit log (Dashboard login). Created by UserSchema.EnsureAsync. ----
+        modelBuilder.Entity<UserEntity>(e =>
+        {
+            e.ToTable("AppUsers");
+            e.HasKey(u => u.Id);
+            e.Property(u => u.Email).HasMaxLength(200).IsRequired();
+            e.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
+            e.Property(u => u.PasswordHash).HasMaxLength(400).IsRequired();
+            e.Property(u => u.Role).HasMaxLength(20).IsRequired();
+            e.HasIndex(u => u.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<AuditLogEntity>(e =>
+        {
+            e.ToTable("AuditLog");
+            e.HasKey(a => a.Id);
+            e.Property(a => a.UserEmail).HasMaxLength(200).IsRequired();
+            e.Property(a => a.Action).HasMaxLength(60).IsRequired();
+            e.Property(a => a.Detail).HasMaxLength(500).IsRequired();
+            e.Property(a => a.Ip).HasMaxLength(60).IsRequired();
+            e.HasIndex(a => a.At);
+        });
+
+        modelBuilder.Entity<UserStrategyPrefEntity>(e =>
+        {
+            e.ToTable("UserStrategyPrefs");
+            e.HasKey(x => new { x.UserId, x.Strategy });
+            e.Property(x => x.Strategy).HasConversion<string>().HasMaxLength(30);
+        });
+        modelBuilder.Entity<UserTradeSettingEntity>(e =>
+        {
+            e.ToTable("UserTradeSettings");
+            e.HasKey(x => x.UserId);
+            e.Property(x => x.DailyLossLimit).HasColumnType("decimal(18,2)");
+            e.Property(x => x.TelegramChatId).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<BrokerAccountEntity>(e =>
+        {
+            e.ToTable("BrokerAccounts");
+            e.HasKey(b => b.Id);
+            e.Property(b => b.BrokerType).HasMaxLength(20).IsRequired();
+            e.Property(b => b.Label).HasMaxLength(100).IsRequired();
+            e.Property(b => b.ClientCode).HasMaxLength(50).IsRequired();
+            e.Property(b => b.ApiKeyEnc).HasMaxLength(1000).IsRequired();
+            e.Property(b => b.ApiSecretEnc).HasMaxLength(1000).IsRequired();
+            e.Property(b => b.RedirectUri).HasMaxLength(300).IsRequired();
+            e.Property(b => b.TokenEnc).HasMaxLength(4000).IsRequired();
+            e.Property(b => b.LastMessage).HasMaxLength(300).IsRequired();
+            e.HasIndex(b => b.UserId);
         });
     }
 }

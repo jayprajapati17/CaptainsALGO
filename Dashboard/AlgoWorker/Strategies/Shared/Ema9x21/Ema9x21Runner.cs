@@ -333,6 +333,7 @@ public sealed class Ema9x21Runner
     public async Task OnOptionTickAsync(MarketTick tick, CancellationToken ct)
     {
         if (_leg is not { } leg || leg.Instrument.InstrumentKey != tick.InstrumentKey) return;
+        leg.LastTickAt = DateTimeOffset.UtcNow;
         leg.LastPremium = tick.LastTradedPrice;
 
         if (DateTimeOffset.UtcNow - leg.LastBroadcastAt >= TimeSpan.FromSeconds(1))
@@ -444,9 +445,35 @@ public sealed class Ema9x21Runner
         _logger.LogInformation("EMA 9/21 {Name}: closed {Symbol} -- {Reason} -- P&L {Pnl:N2}.", _v.Name, leg.Instrument.TradingSymbol, reason, leg.PnlRupees);
     }
 
+    /// <summary>
+    /// Safety net: if no tick for the open option arrived for 20s, re-send the subscription and take the latest 5-min candle close from REST
+    /// as the premium, so the displayed price and P&amp;L never freeze. (The trailing exit is candle-based and already reads REST.)
+    /// </summary>
+    private async Task CheckFeedAsync(Ema9x21Leg leg, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (now - leg.LastTickAt < TimeSpan.FromSeconds(20) || now - leg.LastFeedCheckAt < TimeSpan.FromSeconds(20)) return;
+        leg.LastFeedCheckAt = now;
+        _logger.LogWarning("EMA 9/21 {Name}: no tick for {Key} in {Sec:N0}s - re-subscribing and using REST candles.", _v.Name, leg.Instrument.InstrumentKey, (now - leg.LastTickAt).TotalSeconds);
+        try
+        {
+            await _ws.SubscribeAsync(leg.Instrument.InstrumentKey, ct);
+            var candles = await _rest.GetIntraday5MinCandlesAsync(leg.Instrument.InstrumentKey, ct);
+            var last = candles.OrderBy(c => c.OpenTime).LastOrDefault();
+            if (last is null || last.Close <= 0) return;
+            leg.LastPremium = last.Close;
+            await BroadcastAsync(leg, "Open", null, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "EMA 9/21 {Name}: feed fallback failed.", _v.Name);
+        }
+    }
+
     /// <summary>Timer hook: sends the running-trade update to Telegram when it is due (every TradeUpdateIntervalMinutes) while a trade is open.</summary>
     public async Task SendDueUpdateAsync(TimeSpan interval, CancellationToken ct)
     {
+        if (_leg is { } live) await CheckFeedAsync(live, ct);   // silent feed -> re-subscribe and take the premium from REST
         if (_leg is not { } leg || DateTimeOffset.UtcNow - leg.LastUpdateSentAt < interval) return;
         leg.LastUpdateSentAt = DateTimeOffset.UtcNow;
 

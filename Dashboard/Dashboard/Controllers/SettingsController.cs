@@ -11,6 +11,7 @@ namespace Dashboard.Controllers;
 /// shared DB's AppSettings table (seeded from the Worker's appsettings.json on its first start).
 /// Saving writes the rows, then asks the Worker to reload them (POST /api/settings/reload).
 /// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.SettingsEdit)]
 public sealed class SettingsController : Controller
 {
     private static readonly string[] SectionOrder = { "Telegram", "Global", "Pcr", "Dhruva", "Prajna", "Mahayog", "Vajra", "Sudarshan", "Trishul", "Trinetra", "Shatkon", "BankNifty", "Achala", "Garuda", "Kalki", "Gandiva", "Brahmastra", "Pinaka", "Upstox" };

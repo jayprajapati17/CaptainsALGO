@@ -224,6 +224,7 @@ public sealed class SudarshanTracker
         if (_active is not { IsOpen: true } position || position.Instrument.InstrumentKey != tick.InstrumentKey)
             return;
 
+        position.LastTickAt = DateTimeOffset.UtcNow;
         position.LastKnownPremium = tick.LastTradedPrice;
         if (tick.LastTradedPrice > position.PeakPremium) position.PeakPremium = tick.LastTradedPrice;
 
@@ -261,12 +262,45 @@ public sealed class SudarshanTracker
     public async Task SendDueUpdatesAsync(CancellationToken ct)
     {
         if (_active is not { IsOpen: true } position) return;
+        await CheckFeedAsync(position, ct);      // silent option feed -> re-subscribe and fall back to REST candles
+        if (!position.IsOpen) return;
         if (DateTimeOffset.UtcNow - position.LastUpdateSentAt < TimeSpan.FromMinutes(_global.TradeUpdateIntervalMinutes)) return;
 
         await _telegram.SendReversalPositionUpdateAsync(position, ct, _target.Name, _brand.Title);
         await _positionRepository.UpdateLivePremiumAsync(position.Id, position.LastKnownPremium, DateTimeOffset.UtcNow, ct);
         await _positionRepository.UpdatePeaksAsync(position.Id, position.PeakPremium, null, ct);
         position.LastUpdateSentAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// Safety net for the OPTION feed: if no tick arrived for 20s, re-send the subscription and take the latest 5-min candle close from REST
+    /// as the premium (so P&amp;L and the premium trailing stop never freeze). The spot stop-loss runs on the index feed and is unaffected.
+    /// </summary>
+    private async Task CheckFeedAsync(SudarshanPosition position, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (now - position.LastTickAt < TimeSpan.FromSeconds(20) || now - position.LastFeedCheckAt < TimeSpan.FromSeconds(20)) return;
+        position.LastFeedCheckAt = now;
+        _logger.LogWarning("{Brand}: no option tick for {Key} in {Sec:N0}s - re-subscribing and using REST candles.", _brand.Name, position.Instrument.InstrumentKey, (now - position.LastTickAt).TotalSeconds);
+        try
+        {
+            await _webSocketClient.SubscribeAsync(position.Instrument.InstrumentKey, ct);
+            var candles = await _restClient.GetIntraday5MinCandlesAsync(position.Instrument.InstrumentKey, ct);
+            var last = candles.OrderBy(c => c.OpenTime).LastOrDefault();
+            if (last is null || last.Close <= 0) return;
+            position.LastKnownPremium = last.Close;
+            if (last.High > position.PeakPremium) position.PeakPremium = last.High;
+            if (position.Mode == ReversalHoldMode.TrendHold && position.TrailingActive && position.LastKnownPremium <= position.TrailingStopPremium)
+            {
+                await CloseAsync(position, $"Trailing stop-loss hit (premium {position.TrailingStopPremium:N2}) -- detected from REST candles, live feed was silent", ct);
+                return;
+            }
+            await BroadcastAsync(position, "Open", null, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "{Brand}: feed fallback failed.", _brand.Name);
+        }
     }
 
     /// <summary>Called after every closed 5-min candle with the EMA values the signal engine has just updated.</summary>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AlgoData.Data;
+using Dashboard.Auth;
 using AlgoData.Models;
 using Dashboard.Models;
 
@@ -12,6 +13,7 @@ namespace Dashboard.Controllers;
 /// (a paper bot closes a few trades a day, so the set is small) which keeps the maths in plain C#.
 /// Each Positions row counts as one trade (an EMA signal has two legs, so it shows up as two trades).
 /// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.ViewOwn)]
 public sealed class PerformanceController : Controller
 {
     private readonly NiftyBotDbContext _db;
@@ -26,7 +28,7 @@ public sealed class PerformanceController : Controller
     private sealed record Row(StrategyType Strategy, string Underlying, DateTimeOffset EntryTime,
                               DateTimeOffset ExitTime, string? ExitReason, decimal Pnl);
 
-    public async Task<IActionResult> Index(string? strategy, string? index, string? period, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? period, string? user = null, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, true, out var parsed) && Enum.IsDefined(parsed) ? parsed : null;
 
@@ -46,8 +48,12 @@ public sealed class PerformanceController : Controller
 
         try
         {
+            var who = Dashboard.Auth.PositionScope.Who(User, user);
+            ViewData["Who"] = who;
+            ViewData["WhoOptions"] = await Dashboard.Auth.PositionScope.OptionsAsync(_db, User, ct);
             var q = _db.Positions.AsNoTracking()
-                .Where(p => p.Status == PositionStatus.Closed && p.ExitTime != null && p.FinalPnlRupees != null);
+                .Where(p => p.Status == PositionStatus.Closed && p.ExitTime != null && p.FinalPnlRupees != null)
+                .Scoped(User, who);
             if (strategyFilter is { } s) q = q.Where(p => p.Strategy == s);
             q = q.ForUnderlying(underlyingFilter);
             if (periodKey != "all")

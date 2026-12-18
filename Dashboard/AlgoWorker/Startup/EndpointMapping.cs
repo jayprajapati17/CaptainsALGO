@@ -42,6 +42,22 @@ public static class EndpointMapping
             return Results.NotFound(new { closed = false, message = $"No OPEN position found with Id {id}." });
         });
 
+        // A user closing their OWN copy of a trade (paper): closed at its last premium. The Dashboard (service key) says who is asking.
+        app.MapPost("/api/user-positions/{id:int}/close", async (int id, int userId, AlgoWorker.Services.MultiUser.UserTradeMirror mirror, IHubContext<PositionHub> hub, CancellationToken ct) =>
+        {
+            var row = await mirror.CloseChildAsync(id, userId, "Closed manually", ct);
+            if (row is null) return Results.NotFound(new { closed = false, message = $"No OPEN position {id} found for this user." });
+            await mirror.PushChildAsync(hub, row);
+            return Results.Ok(new { closed = true });
+        });
+
+        // "Send test" on My trading: a test message to the user's saved Telegram chat id.
+        app.MapPost("/api/user-telegram/test", async (int userId, AlgoWorker.Services.MultiUser.UserNotifier notifier) =>
+        {
+            var (ok, message) = await notifier.TestAsync(userId);
+            return Results.Ok(new { ok, message });
+        });
+
         app.MapGet("/api/positions/open", (IEnumerable<IStrategy> strategies) =>
             Results.Ok(strategies.SelectMany(s => s.GetOpenPositionsSnapshot())));
     }

@@ -1,0 +1,20 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in"; Layout = "_AuthLayout";
+}
+<div class="ct-card ct-card-pad ct-auth-card">
+    <h1 class="ct-title">Log in</h1>
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="ct-auth-error" role="alert">@Model.Error</div>
+    }
+    <form asp-action="Login" method="post" autocomplete="on">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <label class="ct-auth-label" for="Email">Email</label>
+        <input class="ct-input" id="Email" name="Email" type="email" value="@Model.Email" autocomplete="username" required autofocus />
+        <label class="ct-auth-label" for="Password">Password</label>
+        <input class="ct-input" id="Password" name="Password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="ct-btn ct-btn-primary ct-auth-submit">Log in</button>
+    </form>
+    <p class="ct-sub ct-auth-note">No account? Ask the admin to create one for you.</p>
+</div>

@@ -9,12 +9,17 @@ namespace AlgoWorker.Hubs;
 /// </summary>
 public static class PositionBroadcast
 {
+    /// <summary>Set by <see cref="AlgoWorker.Services.MultiUser.UserTradeMirror"/> at start-up; pushes each user's copy to that user's own group.</summary>
+    public static AlgoWorker.Services.MultiUser.UserTradeMirror? Mirror { get; set; }
+
     /// <summary>"PositionChanged": a position opened, updated (premium / stop-loss) or closed.</summary>
     public static async Task PublishAsync(IHubContext<PositionHub> hub, PositionUpdateDto dto, ILogger logger, CancellationToken ct)
     {
         try
         {
-            await hub.Clients.All.SendAsync("PositionChanged", dto, ct);
+            // The master position is the Owner's: only the Owner's connections are in this group. Users get their own copies below.
+            await hub.Clients.Group(AlgoWorker.Services.MultiUser.UserTradeMirror.MasterGroup).SendAsync("PositionChanged", dto, ct);
+            if (Mirror is not null) await Mirror.FanOutAsync(hub, dto, logger);
         }
         catch (Exception ex)
         {
