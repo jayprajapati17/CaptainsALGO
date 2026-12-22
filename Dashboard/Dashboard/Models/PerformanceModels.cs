@@ -32,7 +32,9 @@ public sealed class PerformanceViewModel
     public string? Error { get; set; }
     public string StrategyFilter { get; set; } = "all";
     public string IndexFilter { get; set; } = "all";   // all | nifty | banknifty
-    public string Period { get; set; } = "90";            // 30 | 90 | all
+    public string Period { get; set; } = "90";            // 7 | 30 | 90 | all | custom
+    public string From { get; set; } = "";
+    public string To { get; set; } = "";
 
     public PerfSlice Overall { get; set; } = new() { Label = "Overall" };
     public List<PerfDay> Days { get; set; } = new();       // trading days, oldest first
@@ -49,5 +51,8 @@ public sealed class PerformanceViewModel
     public TimeSpan? AvgHold { get; set; }
 
     public List<PerfSlice> ByStrategy { get; set; } = new();
-    public List<PerfSlice> ByExit { get; set; } = new();
+    public List<PerfSlice> ByExit { get; set; } = new();     // today's closed trades only
+    public List<PerfDay> MonthDays { get; set; } = new();    // current month (IST), for the small calendar
+    public DateOnly MonthStart { get; set; }
+    public decimal MonthPnl { get; set; }
 }

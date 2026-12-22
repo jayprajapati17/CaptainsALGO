@@ -25,7 +25,7 @@ else
         </p>
         <form asp-action="Save" method="post">
             <div class="ct-table-wrap">
-                <table class="ct-table ct-compact">
+                <table class="ct-table ct-compact" data-paginate="10">
                     <thead><tr><th>Strategy</th><th>Copy it</th><th>Lots</th></tr></thead>
                     <tbody>
                         @for (var i = 0; i < Model.Rows.Count; i++)

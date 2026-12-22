@@ -1,9 +1,10 @@
 ﻿@model LoginViewModel
 @{
-    ViewData["Title"] = "Log in"; Layout = "_AuthLayout";
+    ViewData["Title"] = "Log in"; Layout = "_AuthLayout"; ViewData["Split"] = true;
 }
-<div class="ct-card ct-card-pad ct-auth-card">
-    <h1 class="ct-title">Log in</h1>
+<div class="sp-card">
+    <h1 class="ct-title">Welcome back</h1>
+    <p class="ct-sub">Log in to your trading desk.</p>
     @if (!string.IsNullOrEmpty(Model.Error))
     {
         <div class="ct-auth-error" role="alert">@Model.Error</div>

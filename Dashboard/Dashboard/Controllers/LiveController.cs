@@ -87,10 +87,11 @@ public sealed class LiveController : Controller
 
     /// <summary>Start, stop or restart the Worker's Windows service. Needs the X-CT-Action header, which a cross-site form cannot send.</summary>
     [HttpPost, Microsoft.AspNetCore.Authorization.Authorize(Policy = Permissions.WorkerControl)]
-    public async Task<IActionResult> WorkerAction(string? action, CancellationToken ct)
+    public async Task<IActionResult> WorkerAction(string? op, CancellationToken ct)
     {
+        // The parameter must not be called "action": that name is a reserved MVC route value (it would always bind to "WorkerAction").
         if (Request.Headers["X-CT-Action"] != "1") return BadRequest(new { ok = false, message = "Bad request." });
-        action = (action ?? "").ToLowerInvariant();
+        var action = (op ?? "").ToLowerInvariant();
         var problem = await _workerControl.RequestAsync(action, ct);
         if (problem is not null) return Conflict(new { ok = false, message = problem });
         await _audit.WriteAsync("Worker." + char.ToUpperInvariant(action[0]) + action[1..], $"Worker service {action} requested", User.UserId(), User.Email(), ct);

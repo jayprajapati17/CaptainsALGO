@@ -28,7 +28,7 @@ public sealed class HistoryController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index(string? strategy, string? index, string? from, string? to, string? sort, string? user = null, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? from, string? to, string? sort, string? user = null, int page = 1, string? all = null, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
             ? parsed
@@ -42,6 +42,12 @@ public sealed class HistoryController : Controller
         DateOnly? toDate = DateOnly.TryParse(to, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : null;
         if (fromDate is { } ff && toDate is { } tt && ff > tt) (fromDate, toDate) = (toDate, fromDate);
 
+        // Default view = the last 30 days (today included). "ALL" (all=1) = the whole history. A From/To pick = exactly that range.
+        var showAll = all == "1";
+        var isDefault = !showAll && fromDate is null && toDate is null;
+        if (showAll) { fromDate = null; toDate = null; }
+        else if (isDefault) fromDate = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToIst().DateTime).AddDays(-29);
+
         var sortKey = (sort ?? "time").ToLowerInvariant();
         if (sortKey is not ("time" or "pnl_desc" or "pnl_asc")) sortKey = "time";
 
@@ -52,7 +58,9 @@ public sealed class HistoryController : Controller
             To = toDate?.ToString("yyyy-MM-dd") ?? "",
             IndexFilter = indexKey,
             Sort = sortKey,
-            PageSize = PageSize
+            PageSize = PageSize,
+            IsAll = showAll,
+            IsDefault = isDefault
         };
 
         try

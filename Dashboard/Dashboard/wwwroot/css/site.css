@@ -5004,7 +5004,7 @@ h1, h2, h3, h4 {
     }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 1100px) {
     .tn-in {
         padding: 8px 16px;
         gap: 10px;
@@ -5143,4 +5143,771 @@ h1, h2, h3, h4 {
     .tn * {
         transition: none !important;
     }
+}
+
+/* ====================================================================
+   Refresh: Manrope + indigo palette, max-width pages, scroll, forms
+   ==================================================================== */
+:root {
+    --page-max: 1320px;
+    --font-head: 'Manrope', system-ui, sans-serif;
+    --font-ui: 'Manrope', system-ui, sans-serif;
+    --font-num: 'Manrope', system-ui, sans-serif;
+    --bg: #F4F5FB;
+    --surface: #FFFFFF;
+    --surface-sunken: #ECEEF8;
+    --border: #D8DBEA;
+    --border-soft: #E6E8F4;
+    --border-strong: #BFC4DC;
+    --ink: #12142B;
+    --ink-2: #2E3150;
+    --ink-muted: #565B78;
+    --teal: #4338CA;
+    --teal-ink: #3730A3;
+    --teal-tint: #E8E6FB;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #0F1120;
+        --surface: #181B30;
+        --surface-sunken: #131526;
+        --border: #2A2E4A;
+        --border-soft: #22253E;
+        --border-strong: #3A3F62;
+        --ink: #ECEEFB;
+        --ink-2: #C9CCE6;
+        --ink-muted: #9AA0C4;
+        --teal: #A5A0FF;
+        --teal-ink: #BDB9FF;
+        --teal-tint: #25234F;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #0F1120;
+    --surface: #181B30;
+    --surface-sunken: #131526;
+    --border: #2A2E4A;
+    --border-soft: #22253E;
+    --border-strong: #3A3F62;
+    --ink: #ECEEFB;
+    --ink-2: #C9CCE6;
+    --ink-muted: #9AA0C4;
+    --teal: #A5A0FF;
+    --teal-ink: #BDB9FF;
+    --teal-tint: #25234F;
+}
+
+body {
+    font-family: var(--font-ui);
+}
+
+.ct-input, td, th, .ct-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.ct-input {
+    font-family: var(--font-ui);
+}
+
+/* one max width for every page, centred */
+.ct-main {
+    max-width: var(--page-max);
+    width: 100%;
+    margin-inline: auto;
+    flex: none;
+    box-sizing: border-box;
+}
+
+.tn-in {
+    max-width: var(--page-max);
+    padding-inline: 36px;
+}
+
+.tn-links {
+    flex-wrap: nowrap;
+}
+
+.tn-brand-text .ct-brand-sub {
+    white-space: nowrap;
+}
+
+html {
+    overflow-x: clip;
+}
+
+@media (max-width: 1600px) {
+    .tn-signout-text {
+        display: none;
+    }
+
+    .tn-signout {
+        padding: 0 12px;
+    }
+
+    .tn-uname {
+        display: none;
+    }
+
+    .tn-chip {
+        padding-right: 3px;
+    }
+}
+
+@media (max-width: 1240px) {
+    .tn-token-label {
+        display: none;
+    }
+
+    .tn-links > a, .tn-morebtn {
+        padding: 9px 9px;
+    }
+}
+
+/* scrollbars where content can overflow */
+.ct-table-wrap, .ct-card:has(table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+    .ct-table-wrap table {
+        min-width: 520px;
+    }
+
+.oc-scroll {
+    overflow: auto;
+}
+
+pre, .ct-code {
+    overflow-x: auto;
+}
+
+/* forms */
+select.ct-input, textarea.ct-input {
+    width: 100%;
+    font-family: var(--font-ui);
+}
+
+textarea.ct-input {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.ct-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .ct-form .ct-input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .ct-form .ct-btn {
+        align-self: flex-start;
+        margin-top: 8px;
+    }
+
+.ct-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.ct-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.ct-card-title {
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--teal);
+}
+
+@media (max-width: 600px) {
+    .ct-main {
+        padding: 20px 16px;
+    }
+
+    .ct-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Page scroll: the old rail layout locked html/body (overflow:hidden, 100vh) and scrolled inside .ct-main.
+   With the top nav the normal browser scrollbar is used, so undo the lock. */
+@media (min-width: 768px) {
+    html, body {
+        height: auto;
+        overflow-y: visible;
+    }
+
+    .ct-shell {
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .ct-main {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 767px) {
+    .tn-in {
+        padding-inline: 16px;
+    }
+}
+
+.ct-main > * {
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Top bar: never let the links run under the account area */
+.tn-signout-text, .tn-token-label {
+    display: none;
+}
+
+.tn-signout {
+    padding: 0 12px;
+}
+
+.tn-token {
+    flex: none;
+    white-space: nowrap;
+}
+
+.tn-links {
+    overflow: visible;
+    margin-right: 8px;
+}
+
+.tn-panel {
+    gap: 10px;
+}
+
+@media (max-width: 1100px) {
+    .tn-token-label {
+        display: inline;
+    }
+
+    .tn-signout-text {
+        display: inline;
+    }
+}
+
+/* Performance: small calendar + pager */
+.cal-card {
+    max-width: 340px;
+}
+
+.cal-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cal-total {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.cal {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.cal-dow {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: center;
+}
+
+.cal-cell {
+    aspect-ratio: 1;
+    max-height: 44px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+}
+
+    .cal-cell.off {
+        background: transparent;
+    }
+
+    .cal-cell.g {
+        background: color-mix(in srgb, var(--gain) calc(var(--a) * 1%), var(--surface));
+        color: var(--ink);
+    }
+
+    .cal-cell.l {
+        background: color-mix(in srgb, var(--loss) calc(var(--a) * 1%), var(--surface));
+        color: var(--ink);
+    }
+
+    .cal-cell .tip {
+        position: absolute;
+        bottom: calc(100% + 4px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .12s;
+        z-index: 5;
+    }
+
+    .cal-cell:hover .tip, .cal-cell:focus .tip {
+        opacity: 1;
+    }
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+    .pager .ct-btn:disabled {
+        opacity: .45;
+        cursor: default;
+    }
+
+/* Brokers: add-account form */
+.bk-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin-top: 14px;
+}
+
+.bk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+    .bk-field[hidden] {
+        display: none;
+    }
+
+.bk-wide, .bk-actions {
+    grid-column: 1 / -1;
+}
+
+.bk-field .ct-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.bk-hint {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+
+    .bk-hint code {
+        word-break: break-all;
+    }
+
+@media (max-width: 640px) {
+    .bk-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Login: split view */
+.sp {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.sp-art {
+    background: linear-gradient(155deg, #3730A3 0%, #4338CA 55%, #6D5FF0 100%);
+    color: #fff;
+    padding: 40px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+    .sp-art::before, .sp-art::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,.07);
+    }
+
+    .sp-art::before {
+        width: 420px;
+        height: 420px;
+        right: -140px;
+        top: -120px;
+    }
+
+    .sp-art::after {
+        width: 320px;
+        height: 320px;
+        left: -110px;
+        bottom: -110px;
+    }
+
+    .sp-art > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.sp-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 20px;
+}
+
+    .sp-brand .ct-brand-mark {
+        background: #fff;
+        color: #4338CA;
+    }
+
+.sp-copy {
+    max-width: 460px;
+}
+
+    .sp-copy h2 {
+        font-size: 36px;
+        line-height: 1.15;
+        font-weight: 800;
+        margin: 0 0 14px;
+        color: #fff;
+    }
+
+    .sp-copy p {
+        font-size: 16px;
+        line-height: 1.55;
+        color: rgba(255,255,255,.85);
+        margin: 0 0 22px;
+    }
+
+    .sp-copy ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .sp-copy li {
+        padding-left: 28px;
+        position: relative;
+        font-weight: 600;
+    }
+
+        .sp-copy li::before {
+            content: "\2713";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.2);
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+        }
+
+.sp-foot {
+    font-size: 13px;
+    color: rgba(255,255,255,.7);
+}
+
+.sp-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background: var(--bg);
+}
+
+.sp-theme {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.sp-form-in {
+    width: 100%;
+    max-width: 400px;
+}
+
+.sp-card .ct-title {
+    font-size: 30px;
+    margin: 0 0 4px;
+}
+
+.sp-card .ct-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+}
+
+.sp-card .ct-auth-submit {
+    padding: 12px;
+}
+
+.sp-mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    font-weight: 800;
+}
+
+@media (max-width: 860px) {
+    .sp {
+        grid-template-columns: 1fr;
+    }
+
+    .sp-art {
+        display: none;
+    }
+
+    .sp-mobile-brand {
+        display: flex;
+    }
+
+    .sp-form {
+        align-items: flex-start;
+        padding-top: 12vh;
+    }
+}
+
+/* Performance: By strategy and By exit reason side by side */
+.perf-breakdown, .perf-breakdown:has(.perf-table-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+    .perf-breakdown .perf-table-card {
+        min-width: 0;
+    }
+
+    .perf-breakdown .perf-table th, .perf-breakdown .perf-table td {
+        padding-inline: 8px;
+    }
+
+        .perf-breakdown .perf-table td:first-child {
+            white-space: normal;
+            max-width: 220px;
+        }
+
+@media (max-width: 1000px) {
+    .perf-breakdown, .perf-breakdown:has(.perf-table-card) {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Top bar fixed to the window */
+:root {
+    --nav-h: 64px;
+}
+
+.tn {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+}
+
+@media (max-width: 1100px) {
+    .tn {
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+}
+
+.ct-shell {
+    padding-top: var(--nav-h);
+}
+
+.ct-auth-body:has(.tn-plain) {
+    padding-top: var(--nav-h);
+    box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+    :root {
+        --nav-h: 58px;
+    }
+}
+
+/* Performance: Daily P&L beside the calendar */
+.perf-daily-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: start;
+}
+
+    .perf-daily-row > section {
+        min-width: 0;
+    }
+
+    .perf-daily-row .cal-card {
+        max-width: none;
+    }
+
+    .perf-daily-row .perf-col {
+        max-width: 40px;
+    }
+
+@media (max-width: 1000px) {
+    .perf-daily-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .perf-daily-row .cal-card {
+            max-width: 380px;
+        }
+}
+
+.ct-btn-on {
+    background: var(--teal-tint);
+    color: var(--teal-ink);
+    border-color: var(--teal);
+    font-weight: 700;
+}
+
+.ct-head {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.ct-daterange {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px 12px;
+}
+
+    .ct-daterange label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-2);
+    }
+
+/* Live: connection / market / last tick shown as a label in the header, above the Worker control */
+.ct-head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.strip.strip-label {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    gap: 4px 18px;
+    justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+    .ct-head-right {
+        align-items: flex-start;
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .strip.strip-label {
+        justify-content: flex-start;
+    }
+}
+
+/* Live: smaller Nifty / Bank Nifty / Open P&L cards */
+.ixrow {
+    gap: 12px;
+}
+
+.ixc {
+    padding: 12px 16px;
+    gap: 4px;
+    border-radius: 12px;
+}
+
+.ixc-px .ix-px {
+    font-size: 22px;
+}
+
+.ixc-lv {
+    font-size: 12px;
+    gap: 2px 16px;
+}
+
+    .ixc-lv:first-of-type {
+        margin-top: 6px;
+    }
+
+    .ixc-lv b {
+        font-size: 13px;
+    }
+
+.ixc-next {
+    font-size: 11px;
+}
+
+.pl-card {
+    padding: 12px 16px;
+    gap: 4px;
+    border-radius: 12px;
+}
+
+.pl-card-value {
+    font-size: 22px;
+}
+
+.pl-card-sub {
+    font-size: 11px;
 }

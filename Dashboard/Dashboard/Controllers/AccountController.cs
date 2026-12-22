@@ -147,7 +147,42 @@ public sealed class AccountController : Controller
     public async Task<IActionResult> ChangePassword(CancellationToken ct)
     {
         var u = await CurrentUserAsync(ct);
-        return View(new ChangePasswordViewModel { Forced = u?.MustChangePassword == true });
+        if (u is null) return RedirectToAction(nameof(Login));
+        if (!u.MustChangePassword) return RedirectToAction(nameof(Profile));   // the form lives on the profile page
+        return View(new ChangePasswordViewModel { Forced = true });
+    }
+
+    // ------------------------------------------------------------------ my profile (name, account facts, change password)
+    [HttpGet]
+    public async Task<IActionResult> Profile(CancellationToken ct)
+    {
+        var u = await CurrentUserAsync(ct);
+        if (u is null) return RedirectToAction(nameof(Login));
+        return View("ChangePassword", ProfileVm(u, new ChangePasswordViewModel()));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateProfile(string? displayName, CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        if (user is null) return RedirectToAction(nameof(Login));
+        var name = (displayName ?? "").Trim();
+        if (name.Length is 0 or > 100)
+            return View("ChangePassword", ProfileVm(user, new ChangePasswordViewModel { Error = "Enter your name (up to 100 characters)." }));
+        user.DisplayName = name;
+        await _db.SaveChangesAsync(ct);
+        AuthSetup.Forget(_cache, user.Id);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, AuthSetup.BuildPrincipal(user));
+        await _audit.WriteAsync("Profile.Updated", "Changed own display name", user.Id, user.Email, ct);
+        TempData["Flash"] = "Profile saved.";
+        return RedirectToAction(nameof(Profile));
+    }
+
+    private static ChangePasswordViewModel ProfileVm(UserEntity u, ChangePasswordViewModel vm)
+    {
+        vm.IsProfile = true; vm.Forced = false;
+        vm.DisplayName = u.DisplayName; vm.Email = u.Email; vm.RoleName = u.Role; vm.LastLoginAt = u.LastLoginAt;
+        return vm;
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -156,6 +191,7 @@ public sealed class AccountController : Controller
         var user = await CurrentUserAsync(ct);
         if (user is null) return RedirectToAction(nameof(Login));
         vm.Forced = user.MustChangePassword;
+        if (!vm.Forced) ProfileVm(user, vm);
         var current = vm.Current ?? ""; var next = vm.NewPassword ?? ""; var confirm = vm.Confirm ?? "";
         vm.Current = ""; vm.NewPassword = ""; vm.Confirm = "";
 
@@ -165,6 +201,7 @@ public sealed class AccountController : Controller
         var problem = PasswordTools.Validate(next);
         if (problem is not null) { vm.Error = problem; return View(vm); }
 
+        var wasForced = user.MustChangePassword;
         user.PasswordHash = PasswordTools.Hash(next);
         user.MustChangePassword = false; user.FailedLogins = 0; user.LockedUntil = null;
         await _db.SaveChangesAsync(ct);
@@ -172,7 +209,7 @@ public sealed class AccountController : Controller
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, AuthSetup.BuildPrincipal(user));   // new stamp, so this session stays valid
         await _audit.WriteAsync("Password.Changed", "Changed own password", user.Id, user.Email, ct);
         TempData["Flash"] = "Password changed.";
-        return RedirectToAction("Index", "Live");
+        return wasForced ? RedirectToAction("Index", "Live") : RedirectToAction(nameof(Profile));
     }
 
     // ------------------------------------------------------------------ helpers

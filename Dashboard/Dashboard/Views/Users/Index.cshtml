@@ -2,7 +2,13 @@
 @{
     ViewData["Title"] = "Users";
 }
-<div class="ct-head"><h1 class="ct-title">Users</h1></div>
+<div class="ct-head">
+    <h1 class="ct-title">Users</h1>
+    @if (User.Can(Dashboard.Auth.Permissions.AuditView))
+    {
+        <a class="ct-btn" style="margin-left:auto" asp-controller="Users" asp-action="Audit">Audit log</a>
+    }
+</div>
 @if (!string.IsNullOrEmpty(Model.Message))
 {
     <div class="ct-auth-ok" role="status">@Model.Message</div>
@@ -32,7 +38,7 @@
 </div>
 
 <div class="ct-card ct-table-wrap">
-    <table class="ct-table ct-compact">
+    <table class="ct-table ct-compact" data-paginate="10">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Live approved</th><th></th></tr></thead>
         <tbody>
             @foreach (var u in Model.Users)

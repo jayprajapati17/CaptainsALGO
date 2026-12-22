@@ -19,28 +19,28 @@
             <div class="ct-eyebrow">@AlgoData.Models.MarketTime.Today.ToString("ddd, dd MMM yyyy")<span class="ct-clock" id="liveClock"></span></div>
             <h1 class="ct-title">Live trading</h1>
         </div>
-        @if (User.Can(Permissions.WorkerControl))
-        {
-            <div class="wk-ctl" id="workerCtl" data-status-url="@Url.Action("WorkerStatus", "Live")" data-action-url="@Url.Action("WorkerAction", "Live")">
-                <span class="wk-state" role="status" aria-live="polite"><i class="status-dot status-connecting" id="wkDot"></i><span id="wkText">Worker: checking...</span></span>
-                <div class="wk-drop" id="wkDrop">
-                    <button type="button" class="btn-wk" id="wkToggle" aria-haspopup="true" aria-expanded="false" aria-controls="wkMenu">Worker control <span aria-hidden="true">&#9662;</span></button>
-                    <div class="wk-menu" id="wkMenu" role="menu">
-                        <button type="button" role="menuitem" data-wk="start" disabled>Start</button>
-                        <button type="button" role="menuitem" data-wk="restart" disabled>Restart</button>
-                        <button type="button" role="menuitem" data-wk="stop" class="wk-danger" disabled>Stop</button>
+        <div class="ct-head-right">
+            <div class="strip strip-phone strip-label" role="status" aria-live="polite">
+                <span class="strip-item"><i class="status-dot status-connecting" data-sys="dot"></i><b data-sys="status">Connecting...</b></span>
+                <span class="strip-item">Market <b class="strip-val" data-sys="market">&hellip;</b></span>
+                <span class="strip-item" data-sys-wrap="tick">Last tick <b class="strip-val num" data-sys="tick">&mdash;</b></span>
+            </div>
+            @if (User.Can(Permissions.WorkerControl))
+            {
+                <div class="wk-ctl" id="workerCtl" data-status-url="@Url.Action("WorkerStatus", "Live")" data-action-url="@Url.Action("WorkerAction", "Live")">
+                    <span class="wk-state" role="status" aria-live="polite"><i class="status-dot status-connecting" id="wkDot"></i><span id="wkText">Worker: checking...</span></span>
+                    <div class="wk-drop" id="wkDrop">
+                        <button type="button" class="btn-wk" id="wkToggle" aria-haspopup="true" aria-expanded="false" aria-controls="wkMenu">Worker control <span aria-hidden="true">&#9662;</span></button>
+                        <div class="wk-menu" id="wkMenu" role="menu">
+                            <button type="button" role="menuitem" data-wk="start" disabled>Start</button>
+                            <button type="button" role="menuitem" data-wk="restart" disabled>Restart</button>
+                            <button type="button" role="menuitem" data-wk="stop" class="wk-danger" disabled>Stop</button>
+                        </div>
                     </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     </header>
-
-    @* ---------- Status strip: Worker connection, market state and last tick (shown at every width now that the side rail is gone). ---------- *@
-    <div class="strip strip-phone" role="status" aria-live="polite">
-        <span class="strip-item"><i class="status-dot status-connecting" data-sys="dot"></i><b data-sys="status">Connecting...</b></span>
-        <span class="strip-item">Market <b class="strip-val" data-sys="market">&hellip;</b></span>
-        <span class="strip-item" data-sys-wrap="tick">Last tick <b class="strip-val num" data-sys="tick">&mdash;</b></span>
-    </div>
 
     @if (Model.WorkerError is not null)
     {

@@ -53,7 +53,7 @@
         if (!confirm(warn[action])) return;
         btns.forEach(x => { x.disabled = true; });
         try {
-            const r = await fetch(root.dataset.actionUrl + '?action=' + encodeURIComponent(action), {
+            const r = await fetch(root.dataset.actionUrl + '?op=' + encodeURIComponent(action), {
                 method: 'POST', credentials: 'same-origin', headers: { 'X-CT-Action': '1' }
             });
             const j = await r.json().catch(() => ({}));

@@ -28,7 +28,7 @@ public sealed class PerformanceController : Controller
     private sealed record Row(StrategyType Strategy, string Underlying, DateTimeOffset EntryTime,
                               DateTimeOffset ExitTime, string? ExitReason, decimal Pnl);
 
-    public async Task<IActionResult> Index(string? strategy, string? index, string? period, string? user = null, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? strategy, string? index, string? period, string? from = null, string? to = null, string? user = null, CancellationToken ct = default)
     {
         StrategyType? strategyFilter = Enum.TryParse<StrategyType>(strategy, true, out var parsed) && Enum.IsDefined(parsed) ? parsed : null;
 
@@ -37,13 +37,20 @@ public sealed class PerformanceController : Controller
         string? underlyingFilter = indexKey == "nifty" ? Underlyings.Nifty50 : indexKey == "banknifty" ? Underlyings.BankNifty : null;
 
         var periodKey = (period ?? "90").ToLowerInvariant();
-        if (periodKey is not ("30" or "90" or "all")) periodKey = "90";
+        if (periodKey is not ("7" or "30" or "90" or "all")) periodKey = "90";
+        DateOnly? fromDate = DateOnly.TryParse(from, System.Globalization.CultureInfo.InvariantCulture, out var fd0) ? fd0 : null;
+        DateOnly? toDate = DateOnly.TryParse(to, System.Globalization.CultureInfo.InvariantCulture, out var td0) ? td0 : null;
+        if (fromDate is { } a0 && toDate is { } b0 && a0 > b0) (fromDate, toDate) = (toDate, fromDate);
+        var custom = fromDate is not null || toDate is not null;
+        if (custom) periodKey = "custom";
 
         var vm = new PerformanceViewModel
         {
             StrategyFilter = strategyFilter?.ToString().ToLowerInvariant() ?? "all",
             IndexFilter = indexKey,
-            Period = periodKey
+            Period = periodKey,
+            From = fromDate?.ToString("yyyy-MM-dd") ?? "",
+            To = toDate?.ToString("yyyy-MM-dd") ?? ""
         };
 
         try
@@ -56,10 +63,16 @@ public sealed class PerformanceController : Controller
                 .Scoped(User, who);
             if (strategyFilter is { } s) q = q.Where(p => p.Strategy == s);
             q = q.ForUnderlying(underlyingFilter);
-            if (periodKey != "all")
+            var qAllPeriods = q;   // the calendar always shows the current month, whatever the period chip says
+            if (custom)
             {
-                var from = MarketTime.StartOfDay(MarketTime.Today.AddDays(-(int.Parse(periodKey) - 1)));
-                q = q.Where(p => p.ExitTime >= from);
+                if (fromDate is { } fdx) { var st = MarketTime.StartOfDay(fdx); q = q.Where(p => p.ExitTime >= st); }
+                if (toDate is { } tdx) { var en = MarketTime.StartOfDay(tdx.AddDays(1)); q = q.Where(p => p.ExitTime < en); }
+            }
+            else if (periodKey != "all")
+            {
+                var since = MarketTime.StartOfDay(MarketTime.Today.AddDays(-(int.Parse(periodKey) - 1)));
+                q = q.Where(p => p.ExitTime >= since);
             }
 
             var rows = (await q
@@ -70,6 +83,17 @@ public sealed class PerformanceController : Controller
                 .ToList();
 
             Fill(vm, rows);
+
+            var todayIst = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToIst().DateTime);
+            vm.MonthStart = new DateOnly(todayIst.Year, todayIst.Month, 1);
+            var monthFrom = new DateTimeOffset(vm.MonthStart.Year, vm.MonthStart.Month, 1, 0, 0, 0, TimeSpan.FromHours(5.5));
+            var monthRows = await qAllPeriods.Where(p => p.ExitTime >= monthFrom)
+                .Select(p => new { ExitTime = p.ExitTime!.Value, Pnl = p.FinalPnlRupees!.Value }).ToListAsync(ct);
+            vm.MonthDays = monthRows
+                .GroupBy(r => DateOnly.FromDateTime(r.ExitTime.ToIst().DateTime))
+                .OrderBy(g => g.Key)
+                .Select(g => new PerfDay { Day = g.Key, Pnl = g.Sum(r => r.Pnl), Trades = g.Count() }).ToList();
+            vm.MonthPnl = vm.MonthDays.Sum(d => d.Pnl);
         }
         catch (Exception ex)
         {
@@ -136,7 +160,9 @@ public sealed class PerformanceController : Controller
 
         vm.ByStrategy = rows.GroupBy(r => (r.Strategy, r.Underlying)).OrderBy(g => g.Key.Underlying).ThenBy(g => g.Key.Strategy)
             .Select(g => Slice(Display.Strategy(g.Key.Strategy, g.Key.Underlying), g)).ToList();
-        vm.ByExit = rows.GroupBy(r => string.IsNullOrWhiteSpace(r.ExitReason) ? "Unknown" : r.ExitReason!)
+        var today = DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToIst().DateTime);
+        vm.ByExit = rows.Where(r => DateOnly.FromDateTime(r.ExitTime.ToIst().DateTime) == today)
+            .GroupBy(r => string.IsNullOrWhiteSpace(r.ExitReason) ? "Unknown" : r.ExitReason!)
             .Select(g => Slice(g.Key, g)).OrderByDescending(x => x.Trades).ToList();
     }
 }

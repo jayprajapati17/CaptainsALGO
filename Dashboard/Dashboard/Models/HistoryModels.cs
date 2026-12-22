@@ -39,6 +39,8 @@ public sealed class HistoryViewModel
     public int TotalRows { get; set; }
     public decimal TotalPnl { get; set; }
     public int TotalPages { get; set; } = 1;
+    public bool IsAll { get; set; }        // "ALL" button: whole history
+    public bool IsDefault { get; set; }    // no choice made: the last 30 days, without the overall P&L
 
     public List<HistoryRow> Rows { get; set; } = new();
 }

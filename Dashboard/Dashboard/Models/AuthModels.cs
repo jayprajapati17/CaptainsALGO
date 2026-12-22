@@ -27,6 +27,13 @@ public sealed class ChangePasswordViewModel
     public bool Forced { get; set; }
     public string? Error { get; set; }
     public string? Message { get; set; }
+
+    // Profile page (the change-password form lives on it)
+    public bool IsProfile { get; set; }
+    public string DisplayName { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string RoleName { get; set; } = "";
+    public DateTimeOffset? LastLoginAt { get; set; }
 }
 
 public sealed class UserRow

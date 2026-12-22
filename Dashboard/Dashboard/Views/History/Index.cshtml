@@ -9,8 +9,9 @@
         {
             strategy = strategy ?? Model.StrategyFilter,
             index = index ?? Model.IndexFilter,
-            from = Model.From,
-            to = Model.To,
+            from = Model.IsDefault ? "" : Model.From,
+            to = Model.IsDefault ? "" : Model.To,
+            all = Model.IsAll ? "1" : null,
             sort = sort ?? Model.Sort,
             user = who ?? (ViewData["Who"] as string ?? ""),
             page
@@ -44,10 +45,8 @@
         <label>From <input type="date" class="ct-input" name="from" value="@Model.From" /></label>
         <label>To <input type="date" class="ct-input" name="to" value="@Model.To" /></label>
         <button type="submit" class="ct-btn ct-btn-primary border-0">Apply</button>
-        @if (Model.From != "" || Model.To != "")
-        {
-            <a class="ct-btn" href="@Url.Action("Index", "History", new { strategy = Model.StrategyFilter, index = Model.IndexFilter, sort = Model.Sort })">Clear</a>
-        }
+        <a class="ct-btn @(Model.IsDefault ? "ct-btn-on" : "")" href="@Url.Action("Index", "History", new { strategy = Model.StrategyFilter, index = Model.IndexFilter, sort = Model.Sort, user = ViewData["Who"] as string ?? "" })">Last 30 days</a>
+        <a class="ct-btn @(Model.IsAll ? "ct-btn-on" : "")" href="@Url.Action("Index", "History", new { strategy = Model.StrategyFilter, index = Model.IndexFilter, sort = Model.Sort, user = ViewData["Who"] as string ?? "", all = "1" })">ALL</a>
     </form>
 </header>
 
@@ -56,11 +55,11 @@
     <div class="alert alert-warning py-2 mb-0" role="alert">@Model.Error</div>
 }
 
-@* ---------- Total P&L for the current filter ---------- *@
+@* ---------- Total P&L for exactly what the filters show (default = last 30 days) ---------- *@
 <section class="ct-card ct-stat ct-stat-inline">
-    <span class="ct-stat-label">Total P&amp;L</span>
+    <span class="ct-stat-label">@(Model.IsAll ? "Total P&L · all history" : Model.IsDefault ? "Total P&L · last 30 days" : "Total P&L · selected range")</span>
     <span class="ct-stat-value @Display.PnlClass(Model.TotalPnl)">@Display.Money(Model.TotalPnl)</span>
-    <span class="ct-sub">@Model.TotalRows closed @(Model.TotalRows == 1 ? "trade" : "trades") in this view</span>
+    <span class="ct-sub">@Model.TotalRows closed @(Model.TotalRows == 1 ? "trade" : "trades") &middot; follows the user, index, strategy and date filters</span>
 </section>
 
 @* ---------- Trades ---------- *@

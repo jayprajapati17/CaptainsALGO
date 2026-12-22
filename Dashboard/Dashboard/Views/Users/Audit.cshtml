@@ -2,9 +2,9 @@
 @{
     ViewData["Title"] = "Audit log";
 }
-<div class="ct-head"><h1 class="ct-title">Audit log</h1><p class="ct-sub">Latest 300 events: logins, password changes and user changes.</p></div>
+<div class="ct-head"><a class="ct-btn" asp-controller="Users" asp-action="Index">&larr; Back to Users</a><h1 class="ct-title">Audit log</h1><p class="ct-sub">Latest 300 events: logins, password changes and user changes.</p></div>
 <div class="ct-card ct-table-wrap">
-    <table class="ct-table ct-compact">
+    <table class="ct-table ct-compact" data-paginate="25">
         <thead><tr><th>Time</th><th>User</th><th>Event</th><th>Detail</th><th>IP</th></tr></thead>
         <tbody>
             @foreach (var a in Model.Rows)

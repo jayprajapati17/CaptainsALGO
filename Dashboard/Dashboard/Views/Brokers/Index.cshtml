@@ -13,18 +13,10 @@
 }
 
 <div class="ct-card ct-card-pad">
-    <h2 class="ct-users-h">Market data feed</h2>
-    <p class="ct-sub">Prices for everyone come from one shared Upstox feed that the owner connects with the token button in the side panel. Your own broker below is for your orders and is not used for the feed.</p>
-</div>
-
-<div class="ct-card ct-card-pad ct-users-create">
-    <h2 class="ct-users-h">Add a broker account</h2>
-    <p class="ct-sub">
-        Paper trading only for now: nothing here places a real order. Keys are stored encrypted and are never shown again.
-        For Upstox and Zerodha, register this redirect URL in the broker's developer console exactly as written: <code>@Model.DefaultRedirect</code>
-    </p>
-    <form asp-action="Add" method="post" class="ct-users-form">
-        <div>
+    <h2 class="ct-card-title">Add a broker account</h2>
+    <p class="ct-sub">Paper trading only for now: nothing here places a real order. Keys are stored encrypted and are never shown again.</p>
+    <form asp-action="Add" method="post" class="bk-form" autocomplete="off">
+        <div class="bk-field">
             <label class="ct-auth-label" for="brokerType">Broker</label>
             <select class="ct-input" id="brokerType" name="brokerType">
                 <option>Zerodha</option>
@@ -32,17 +24,52 @@
                 <option>Upstox</option>
             </select>
         </div>
-        <div><label class="ct-auth-label" for="label">Label</label><input class="ct-input" id="label" name="label" maxlength="100" placeholder="e.g. My Zerodha" /></div>
-        <div><label class="ct-auth-label" for="apiKey">API key <span class="ct-sub">(not needed for Dhan)</span></label><input class="ct-input" id="apiKey" name="apiKey" autocomplete="off" /></div>
-        <div><label class="ct-auth-label" for="apiSecret">API secret <span class="ct-sub">(not needed for Dhan)</span></label><input class="ct-input" id="apiSecret" name="apiSecret" type="password" autocomplete="new-password" /></div>
-        <div><label class="ct-auth-label" for="clientCode">Client ID <span class="ct-sub">(Dhan, optional)</span></label><input class="ct-input" id="clientCode" name="clientCode" autocomplete="off" /></div>
-        <div><label class="ct-auth-label" for="redirectUri">Redirect URL <span class="ct-sub">(leave blank to use the one above)</span></label><input class="ct-input" id="redirectUri" name="redirectUri" /></div>
-        <div class="ct-users-go"><button type="submit" class="ct-btn ct-btn-primary">Add account</button></div>
+        <div class="bk-field">
+            <label class="ct-auth-label" for="label">Label</label>
+            <input class="ct-input" id="label" name="label" maxlength="100" placeholder="e.g. My Zerodha" />
+        </div>
+        <div class="bk-field" data-for="Zerodha Upstox">
+            <label class="ct-auth-label" for="apiKey">API key</label>
+            <input class="ct-input" id="apiKey" name="apiKey" autocomplete="off" />
+        </div>
+        <div class="bk-field" data-for="Zerodha Upstox">
+            <label class="ct-auth-label" for="apiSecret">API secret</label>
+            <input class="ct-input" id="apiSecret" name="apiSecret" type="password" autocomplete="new-password" />
+        </div>
+        <div class="bk-field" data-for="Dhan">
+            <label class="ct-auth-label" for="clientCode">Client ID <span class="ct-sub">(optional)</span></label>
+            <input class="ct-input" id="clientCode" name="clientCode" autocomplete="off" />
+            <span class="bk-hint">Dhan uses an access token. Paste it after adding the account.</span>
+        </div>
+        <div class="bk-field bk-wide" data-for="Zerodha Upstox">
+            <label class="ct-auth-label" for="redirectUri">Redirect URL <span class="ct-sub">(leave blank to use the default)</span></label>
+            <input class="ct-input" id="redirectUri" name="redirectUri" placeholder="@Model.DefaultRedirect" />
+            <span class="bk-hint">Register exactly this URL in the broker's developer console: <code>@Model.DefaultRedirect</code></span>
+        </div>
+        <div class="bk-actions"><button type="submit" class="ct-btn ct-btn-primary">Add account</button></div>
     </form>
 </div>
+@section Scripts {
+    <script>
+        (function () {
+            var sel = document.getElementById('brokerType');
+            var label = document.getElementById('label');
+            function sync() {
+                var b = sel.value;
+                document.querySelectorAll('.bk-field[data-for]').forEach(function (f) {
+                    var on = f.getAttribute('data-for').split(' ').indexOf(b) >= 0;
+                    f.hidden = !on;
+                    f.querySelectorAll('input').forEach(function (i) { i.disabled = !on; });
+                });
+                label.placeholder = 'e.g. My ' + b;
+            }
+            sel.addEventListener('change', sync); sync();
+        })();
+    </script>
+}
 
 <div class="ct-card ct-table-wrap">
-    <table class="ct-table ct-compact">
+    <table class="ct-table ct-compact" data-paginate="10">
         <thead><tr><th>Broker</th><th>Label</th><th>Owner</th><th>Status</th><th>Last check</th><th></th></tr></thead>
         <tbody>
             @if (Model.Accounts.Count == 0)
