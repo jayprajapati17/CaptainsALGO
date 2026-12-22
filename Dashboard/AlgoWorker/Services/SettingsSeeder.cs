@@ -90,7 +90,7 @@ END";
     }
 
     /// <summary>Whole sections that no longer exist: all their rows are deleted at startup (after KeyRenames copied what is still used).</summary>
-    private static readonly string[] ObsoleteSections = { "Strategy", "EmaCross" };
+    private static readonly string[] ObsoleteSections = { "Strategy", "EmaCross", "Trishul", "Pinaka", "Trinetra", "Shatkon" };
 
     /// <summary>Single "Section:Key" rows that no longer exist inside a section that stays.</summary>
     private static readonly string[] ObsoleteRows =
@@ -107,12 +107,6 @@ END";
         "Brahmastra:EarliestEntryTime",
         "Brahmastra:LastEntryTime",
         "Brahmastra:ForceExitTime",
-        "Trishul:EarliestEntryTime",
-        "Trishul:LastEntryTime",
-        "Trishul:ForceExitTime",
-        "Pinaka:EarliestEntryTime",
-        "Pinaka:LastEntryTime",
-        "Pinaka:ForceExitTime",
         "Dhruva:LastEntryTime",
         "Achala:LastEntryTime",
         "Prajna:LastEntryTime",
@@ -131,7 +125,6 @@ END";
         ["Kalki"] = new[] { ("Mahayog", "Kalki"), ("MAHAYOG", "KALKI"), ("Nifty", "Bank Nifty") },
         ["Gandiva"] = new[] { ("Vajra", "Gandiva"), ("VAJRA", "GANDIVA"), ("Nifty", "Bank Nifty") },
         ["Brahmastra"] = new[] { ("Sudarshan", "Brahmastra"), ("SUDARSHAN", "BRAHMASTRA"), ("Nifty", "Bank Nifty") },
-        ["Pinaka"] = new[] { ("Trishul", "Pinaka"), ("TRISHUL", "PINAKA"), ("Nifty", "Bank Nifty") },
     };
 
     private static string Retitle(string section, string text)

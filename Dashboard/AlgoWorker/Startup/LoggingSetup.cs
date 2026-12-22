@@ -58,7 +58,7 @@ public static class LoggingSetup
 
     private static readonly string[] Files =
     {
-        "signals", "worker", "dhruva", "prajna", "mahayog", "vajra", "sudarshan", "trishul", "trinetra", "shatkon", "ema-9-21", "five-min", "cpr", "pcr",
+        "signals", "worker", "dhruva", "prajna", "mahayog", "vajra", "sudarshan", "ema-9-21", "five-min", "cpr", "pcr",
         "upstox", "database", "telegram", "trade-updates", "other"
     };
 
@@ -77,9 +77,6 @@ public static class LoggingSetup
         if (source.StartsWith("AlgoWorker.Strategies.Mahayog")) return "mahayog";
         if (source.StartsWith("AlgoWorker.Strategies.Vajra")) return "vajra";
         if (source.StartsWith("AlgoWorker.Strategies.Sudarshan")) return "sudarshan";
-        if (source.StartsWith("AlgoWorker.Strategies.Trishul")) return "trishul";
-        if (source.StartsWith("AlgoWorker.Strategies.Trinetra")) return "trinetra";
-        if (source.StartsWith("AlgoWorker.Strategies.Shatkon")) return "shatkon";
         if (source.StartsWith("AlgoWorker.Strategies.Shared.Ema9x21")) return "ema-9-21";
         if (source.StartsWith("AlgoWorker.Strategies.Shared.FiveMin")) return "five-min";
         if (source.StartsWith("AlgoWorker.Startup")) return "worker";

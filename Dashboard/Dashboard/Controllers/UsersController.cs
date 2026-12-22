@@ -101,19 +101,6 @@ public sealed class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>Owner only. The flag is a record that the Owner approved this person for live trading; live trading itself is not built yet.</summary>
-    [HttpPost, ValidateAntiForgeryToken, Authorize(Policy = Permissions.LiveApprove)]
-    public async Task<IActionResult> SetLive(int id, bool approved, CancellationToken ct)
-    {
-        var user = await ManageableAsync(id, ct);
-        if (user is null) return Denied();
-        user.LiveApproved = approved;
-        await _db.SaveChangesAsync(ct);
-        await _audit.WriteAsync(approved ? "User.LiveApproved" : "User.LiveRevoked", user.Email, User.UserId(), User.Email(), ct);
-        TempData["UsersMessage"] = $"Live approval for {user.Email}: {(approved ? "ON" : "OFF")}. (Everyone still trades on paper.)";
-        return RedirectToAction(nameof(Index));
-    }
-
     [HttpGet, Authorize(Policy = Permissions.AuditView)]
     public async Task<IActionResult> Audit(CancellationToken ct) =>
         View(new AuditViewModel { Rows = await _db.AuditLogs.AsNoTracking().OrderByDescending(a => a.At).Take(300).ToListAsync(ct) });
@@ -142,7 +129,6 @@ public sealed class UsersController : Controller
         return new UsersViewModel
         {
             AssignableRoles = Roles.Assignable(actorRole).ToArray(),
-            CanApproveLive = User.Can(Permissions.LiveApprove),
             Users = rows.Select(u => new UserRow
             {
                 Id = u.Id,
@@ -151,7 +137,6 @@ public sealed class UsersController : Controller
                 Role = u.Role,
                 IsActive = u.IsActive,
                 MustChangePassword = u.MustChangePassword,
-                LiveApproved = u.LiveApproved,
                 LastLoginAt = u.LastLoginAt,
                 Locked = u.LockedUntil > now,
                 CanManage = u.Id != me && Roles.CanManage(actorRole, u.Role)

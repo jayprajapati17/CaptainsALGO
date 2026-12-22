@@ -39,7 +39,7 @@
 
 <div class="ct-card ct-table-wrap">
     <table class="ct-table ct-compact" data-paginate="10">
-        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Live approved</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
         <tbody>
             @foreach (var u in Model.Users)
             {
@@ -73,20 +73,6 @@
                         }
                     </td>
                     <td>@(u.LastLoginAt is { } l ? l.ToLocalTime().ToString("dd MMM yyyy HH:mm") : "never")</td>
-                    <td>
-                        @if (Model.CanApproveLive && u.CanManage)
-                        {
-                            <form asp-action="SetLive" method="post" class="ct-inline">
-                                <input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="approved" value="@((!u.LiveApproved).ToString().ToLower())" />
-                                <button type="submit" class="ct-btn">@(u.LiveApproved ? "On · turn off" : "Off · turn on")</button>
-                            </form>
-                        }
-                        else
-                        {
-
-                            @(u.LiveApproved ? "On" : "Off")
-                        }
-                    </td>
                     <td class="ct-users-actions">
                         @if (u.CanManage)
                         {

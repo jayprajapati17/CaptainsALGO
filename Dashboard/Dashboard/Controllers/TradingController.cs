@@ -15,8 +15,7 @@ public sealed class TradingController : Controller
     // Strategies a user can copy (the ones the bot runs today; legacy Macd is left out).
     private static readonly StrategyType[] Offered =
     {
-        StrategyType.Ema, StrategyType.EmaCrossA, StrategyType.EmaCrossB, StrategyType.Breakout, StrategyType.Reversal,
-        StrategyType.MacdRsi, StrategyType.Sweep3Tf, StrategyType.FibPivot
+        StrategyType.Ema, StrategyType.EmaCrossA, StrategyType.EmaCrossB, StrategyType.Breakout, StrategyType.Reversal
     };
 
     private readonly NiftyBotDbContext _db;

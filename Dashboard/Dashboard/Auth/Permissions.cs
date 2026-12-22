@@ -38,7 +38,6 @@ public static class Permissions
     public const string BrokerAll = "broker.all";        // other users' brokers (phase 2)
     public const string UsersManage = "users.manage";    // create / disable users, reset passwords, roles
     public const string SettingsEdit = "settings.edit";  // global strategy Settings page
-    public const string LiveApprove = "live.approve";    // flag a user as live-approved
     public const string AuditView = "audit.view";
     public const string WorkerControl = "worker.control"; // start / stop / restart the Worker from the Live page (Owner, Admin)
 
@@ -46,7 +45,7 @@ public static class Permissions
 
     public static readonly string[] All =
     {
-        ViewOwn, ViewAll, TradeExit, StrategySelf, BrokerSelf, BrokerAll, UsersManage, SettingsEdit, LiveApprove, AuditView, WorkerControl
+        ViewOwn, ViewAll, TradeExit, StrategySelf, BrokerSelf, BrokerAll, UsersManage, SettingsEdit, AuditView, WorkerControl
     };
 
     private static readonly Dictionary<string, string[]> ByRole = new()

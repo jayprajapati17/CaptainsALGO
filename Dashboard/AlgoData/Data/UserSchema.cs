@@ -21,7 +21,6 @@ BEGIN
         MustChangePassword BIT            NOT NULL CONSTRAINT DF_AppUsers_MustChange DEFAULT 0,
         FailedLogins       INT            NOT NULL CONSTRAINT DF_AppUsers_Failed DEFAULT 0,
         LockedUntil        DATETIMEOFFSET NULL,
-        LiveApproved       BIT            NOT NULL CONSTRAINT DF_AppUsers_Live DEFAULT 0,
         CreatedAt          DATETIMEOFFSET NOT NULL,
         LastLoginAt        DATETIMEOFFSET NULL,
         CreatedByUserId    INT            NULL

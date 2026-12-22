@@ -20,9 +20,6 @@
         AlgoData.Models.StrategyType.Breakout => "st-chip st-breakout",
         AlgoData.Models.StrategyType.Macd => "st-chip st-macd",
         AlgoData.Models.StrategyType.Reversal => "st-chip st-reversal",
-        AlgoData.Models.StrategyType.MacdRsi => "st-chip st-macdrsi",
-        AlgoData.Models.StrategyType.Sweep3Tf => "st-chip st-sweep3tf",
-        AlgoData.Models.StrategyType.FibPivot => "st-chip st-fibpivot",
         AlgoData.Models.StrategyType.EmaCrossA or AlgoData.Models.StrategyType.EmaCrossB => "st-chip st-ema",
         _ => "st-chip st-ema"
     };
@@ -40,39 +37,44 @@
     <div class="alert alert-warning py-2 mb-0" role="alert">@Model.Error</div>
 }
 
-<section class="ct-card ct-filterbar">
-    <div class="chip-group">
-        <span class="chip-label">Index</span>
-        <a class="@Chip(Model.IndexFilter == "all")" href="@Link(index: "all")">All</a>
-        <a class="@Chip(Model.IndexFilter == "nifty")" href="@Link(index: "nifty")">Nifty 50</a>
-        <a class="@Chip(Model.IndexFilter == "banknifty")" href="@Link(index: "banknifty")">Bank Nifty</a>
-    </div>
-    <div class="chip-group">
-        <span class="chip-label">Strategy</span>
-        <a class="@Chip(Model.StrategyFilter == "all")" href="@Link(strategy: "all")">All</a>
-        <a class="@Chip(Model.StrategyFilter == "ema")" href="@Link(strategy: "ema")">@Display.ChipLabel(AlgoData.Models.StrategyType.Ema, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "emacrossa")" href="@Link(strategy: "emacrossa")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossA, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "emacrossb")" href="@Link(strategy: "emacrossb")">@Display.ChipLabel(AlgoData.Models.StrategyType.EmaCrossB, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "breakout")" href="@Link(strategy: "breakout")">@Display.ChipLabel(AlgoData.Models.StrategyType.Breakout, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "reversal")" href="@Link(strategy: "reversal")">@Display.ChipLabel(AlgoData.Models.StrategyType.Reversal, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "macdrsi")" href="@Link(strategy: "macdrsi")">@Display.ChipLabel(AlgoData.Models.StrategyType.MacdRsi, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "sweep3tf")" href="@Link(strategy: "sweep3tf")">@Display.ChipLabel(AlgoData.Models.StrategyType.Sweep3Tf, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "fibpivot")" href="@Link(strategy: "fibpivot")">@Display.ChipLabel(AlgoData.Models.StrategyType.FibPivot, Model.IndexFilter)</a>
-        <a class="@Chip(Model.StrategyFilter == "macd")" href="@Link(strategy: "macd")">@Display.ChipLabel(AlgoData.Models.StrategyType.Macd, Model.IndexFilter)</a>
-    </div>
-    <div class="chip-group">
-        <span class="chip-label">Outcome</span>
-        <a class="@Chip(Model.Outcome == "all")" href="@Link(outcome: "all")">All</a>
-        <a class="@Chip(Model.Outcome == "opened")" href="@Link(outcome: "opened")">Opened</a>
-        <a class="@Chip(Model.Outcome == "skipped")" href="@Link(outcome: "skipped")">Skipped</a>
-    </div>
-    <div class="chip-group">
-        <span class="chip-label">Period</span>
+<section class="ct-card ct-card-pad sg-bar">
+    <div class="sg-period" role="group" aria-label="Period">
         <a class="@Chip(Model.Period == "today")" href="@Link(period: "today")">Today</a>
         <a class="@Chip(Model.Period == "7d")" href="@Link(period: "7d")">7 days</a>
         <a class="@Chip(Model.Period == "30d")" href="@Link(period: "30d")">30 days</a>
-        <a class="@Chip(Model.Period == "all")" href="@Link(period: "all")">All time</a>
+        <a class="@Chip(Model.Period == "all")" href="@Link(period: "all")">All</a>
     </div>
+    <form method="get" asp-controller="Signals" asp-action="Index" class="sg-form">
+        <input type="hidden" name="period" value="@Model.Period" />
+        <label>
+            Index
+            <select class="ct-input" name="index" onchange="this.form.submit()">
+                <option value="all" selected="@(Model.IndexFilter == "all")">All</option>
+                <option value="nifty" selected="@(Model.IndexFilter == "nifty")">Nifty 50</option>
+                <option value="banknifty" selected="@(Model.IndexFilter == "banknifty")">Bank Nifty</option>
+            </select>
+        </label>
+        <label>
+            Strategy
+            <select class="ct-input" name="strategy" onchange="this.form.submit()">
+                <option value="all" selected="@(Model.StrategyFilter == "all")">All</option>
+                @foreach (var st in new[] { (AlgoData.Models.StrategyType.Ema, "ema"), (AlgoData.Models.StrategyType.EmaCrossA, "emacrossa"), (AlgoData.Models.StrategyType.EmaCrossB, "emacrossb"), (AlgoData.Models.StrategyType.Breakout, "breakout"), (AlgoData.Models.StrategyType.Reversal, "reversal"), (AlgoData.Models.StrategyType.Macd, "macd") })
+                {
+                    <option value="@st.Item2" selected="@(Model.StrategyFilter == st.Item2)">@Display.ChipLabel(st.Item1, Model.IndexFilter)</option>
+                }
+            </select>
+        </label>
+        <label>
+            Outcome
+            <select class="ct-input" name="outcome" onchange="this.form.submit()">
+                <option value="all" selected="@(Model.Outcome == "all")">All</option>
+                <option value="opened" selected="@(Model.Outcome == "opened")">Opened</option>
+                <option value="skipped" selected="@(Model.Outcome == "skipped")">Skipped</option>
+            </select>
+        </label>
+        <noscript><button type="submit" class="ct-btn ct-btn-primary">Apply</button></noscript>
+    </form>
+    <div class="sg-count ct-sub">@Model.TotalSignals signals &middot; @Model.OpenedCount opened &middot; @Model.SkippedCount skipped</div>
 </section>
 
 @if (Model.Rows.Count == 0)
@@ -178,3 +180,5 @@ else
 
     <partial name="_Pager" model="@(new PagerModel(Model.Page, Model.TotalPages, Model.FilteredCount, Model.PageSize, p => Link(page: p)))" />
 }
+
+<p class="ct-sub sg-note">This log is shared by all users: it shows what each strategy decided, not any one user's copy.</p>

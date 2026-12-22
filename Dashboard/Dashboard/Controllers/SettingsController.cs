@@ -14,7 +14,7 @@ namespace Dashboard.Controllers;
 [Microsoft.AspNetCore.Authorization.Authorize(Policy = Dashboard.Auth.Permissions.SettingsEdit)]
 public sealed class SettingsController : Controller
 {
-    private static readonly string[] SectionOrder = { "Telegram", "Global", "Pcr", "Dhruva", "Prajna", "Mahayog", "Vajra", "Sudarshan", "Trishul", "Trinetra", "Shatkon", "BankNifty", "Achala", "Garuda", "Kalki", "Gandiva", "Brahmastra", "Pinaka", "Upstox" };
+    private static readonly string[] SectionOrder = { "Telegram", "Global", "Pcr", "Dhruva", "Prajna", "Mahayog", "Vajra", "Sudarshan", "BankNifty", "Achala", "Garuda", "Kalki", "Gandiva", "Brahmastra", "Upstox" };
 
     // Upstox settings are view-only on the dashboard (edit them in the Worker's appsettings / database directly).
     private const string ReadOnlySection = "Upstox";

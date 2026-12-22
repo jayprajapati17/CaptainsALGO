@@ -5911,3 +5911,104 @@ input[type="checkbox"], input[type="radio"] {
 .pl-card-sub {
     font-size: 11px;
 }
+
+/* Signals: compact filter bar */
+.sg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px 24px;
+}
+
+.sg-period {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sg-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: end;
+}
+
+    .sg-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink-2);
+    }
+
+    .sg-form select.ct-input {
+        width: auto;
+        min-width: 150px;
+    }
+
+.sg-count {
+    margin-left: auto;
+    font-size: 13px;
+}
+
+.sg-note {
+    margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+    .sg-form {
+        width: 100%;
+    }
+
+        .sg-form label {
+            flex: 1 1 140px;
+        }
+
+        .sg-form select.ct-input {
+            width: 100%;
+        }
+
+    .sg-count {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* Settings: the save bar stays in view while scrolling; tabs scroll sideways on phones */
+.ct-head:has(.st-head-actions) {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    background: var(--bg);
+    padding: 12px 0;
+    margin-block: -12px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.ct-seg:has(.st-tab) {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+}
+
+.st-tab {
+    white-space: nowrap;
+    flex: none;
+}
+
+.st-cards {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .st-col-main, .st-col-side {
+        flex: 1 1 100%;
+    }
+
+    .ct-head:has(.st-head-actions) {
+        padding: 8px 0;
+    }
+}

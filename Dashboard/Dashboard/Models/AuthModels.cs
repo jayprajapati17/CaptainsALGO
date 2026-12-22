@@ -44,7 +44,6 @@ public sealed class UserRow
     public string Role { get; set; } = "";
     public bool IsActive { get; set; }
     public bool MustChangePassword { get; set; }
-    public bool LiveApproved { get; set; }
     public bool Locked { get; set; }
     public DateTimeOffset? LastLoginAt { get; set; }
     public bool CanManage { get; set; }
@@ -56,7 +55,6 @@ public sealed class UsersViewModel
     public string[] AssignableRoles { get; set; } = Array.Empty<string>();
     public string? Message { get; set; }
     public string? Error { get; set; }
-    public bool CanApproveLive { get; set; }
 }
 
 /// <summary>Shown once, straight after a user is created or a password is reset.</summary>

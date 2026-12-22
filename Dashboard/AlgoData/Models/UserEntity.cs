@@ -23,9 +23,6 @@ public sealed class UserEntity
     public int FailedLogins { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
 
-    /// <summary>Only the Owner can switch this on. Reserved for live trading (not built yet); everyone is paper-only.</summary>
-    public bool LiveApproved { get; set; }
-
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? LastLoginAt { get; set; }
     public int? CreatedByUserId { get; set; }

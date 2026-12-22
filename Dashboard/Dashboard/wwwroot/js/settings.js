@@ -83,7 +83,7 @@ import { slOffset } from './lib/trailing.js';
         // header pill
         const pill = $('#stPending');
         if (pill) {
-            pill.textContent = changed.length === 0 ? 'No pending changes' : changed.length + ' pending change' + (changed.length > 1 ? 's' : '');
+            pill.textContent = changed.length === 0 ? 'All changes saved' : changed.length + ' change' + (changed.length > 1 ? 's' : '') + ' not saved';
             pill.classList.toggle('has', changed.length > 0);
         }
 
